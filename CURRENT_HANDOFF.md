@@ -57,10 +57,10 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 - No SHA 555dfb8dda378d1b2ab397d901a3636c73c12006, Moku Desktop Validation run 53141034819 e Windows Rust Validation run 53141035059 concluíram success. O Windows Test Installer run 53141034804 falhou no gate Go: o teste novo de DateAdded usava strftime incompatível com a representação de data do SQLite; dois testes existentes também pressupõem paths/sinais POSIX e falham no runner Windows. Go build/vet passaram antes do teste.
 
 ### Tsunagu-Next
-- HEAD de work/windows-desktop: 6b3f0bcaaecfbb4c1b22192cb11888d5f6583ec5 (inclui a correção funcional 4dcacc6be569beccda455225e92c127353739d60).
+- HEAD de work/windows-desktop: b246054163493aa7382ea57ebf04ae83a5192a1d (inclui a correção funcional 4dcacc6be569beccda455225e92c127353739d60).
 - Importação .tachibk preserva Sources ausentes, Source ID legado, capítulos, progresso, bookmarks, página, datas, histórico e reimportação idempotente; IDs ambíguos não recebem associação arbitrária.
 - Migrations 0045_mihon_unavailable_sources.sql e 0046_imported_chapter_fetch_date.sql. A descrição do backup fica na MediaSource e não substitui media.description enriquecida pelos provedores herdados.
-- O GitHub ainda não expôs workflow run/check remoto para o Tsunagu. O novo workflow do Moku cria um job Ubuntu obrigatório que busca o SHA do branch, usa Nix como a CI oficial do backend e executa build/vet/test completos + seis cross-compilações; o job Windows recebe e usa exatamente esse SHA, compila o executável Windows e executa Gradle antes de empacotar. Isso é validação executada dentro do workflow do Moku, não um run remoto do Tsunagu Actions.
+- O GitHub ainda não expôs workflow run/check remoto para o Tsunagu. O workflow do Moku cria um job Ubuntu obrigatório com Nix, executa build/vet/test completos + seis cross-compilações; o job Windows usa o mesmo SHA, compila backend Windows e executa Gradle antes de empacotar.
 
 
 ### Última rodada concluída antes da consolidação final
@@ -70,7 +70,7 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 
 ### Gates ainda abertos
 - Setup Windows x64 .exe consolidado ainda não foi gerado/baixado/entregue.
-- O exportador .tachibk continua sem last_page_read, date_fetch e BackupHistory; importação melhorada não equivale ao round-trip completo.
+- O exportador .tachibk já escrevia LastPageRead e BackupHistory; agora também exporta DateFetch e conserva Source ID legado/metadados da Source ativa mesmo com a extensão ausente. Teste fixture verifica esses campos; comparação com backup Suwayomi real ainda pendente.
 - Nenhuma instalação normal, AppData, banco real, backup Suwayomi original ou perfil do usuário foi alterado; migrations não foram executadas em banco real.
 
 ## Próxima ação

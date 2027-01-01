@@ -130,13 +130,15 @@ O código já persiste repository_key em extension_source_variants e media_sourc
 4. Demonstrar que provenance ambígua nunca é reassociada automaticamente e que o rollback restaura o estado original.
 5. Nenhuma migration será aplicada ao banco real do usuário nesta etapa de investigação.
 
-### Fase F — completar o round-trip do .tachibk
+### Fase F — round-trip .tachibk implementado em fixture; validação com backup real pendente
 
-1. Exportar/importar lastPageRead e dateFetch dos capítulos.
-2. Exportar/importar BackupHistory por obra, preservando timestamps/duração e evitando duplicação em reimportações.
-3. Testar read/bookmark, número/ordem/data de upload, tracking, categorias, IDs de origem e compatibilidade com versões antigas.
-4. Comparar o arquivo exportado campo a campo com o backup original e reimportar em fixture limpo; medir explicitamente campos preservados, omitidos e ambíguos.
-5. Não usar .mokuext como substituto de .tachibk: cada arquivo tem seu payload específico.
+**Implementação em Tsunagu-Next `work/windows-desktop`:**
+1. Export/import mantém Source ID exato pela MediaSource ativa; Source ausente usa `legacy_source_id`, sem conversão para Local/0.
+2. LastPageRead (Mihon 0-based), DateFetch e BackupHistory com timestamps/duração são preservados. LastPageRead e BackupHistory já eram exportados no baseline; DateFetch e proveniência da extensão ausente foram adicionados.
+3. Export usa metadados e gêneros source-specific (título, ExternalID, descrição, status, autor/artista, capa e gêneros da MediaSource) sem achatar enriquecimento compartilhado de AniList/MangaBaka nos campos da Source.
+4. Teste de regressão fixture verifica ID/nome da Source, campos source-specific, gêneros, read/bookmark, página, fetch date e histórico. Reimportação mantém proveniência e estado de leitura.
+5. **Gate pendente:** comparar um backup real exportado pelo Suwayomi em fixture/perfil descartável e reimportar o arquivo exportado, registrando campos preservados/omitidos/ambíguos. Não tocar no backup original nem na instalação do usuário.
+6. Não usar .mokuext como substituto de .tachibk: cada arquivo tem seu payload específico.
 
 ### Fase G — validação integrada no Windows e migração limpa
 
@@ -179,7 +181,7 @@ Somente depois das fases anteriores:
 
 ## 6. Estado nesta data
 
-Este arquivo é um plano de execução, não uma declaração de aceite. Na branch work/windows-desktop há código e testes para preservar Sources ausentes, Source IDs históricos, capítulos e progresso. CI/Setup e validação manual continuam gates abertos. A seleção de origem e os filtros de idioma ainda precisam de validação end-to-end com extensões reais. O reuso imediato da capa na ficha/prévia foi implementado usando a linha exata já carregada na Biblioteca, mas aguarda CI e teste manual. O exportador .tachibk ainda não escreve last_page_read, date_fetch ou BackupHistory.
+Este arquivo é um plano de execução, não uma declaração de aceite. Na branch work/windows-desktop há código e testes para preservar Sources ausentes, Source IDs históricos, capítulos e progresso. CI/Setup e validação manual continuam gates abertos. A seleção de origem e os filtros de idioma ainda precisam de validação end-to-end com extensões reais. O reuso imediato da capa na ficha/prévia foi implementado usando a linha exata já carregada na Biblioteca, mas aguarda CI e teste manual. O exportador .tachibk agora preserva Source ID legado e DateFetch; LastPageRead e BackupHistory já eram exportados. O teste fixture cobre proveniência/campos source-specific/progresso; validar ainda um backup real do Suwayomi.
 
 
 ## Retificação crítica de escopo — falha somente na leitura real do capítulo (30/12/2026)

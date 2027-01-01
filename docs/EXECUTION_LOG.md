@@ -1012,3 +1012,16 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Teste de regressão no `TestImportPreservesUnavailableMihonEntryAndReattachesWhenSourceReturns` agora chama Export antes da extensão retornar e verifica Source ID/nome, título, descrição, autoria, artista, capa, gêneros, read, bookmark, LastPageRead, DateFetch e histórico.
 - A fixture não substitui validação real do .tachibk do Suwayomi; essa comparação continua pendente. Nenhuma alteração foi feita no backup ou banco original.
 - O Setup iniciado anteriormente fixou SHA Tsunagu anterior aos commits de preservação de provedores e round-trip; não é elegível. É obrigatória nova execução do workflow após o estado consolidado atual.
+
+
+### DOC-2027-01-01-013 — Export source-aware fields and validation round starting
+
+**Data:** 01/01/2027  
+**Tsunagu implementation:** `ea229080587964e9a968d66510c597fc638ed37e`; continuity documentation HEAD `4e7f7436ad3376e618152724eb640f8e8ad82a9c).  
+**Moku Setup run:** `53150971603`; Moku SHA `87329bd1a9751b694c032be28104bed08266d9b7`.
+
+- Export queries use `ListMediaSourcesForBackup` (active Source ID, legacy_source_id and source-specific title/cover/description/status/author/artist) and `ListSourceGenresByIDs`; export no longer uses merged `media.description`/`media_genres` values for a Source-specific Mihon payload.
+- Export maps local MediaSource to Source ID 0, an installed extension to its current numeric Source ID, and an unavailable extension to its retained legacy Source ID. It fails explicitly when an extension source has neither current nor retained numeric ID, rather than misclassifying the entry as Local.
+- `DateFetch` is exported through `ListChapterFetchDatesByIDs`. Existing `LastPageRead` and `BackupHistory` export are retained. The regression test verifies source identity/fields/genres plus read/bookmark/page/fetch-date/history before the extension returns.
+- Latest Moku Setup run `53150971603` resolves the Tsunagu branch SHA at workflow start and has fetched it; Nix and magic cache have completed. At this log point the job is running `go build ./...`, `go vet ./...` and `go test ./...`. Six cross-compilations, Windows backend, Gradle, Tauri/NSIS and manifest/checksum still pending. Moku Desktop `53150971564` and Windows Rust `53150971753` are also in progress.
+- No artifact has been produced or delivered yet. No real Suwayomi backup, real DB, normal AppData, normal install or firewall/process state was modified. Real backup comparison remains a user acceptance gate after CI.
