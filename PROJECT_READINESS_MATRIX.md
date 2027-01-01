@@ -70,3 +70,6 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 
 
 - Setup run 53152878922: Moku frontend/Rust success; Go build/vet success; `go test ./...` falhou em 2 asserções do novo fixture porque `Food` é canonizado pelo vocabulário para `Cooking`. Corrigido em Tsunagu 4f93a99f7e51e4d6aee64c37bf2f04bdbd06e25e; cross-compilações ainda não executadas. Nova rodada obrigatória.
+
+
+- Setup run 53153778883: frontend/Rust/Go build/vet passed; `go test ./...` falhou somente no teste de segunda reinstalação. Causa: trigger legacy exigia package_name vazio após primeira associação. Migration 0047 corrigiu o fallback por Source ID único quando package name mudou; Moku Setup deve validar Tsunagu HEAD 1eb56ae6af658783da1b79688c1c25fe585d59a1 antes de qualquer artefato.

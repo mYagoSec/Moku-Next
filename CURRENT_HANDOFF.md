@@ -145,3 +145,12 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - No Setup run `53152878922`, frontend e Rust Moku passaram, Go build/vet passaram, mas `go test ./...` falhou em duas novas asserções de tags. O vocabulário canoniza o alias `Food` como `Cooking`; as consultas de teste procuravam o rótulo não canônico.
 - Corrigido no Tsunagu commit `4f93a99f7e51e4d6aee64c37bf2f04bdbd06e25e`; as duas asserções agora verificam `Cooking`, sem alterar a entrada `Food` nem o comportamento do resolvedor.
 - O run falho não executou as seis cross-compilações, Windows backend ou Gradle e não produziu artefato. Nova execução necessária no branch pós-fix.
+
+
+### Resultado da suíte Go e correção de reinstalação repetida — 01/01/2027
+
+- Na execução Moku Setup `53153778883`, o frontend, Rust, `go build ./...` e `go vet ./...` passaram. A suíte completa executou todos os pacotes e falhou apenas em `TestImportPreservesUnavailableMihonEntryAndReattachesWhenSourceReturns`.
+- O cenário falhava no segundo ciclo de remoção/reinstalação: após a primeira associação por Source ID, a linha MediaSource guarda o package_name antigo; os triggers numéricos exigiam package_name vazio e não reconheciam essa proveniência na volta seguinte.
+- Tsunagu adicionou migration `0047_relink_legacy_sources_after_package_change.sql`, mantendo 0045 imutável. O relink por package name exato continua prioritário; somente quando ele não associa, o fallback por legacy Source ID pode vincular, e apenas quando esse ID é globalmente único. A guarda contra duplicidade package+external ID continua.
+- Tsunagu HEAD após a correção: `1eb56ae6af658783da1b79688c1c25fe585d59a1`. Migrations 0045, 0046 e 0047 constam na branch; o teste existente cobre o segundo retorno com package name diferente.
+- A nova execução Moku deve validar esse estado antes do próximo Setup. O run anterior não chegou a cross-compilar nem a compilar Windows/Gradle e não gerou artefato.

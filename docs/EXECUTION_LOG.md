@@ -1043,3 +1043,12 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Tsunagu commit `4f93a99f7e51e4d6aee64c37bf2f04bdbd06e25e` altera as consultas de ambas as regressões para `Cooking`, preservando a entrada do provider como `Food`.
 - O run parou antes das seis cross-compilações; Windows backend/Gradle e NSIS não foram executados. Nenhum Setup válido/artifact produzido.
 - Nova rodada deve resolver o branch após `4f93a99`; o manifesto agora identifica explicitamente esse ajuste de vocabulário no fixture.
+
+
+### DOC-2027-01-01-016 — Reinstalação repetida com package_name anterior
+
+- Moku Setup run `53153778883` fixou Tsunagu `b25865429169b1afae80750e6a87de1871660104`. Frontend/Rust Moku, Go build e vet passaram; `go test ./...` falhou em `TestImportPreservesUnavailableMihonEntryAndReattachesWhenSourceReturns`.
+- Log: após o segundo retorno com package name `com.example.returned.again`, a MediaSource ainda tinha `extension_id=NULL`, `package_name=com.example.returned`, `legacy_source_id=999`, `extension_removed_at` preenchido.
+- Causa: triggers de fallback legacy exigiam package_name vazio, mas o primeiro relink numérico grava package_name. Corrigido em migration `0047_relink_legacy_sources_after_package_change.sql`, preservando migration 0045 sem alteração. Package match continua sendo a primeira escolha; fallback Source ID continua condicionado a unicidade e guardas contra duplicidade.
+- Tsunagu funcional atual: `1eb56ae6af658783da1b79688c1c25fe585d59a1`; o teste existente cobre segunda remoção/reinstalação com package distinto. O próximo Setup deve validar essa migration antes de qualquer cross-build.
+- Nenhum Setup/artifact foi produzido; nenhuma instalação real, AppData, firewall, processo, database ou backup Suwayomi original foi modificado.
