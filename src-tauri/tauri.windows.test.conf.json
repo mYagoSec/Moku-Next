@@ -1,0 +1,33 @@
+{
+  "productName": "Moku Test",
+  "identifier": "io.github.MokuProject.Moku.Test",
+  "app": {
+    "windows": [
+      {
+        "title": "Moku Test",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600,
+        "resizable": true,
+        "fullscreen": false,
+        "decorations": false,
+        "center": true
+      }
+    ]
+  },
+  "bundle": {
+    "externalBin": [],
+    "resources": {
+      "resources/tsunagu": null,
+      "resources/tsunagu.exe": "tsunagu.exe",
+      "resources/sandbox": "sandbox"
+    },
+    "windows": {
+      "nsis": {
+        "installerHooks": "installer-hooks-test.nsh",
+        "installMode": "currentUser"
+      }
+    }
+  }
+}

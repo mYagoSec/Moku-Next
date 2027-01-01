@@ -1,0 +1,58 @@
+name: Windows Rust Validation
+
+on:
+  # Validate every Moku Test branch revision so the installer can require exact-SHA
+  # frontend and native Windows Rust checks, including documentation-only heads.
+  push:
+    branches: [work/windows-desktop]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moku-windows-rust-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: Windows Tauri library tests
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      MOKU_TEST_BUILD: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      # tauri-build reads the normal desktop config while compiling tests.
+      # Provide only placeholder build inputs; this job never bundles or ships them.
+      - name: Stage minimal Tauri build inputs
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path "dist", "src-tauri/resources/sandbox" | Out-Null
+          Set-Content -Path "dist/index.html" -Value "<!doctype html><html><body></body></html>" -Encoding utf8
+          Set-Content -Path "src-tauri/resources/tsunagu.exe" -Value "CI placeholder; never bundled or distributed" -Encoding ascii
+          Set-Content -Path "src-tauri/resources/sandbox/ci-placeholder.txt" -Value "CI placeholder; never bundled or distributed" -Encoding ascii
+
+      - name: Cache Cargo registry and Windows build outputs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: moku-rust-${{ runner.os }}-${{ hashFiles('src-tauri/Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            moku-rust-${{ runner.os }}-${{ hashFiles('src-tauri/Cargo.lock') }}-
+
+      - name: Run Windows Rust unit tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          cargo test --manifest-path src-tauri/Cargo.toml --lib --locked
+          if ($LASTEXITCODE -ne 0) { throw "Windows Rust tests failed with exit code $LASTEXITCODE." }
