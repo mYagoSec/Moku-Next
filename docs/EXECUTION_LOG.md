@@ -1061,3 +1061,20 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - `TextLayoutTest` fazia comparação exata de float entre avanço AWT e largura 900px. Agora calcula maior linha e permite até +1px de tolerância de arredondamento, mantendo verificação de wrap dentro da largura (sem ignorar teste ou mudar layout de produção).
 - O workflow do Moku registra estes ajustes no manifest. Novo Setup deve resolver Tsunagu após 2d063658 e passar Gradle test/shadowJar, jlink, Tauri/NSIS e verificação do Setup isolado antes da entrega.
 - Nenhum artifact válido foi criado/entregue; nenhum AppData, banco, backup ou instalação normal foi tocado.
+
+
+### DOC-2027-01-01-018 — URI Windows e limites reais de desenho no sandbox
+
+**Data:** 01/01/2027  
+**Moku commit:** `6f4cac3c9f50454b026573a61642b4d6adc0b79b`  
+**Tsunagu implementation HEAD:** `4c0d3c82535885e7d2a3fb46c6e71cc30efd95c5`  
+**Moku Desktop Validation:** run `53204318397` — success.  
+**Windows Rust Validation:** run `53204317964` — success.  
+**Windows Test Installer:** run `53204317968` — em execução na última verificação.
+
+- A análise do log anterior confirmou que a alteração de teste de URI feita em `2d06365895cb854fc3e41e661266d18a3403363a` ainda falhava na linha que comparava diretamente `File.absolutePath` com `Uri.path`. No Windows, esses formatos têm separadores diferentes e o URI deve usar barras `/`.
+- Tsunagu commit `1249c58c60218b6c04b3c2736589168e8a42fb50` corrige a implementação `Uri.fromFile()`: normaliza `File.separatorChar` para `/` antes de codificar o path. Commit `0542f701b8867871ba0ca40cba496e9d3d71bb1e` faz o teste comparar o sufixo do caminho absoluto normalizado e confirmar que espaços são codificados como `%20`.
+- A falha de `TextLayoutTest` ocorria na comparação de `TextLayout.advance` com a largura solicitada. A asserção media avanço lógico, que pode incluir espaços finais e variar com métricas AWT do host, não os pixels de texto realmente desenhados. Tsunagu commit `f549b90240e43f0d778ba2b90b22c1067a582f60` troca a verificação pela caixa de pixels rasterizados, mantendo a exigência de que a tinta visível não ultrapasse o conteúdo. Nenhum teste foi desativado.
+- Commit Tsunagu `4c0d3c82535885e7d2a3fb46c6e71cc30efd95c5` configura Gradle para imprimir detalhes completos de testes falhos no runner.
+- A execução Setup `53204317968` validou Go build, vet e toda a suíte Go; na última consulta executava as seis cross-compilações. A validação frontend `53204318397` e Rust `53204317964` do Moku passou. Windows/Gradle/jlink/Tauri/NSIS e artefato ainda não estavam confirmados.
+- Nenhum Setup/artifact foi produzido ou entregue até esse estado; nenhum AppData, banco real, instalação normal, firewall ou backup original foi alterado. A comparação com um `.tachibk` real e o teste integrado do usuário permanecem gates do Lote 1.

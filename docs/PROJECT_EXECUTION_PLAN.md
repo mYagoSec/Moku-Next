@@ -114,3 +114,8 @@ Concluir a validação automatizada nos SHAs ativos, confirmar o reuso imediato 
 ## Política obrigatória — provedores de metadados herdados (01/01/2027)
 
 Não desenvolver novos recursos, telas, contas, login, tracking, sync de status, score ou estatísticas externas para AniList/MyAnimeList. Entretanto, preservar integralmente e sem alterações o que o upstream já fornece: integrações e enriquecimento de descrições, gêneros, tags, relações/obras alternativas e metadados por AniList, MangaBaka ou outros provedores existentes. Não remover, desativar, bloquear, substituir, refatorar ou quebrar dependências, chamadas, configurações, campos ou dados. Tratar como comportamento herdado congelado para não regressão, não como escopo de desenvolvimento.
+
+
+## Registro da rodada de CI — 01/01/2027
+
+A execução consolidada atual é Moku Setup `53204317968`, com Moku commit `6f4cac3c9f50454b026573a61642b4d6adc0b79b` e Tsunagu branch HEAD pré-execução `4c0d3c82535885e7d2a3fb46c6e71cc30efd95c5`. Frontend Moku (`53204318397`), Rust Windows (`53204317964`) e Go build/vet/test do job Linux/Nix passaram. As seis cross-compilações ainda estavam em execução na última observação. Não declarar Setup ou Lote 1 como concluído até Windows/Gradle, jlink, Tauri/NSIS, verificação de manifesto/SHA-256, artefato e teste manual do usuário serem concluídos.

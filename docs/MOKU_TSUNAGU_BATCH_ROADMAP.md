@@ -455,3 +455,8 @@ O usuário não pediu para remover AniList, MyAnimeList ou provedores de metadad
 - “Fora do escopo de desenvolvimento” não significa apagar ou desabilitar algo que já funciona no upstream.
 
 Tratar essas integrações como comportamento herdado e congelado para não regressão, salvo pedido explícito posterior do usuário.
+
+
+### Atualização da validação do Lote 1 — 01/01/2027
+
+A rodada Moku Setup `53204317968` foi acionada após as correções de portabilidade do sandbox Kotlin. Moku frontend e Rust passaram; Go build, vet e suíte completa passaram no job Linux/Nix. As seis cross-compilações estavam em andamento na última consulta. A etapa Windows ainda precisa validar o backend Windows e Gradle (incluindo os testes corrigidos), produzir o runtime jlink, montar Tauri/NSIS e verificar Setup + manifesto + SHA-256. A entrega continua bloqueada até todos esses gates e teste manual integrado; nenhum artifact está aprovado neste momento.

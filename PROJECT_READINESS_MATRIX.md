@@ -76,3 +76,12 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 
 
 - Setup run 53154663060: Linux Go build/vet/test + seis cross-compilações, Moku frontend/Rust e backend Windows passaram; Gradle falhou apenas em UriTest (literal POSIX) e TextLayoutTest (comparação AWT sem tolerância). Tsunagu 2d063658 corrigiu ambas as expectativas sem pular testes; nova execução Setup obrigatória.
+
+
+## Atualização de prontidão — Setup 53204317968
+
+- Moku Desktop Validation `53204318397` e Windows Rust Validation `53204317964` passaram no commit `6f4cac3c9f50454b026573a61642b4d6adc0b79b`.
+- O gate Linux/Nix do Setup `53204317968` passou em `go build ./...`, `go vet ./...` e `go test ./...`; as seis cross-compilações estavam em andamento na última consulta.
+- O Setup ainda não está elegível: Windows/Gradle, jlink, Tauri/NSIS, manifesto/checksum e upload ainda não foram confirmados. Nenhum artefato foi entregue.
+- Tsunagu HEAD antes da execução: `4c0d3c82535885e7d2a3fb46c6e71cc30efd95c5`, incluindo normalização do URI de arquivo Windows, teste de limites reais de desenho e diagnóstico completo do Gradle.
+- Estado do Lote 1 permanece **EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA**. Comparação com backup Suwayomi real e aceite manual continuam pendentes.

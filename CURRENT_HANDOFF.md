@@ -161,3 +161,17 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - Setup run 53154663060 passou Linux/Nix (Go build/vet/test + seis cross-compilações), frontend/Rust Moku e compilação do backend Windows, mas falhou em `gradle test` em dois testes da camada de compatibilidade Android: `UriTest` e `TextLayoutTest`. Não gerou Setup.
 - Tsunagu commit `2d06365895cb854fc3e41e661266d18a3403363a` corrige apenas as expectativas multiplataforma dos testes: URI de arquivo é comparada ao caminho absoluto efetivo do host; layout admite somente 1 px de tolerância de arredondamento AWT, mantendo limite de largura e teste de desenho.
 - Nenhum teste foi desativado ou ignorado. A nova execução precisa repetir a cadeia inteira, inclusive Gradle, jlink, Tauri/NSIS e checksum.
+
+
+### Continuidade da validação integrada — 01/01/2027
+
+- Correções adicionais no sandbox Kotlin do Tsunagu-Next, todas na branch `work/windows-desktop`:
+  - `1249c58c60218b6c04b3c2736589168e8a42fb50`: `Uri.fromFile()` normaliza o separador nativo do host para `/`, evitando serializar barras invertidas em URIs de arquivo Windows.
+  - `0542f701b8867871ba0ca40cba496e9d3d71bb1e`: o teste de URI compara o caminho URI com o caminho absoluto do host normalizado e verifica o escape de espaços.
+  - `f549b90240e43f0d778ba2b90b22c1067a582f60`: o teste de layout mede os pixels efetivamente desenhados e garante que o texto visível permaneça dentro da área horizontal e vertical; não depende de largura lógica com espaços finais.
+  - `4c0d3c82535885e7d2a3fb46c6e71cc30efd95c5`: Gradle imprime detalhes completos das falhas de testes no CI.
+- Tsunagu HEAD antes da nova execução: `4c0d3c82535885e7d2a3fb46c6e71cc30efd95c5`.
+- Moku commit de integração/manifesto: `6f4cac3c9f50454b026573a61642b4d6adc0b79b`.
+- Moku Desktop Validation run `53204318397` passou; Windows Rust Validation run `53204317964` passou.
+- Windows Test Installer run `53204317968`: o job Ubuntu/Nix concluiu `go build ./...`, `go vet ./...` e `go test ./...` com sucesso. Na última consulta, a etapa das seis cross-compilações ainda estava em execução. O job Windows ainda não havia começado; Gradle, jlink, Tauri/NSIS, manifesto/checksum final e upload ainda não estavam confirmados.
+- Nenhum Setup foi baixado ou executado; não houve alteração em AppData, instalação Moku preexistente, banco real, firewall ou backup Suwayomi original. O comparativo com backup real e o teste manual do Lote 1 continuam pendentes.
