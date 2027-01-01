@@ -1,0 +1,116 @@
+# Plano de execução contínua — Moku + Tsunagu
+
+**Revisão:** 01/01/2027  
+**Base escolhida:** Moku 0.17.0 + Tsunagu 0.10.0, SHAs fixados abaixo.  
+**Estado geral:** planejamento por lotes preparado; pronto para iniciar o Lote 1. Nenhuma implementação funcional dos novos lotes foi iniciada por esta atualização documental.
+
+## 1. Fonte de verdade
+
+A ordem, o escopo por lote e o ciclo de entrega estão em [docs/MOKU_TSUNAGU_BATCH_ROADMAP.md](MOKU_TSUNAGU_BATCH_ROADMAP.md). Este plano registra os estados e gates de execução. O handoff indica a próxima ação. A matriz de prontidão é apenas um resumo.
+
+Antes de qualquer implementação, ler o índice e os documentos obrigatórios listados em DOCUMENTATION_INDEX.md.
+
+## 2. Base fixada
+
+| Projeto | Versão | SHA |
+|---|---|---|
+| Moku | upstream 0.17.0 | 6f758488e7a35f3d4c73833fbff3936e0e3f180b |
+| Tsunagu | upstream 0.10.0 | d96c6b3d7870b5c2ce3eb73903a866d5794f537c |
+
+O baseline Moku Test #28 dos forks antigos continua útil para localizar implementações e decisões aprovadas, mas não é a base de código escolhida para a nova linhagem. Não reabrir a decisão de base sem solicitação explícita do usuário.
+
+## 3. Reconciliação obrigatória antes de cada lote
+
+Consultar [docs/MOKU_017_BASELINE_RECONCILIATION.md](MOKU_017_BASELINE_RECONCILIATION.md) e inspecionar o código real no checkout utilizado.
+
+Regra:
+- Nativo equivalente ou melhor que o comportamento aprovado: preservar e testar; não reconstruir.
+- Nativo parcial: manter o que funciona e completar somente o delta comprovado.
+- Nativo, mas inferior à implementação própria aprovada nos forks antigos: não marcar como concluído; recuperar/portar a implementação superior ou suas capacidades.
+- Nativo com regressão/instabilidade: corrigir e testar.
+- Ausente: implementar conforme a lista mestra e o lote.
+- Incerto: investigar o caminho UI → estado → adapter → GraphQL/REST → backend → banco antes de alterar.
+
+A comparação deve incluir comportamento, opções, controle/granularidade, qualidade, velocidade, estabilidade e preservação de estado/dados. “Existe no upstream” não equivale a “está aprovado”. Exemplos conhecidos: Popular Right Now e Pesquisa Global do upstream são inferiores às soluções próprias anteriores; ambiência da Home ainda precisa de comparação explícita; Discord exige validação runtime. A associação de várias Sources à mesma obra lógica no Lote 2 nunca deve colapsar entradas independentes da Biblioteca ou misturar progresso de variantes.
+
+A lista de 217 funcionalidades é o escopo do produto, não uma ordem automática de trabalho. A roadmap liga cada faixa de IDs aos lotes. Os forks antigos são fonte ativa de recursos superiores aprovados, e não somente referência histórica.
+
+## 4. Estados permitidos
+
+| Estado | Significado |
+|---|---|
+| AGUARDANDO PARECER DO USUÁRIO | Plano/lote apresentado; falta o parecer antes de iniciar. |
+| PLANEJADO | Escopo aceito e aguardando dependências/lote anterior. |
+| EM IMPLEMENTAÇÃO | Alterações funcionais do lote ativo em andamento. |
+| EM VALIDAÇÃO TÉCNICA | Testes locais, integração e CI consolidados. |
+| AGUARDANDO TESTE DO USUÁRIO | Setup do lote entregue; falta teste manual completo. |
+| CORREÇÕES NECESSÁRIAS | Falhas reportadas/reproduzidas; permanecer no mesmo lote. |
+| ACEITO | Critérios e checklist completos; usuário aceitou. |
+| BLOQUEADO | Depende de decisão, acesso ou condição externa. |
+
+## 5. Ordem de execução
+
+| Ordem | Lote | Prioridade | Estado inicial |
+|---|---|---|---|
+| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 — essencial para usar | AGUARDANDO PARECER DO USUÁRIO |
+| 2 | Ficha, Sources associadas, capítulos e progresso | P1 | PLANEJADO |
+| 3 | Extensões, Sources, repositórios, credenciais e saúde | P1 | PLANEJADO |
+| 4 | Biblioteca e gerenciamento de coleção | P1 | PLANEJADO |
+| 5 | Descoberta: Pesquisa Global, Source browse, Tags e Popular | P1 | PLANEJADO |
+| 6 | Migração individual e em lote | P1 | PLANEJADO |
+| 7 | Home completa: Highlights, Hero, ambiência e atividade | P2 | PLANEJADO |
+| 8 | Leitor de manga/comics e novels | P2 | PLANEJADO |
+| 9 | Preparação, automação e upscale local | P2 | PLANEJADO |
+| 10 | Tradução de páginas contextual | P3 | PLANEJADO |
+| 11 | Diagnósticos, armazenamento, portabilidade e acabamento | P2/P3 | PLANEJADO |
+
+A ordem só muda com justificativa técnica/documental. O Lote 1 é prioritário e combina os dois fundamentos que o usuário apontou como essenciais: idioma/identidade correta e importação sem perdas.
+
+## 6. Regras de entrega por lote
+
+1. Verificar base, branch, HEAD, arquivos e estado real do código.
+2. Mapear o que já está nativo e o delta do lote.
+3. Fechar contrato funcional, dependências, riscos, migrations e checklist antes de implementar.
+4. Implementar o lote completo em blocos coerentes; não interromper para gerar um Setup a cada commit ou detalhe pequeno.
+5. Executar testes unitários, integração, typecheck, lint, build e CI relevantes nos SHAs exatos.
+6. Gerar uma única build integrada Setup Windows x64 .exe no fim do lote, quando aplicável; registrar manifesto e SHA-256.
+7. Entregar ao usuário um checklist manual abrangente do lote.
+8. Aguardar o teste completo do usuário.
+9. Se houver erro, manter o lote ativo, reproduzir, corrigir e repetir regressões e checklist afetados.
+10. Avançar somente depois do aceite explícito do usuário.
+
+CI verde, existência de componente, build ou Setup não equivalem a aceite funcional.
+
+## 7. Pedidos novos e atualização do escopo
+
+Quando o usuário trouxer ideia, correção ou nova funcionalidade:
+- procurar primeiro se já existe na base, nos forks antigos, no código e nos documentos;
+- comparar a qualidade e a completude da solução nativa com a implementação própria aprovada;
+- não duplicar recurso nativo equivalente ou superior; não aceitar recurso nativo inferior como concluído;
+- adicionar ou revisar o item correspondente na lista mestra;
+- associar o pedido ao lote correto, registrando prioridade, dependências, risco de dados/performance e critérios de teste;
+- atualizar roadmap, handoff, índice, plano e prompt se a ordem/escopo mudar;
+- não implementar imediatamente por padrão: respeitar a ordem de dependências. Só antecipar quando for requisito bloqueador ou o usuário pedir explicitamente.
+
+## 8. Regras permanentes de segurança e produto
+
+- Windows x64; entrega de teste apenas Setup .exe.
+- Perfis, bancos, diretórios, logs e extensões de teste isolados.
+- Não tocar em instalações normais, AppData, backups reais ou dados originais do Suwayomi.
+- Não alterar main/upstream nem fazer merge de PR sem autorização.
+- Não remover, mesclar, migrar, associar ambiguamente ou substituir conteúdo automaticamente.
+- Não desenvolver novas funções AniList/MyAnimeList, mas preservar integralmente os enriquecimentos e integrações herdados do upstream.
+- Sync entre instalações não está aprovado; não o tornar requisito.
+- Discord Rich Presence deve ser preservado e testado em runtime; código presente não comprova conexão/ciclo de vida funcionais.
+- Downloads convencionais não são a finalidade principal; a área é Preparação.
+- Não criar cache persistente, pré-carga, worker ou CoverWarmup adicional de capas. Somente reutilizar imediatamente a imagem já disponível ao abrir ficha/prévia.
+- O original de qualquer página processada deve permanecer intacto.
+
+## 9. Próxima ação
+
+Aguardar o usuário revisar a divisão e a abrangência dos lotes, sobretudo o Lote 1. Após o parecer, começar o Lote 1 como uma única entrega integrada. Não iniciar os lotes 2–11 antes do aceite do anterior.
+
+
+## Política obrigatória — provedores de metadados herdados (01/01/2027)
+
+Não desenvolver novos recursos, telas, contas, login, tracking, sync de status, score ou estatísticas externas para AniList/MyAnimeList. Entretanto, preservar integralmente e sem alterações o que o upstream já fornece: integrações e enriquecimento de descrições, gêneros, tags, relações/obras alternativas e metadados por AniList, MangaBaka ou outros provedores existentes. Não remover, desativar, bloquear, substituir, refatorar ou quebrar dependências, chamadas, configurações, campos ou dados. Tratar como comportamento herdado congelado para não regressão, não como escopo de desenvolvimento.
