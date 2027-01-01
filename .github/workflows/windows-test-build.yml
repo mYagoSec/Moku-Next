@@ -374,6 +374,8 @@ jobs:
             "Tsunagu validation job: ${{ steps.tsunagu_ci.outputs.job }}"
             "Tsunagu validation mode: ${{ steps.tsunagu_ci.outputs.mode }}"
             "Tsunagu CI tested commit: ${{ steps.tsunagu_ci.outputs.tested_sha }}"
+            "Tsunagu .tachibk round-trip: Source ID/provenance, source fields/genres, read, bookmark, LastPageRead, DateFetch and History are covered by the Linux Go test suite"
+            "Tsunagu validation: Nix Go build/vet/test + six cross-compiles; Windows Go backend + Gradle tests/build"
             "Moku branch: ${{ github.ref_name }}"
             "Installer: $name"
             "SHA256: $hash"
