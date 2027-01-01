@@ -1,7 +1,7 @@
 # Moku + Tsunagu — handoff atual
 
 **Atualizado:** 01/01/2027  
-**Estado:** Lote 1 em implementação e validação técnica nas duas branches ativas; Setup consolidado e aceite do usuário ainda pendentes.
+**Estado:** Lote 1 em implementação/validação. Moku source-language UI correction and Tsunagu per-title import isolation are committed; exact-SHA integrated CI, pre-import preview, protected backup comparison and user acceptance remain pending.
 
 ## Base fixa
 
@@ -75,7 +75,7 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 
 ## Próxima ação
 
-Subir a atualização do workflow e do log, aguardar a validação Linux no SHA exato do Tsunagu e os gates frontend/Rust/Windows/Gradle; corrigir falhas no próprio Lote 1. O Setup só pode ser entregue depois de verificar o artefato isolado, nome, identificador AppData exclusivo, manifesto e SHA-256. Aguardar o teste manual antes de avançar.
+Implementar a prévia/reconciliação read-only do .tachibk e o fluxo de confirmação explícita; validar o importador isolado no SHA Tsunagu `3c2dd670e7a2f891cf3194d4a897a6491212235e`; depois executar a cadeia CI completa em ambos os SHAs ativos. Só gerar/entregar o Setup quando todos os gates, manifesto, identificador AppData exclusivo e SHA-256 forem verificados. Comparação de backup real e review manual permanecem pendentes.
 
 ## Restrições
 
@@ -175,3 +175,13 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - Moku Desktop Validation run `53204318397` passou; Windows Rust Validation run `53204317964` passou.
 - Windows Test Installer run `53204317968`: o job Ubuntu/Nix concluiu `go build ./...`, `go vet ./...` e `go test ./...` com sucesso. Na última consulta, a etapa das seis cross-compilações ainda estava em execução. O job Windows ainda não havia começado; Gradle, jlink, Tauri/NSIS, manifesto/checksum final e upload ainda não estavam confirmados.
 - Nenhum Setup foi baixado ou executado; não houve alteração em AppData, instalação Moku preexistente, banco real, firewall ou backup Suwayomi original. O comparativo com backup real e o teste manual do Lote 1 continuam pendentes.
+
+
+## Atualização ativa — 01/01/2027
+
+- Moku HEAD: `868ff280d0a1b1aa5a1941d04f46eed79bcbb223`. A ficha, o leitor de mangá, o leitor de novels e as linhas de versões alternativas agora recebem a identidade de idioma da Source, sem preferência global ou inferência a partir de outra variante.
+- Tsunagu HEAD: `3c2dd670e7a2f891cf3194d4a897a6491212235e`. Cada obra do .tachibk tem agora uma transação própria; falha isolada gera aviso e não interrompe as próximas.
+- Moku Desktop Validation run `53206568937` passou no HEAD atual. Windows Rust run `53206568931` e Setup run `53206568956` precisam ser rechecados; o Setup run iniciou antes do último commit Tsunagu, portanto não certifica a nova lógica per-item.
+- A prévia pré-importação está ausente e é requisito bloqueador do Lote 1. Não executar imports de backups reais sem a futura etapa de revisão/confirm.
+- SourcePicker do modal de migração ainda tem comportamento legado de idioma; registrar para Lote 6 e não alterar no Lote 1.
+- Nenhuma integração de metadados AniList/MAL/MangaBaka foi alterada. Nenhuma instalação normal, AppData, DB ou backup real foi tocado.

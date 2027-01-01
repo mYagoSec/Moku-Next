@@ -85,3 +85,12 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - O Setup ainda não está elegível: Windows/Gradle, jlink, Tauri/NSIS, manifesto/checksum e upload ainda não foram confirmados. Nenhum artefato foi entregue.
 - Tsunagu HEAD antes da execução: `4c0d3c82535885e7d2a3fb46c6e71cc30efd95c5`, incluindo normalização do URI de arquivo Windows, teste de limites reais de desenho e diagnóstico completo do Gradle.
 - Estado do Lote 1 permanece **EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA**. Comparação com backup Suwayomi real e aceite manual continuam pendentes.
+
+
+## Atualização de prontidão — commits 868ff280 / 3c2dd670
+
+- Moku HEAD `868ff280d0a1b1aa5a1941d04f46eed79bcbb223`: Desktop Validation run `53206568937` success; Windows Rust Validation run `53206568931` ainda em execução na última verificação. A fonte GraphQL `lang` agora é preservada pelo adapter e exibida na ficha, no leitor de mangá, no leitor de novels e nas versões alternativas de capítulo. Helper tem seis casos de teste.
+- Tsunagu HEAD `3c2dd670e7a2f891cf3194d4a897a6491212235e`: cada título importado tem transação própria; falhas de um item são reportadas sem rollback de vizinhos. Teste de falha simulada inserido. A suíte Go no SHA exato ainda aguarda nova execução integrada.
+- O Setup run `53206568956` começou no Moku HEAD `868ff280`, mas antes de `3c2dd670`; não usar como validação do importador isolado. Na última consulta, Go build/vet passaram e Go tests estavam em execução. Sem artefato.
+- **Bloqueio do Lote 1:** não existe prévia read-only com reconciliação de cada entrada antes da mutação. A UI atual importa imediatamente; precisa de preview, confirmação explícita e classificação de novos/existentes/Source ausente/ambígua/não associável.
+- Comparação com backup Suwayomi real e review manual permanecem pendentes. Estado geral não é elegível para Setup nem aceite.

@@ -12,6 +12,11 @@ on:
       - work/windows-desktop
     paths:
       - .github/workflows/windows-test-build.yml
+      - CURRENT_HANDOFF.md
+      - PROJECT_READINESS_MATRIX.md
+      - docs/MOKU_TSUNAGU_BATCH_ROADMAP.md
+      - docs/PROJECT_EXECUTION_PLAN.md
+      - docs/EXECUTION_LOG.md
       - src/lib/components/browse/SourceTab.svelte
       - src/lib/core/sourceLanguageScope.ts
       - src/lib/core/sourceLanguageScope.test.ts
@@ -398,7 +403,8 @@ jobs:
             "Tsunagu vet fixture fixes: backupDescription is addressable (post-0efb392) and NullTime diagnostics use %+v (post-5200c886)"
             "Tsunagu provider-tag fixture: Food alias is asserted as canonical Cooking"
             "Tsunagu source relink: repeated package change uses unique legacy Source ID after exact package match"
-            "Tsunagu sandbox Windows portability: Uri.fromFile normalizes host separators; Uri tests verify encoded file paths; TextLayout checks rendered ink stays inside the content width; Gradle prints full test diagnostics"
+            "Tsunagu sandbox Windows portability: Uri.fromFile normalizes host separators; Uri tests verify encoded file paths; TextLayout tolerates one AWT antialias edge pixel while retaining clipping checks; Gradle prints full test diagnostics"
+            "Tsunagu .tachibk import resilience: each title commits independently; a failed title is rolled back and reported without preventing later entries"
             "Tsunagu validation: Nix Go build/vet/test + six cross-compiles; Windows Go backend + Gradle tests/build"
             "Moku branch: ${{ github.ref_name }}"
             "Installer: $name"

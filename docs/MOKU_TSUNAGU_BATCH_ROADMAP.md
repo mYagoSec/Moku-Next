@@ -460,3 +460,13 @@ Tratar essas integrações como comportamento herdado e congelado para não regr
 ### Atualização da validação do Lote 1 — 01/01/2027
 
 A rodada Moku Setup `53204317968` foi acionada após as correções de portabilidade do sandbox Kotlin. Moku frontend e Rust passaram; Go build, vet e suíte completa passaram no job Linux/Nix. As seis cross-compilações estavam em andamento na última consulta. A etapa Windows ainda precisa validar o backend Windows e Gradle (incluindo os testes corrigidos), produzir o runtime jlink, montar Tauri/NSIS e verificar Setup + manifesto + SHA-256. A entrega continua bloqueada até todos esses gates e teste manual integrado; nenhum artifact está aprovado neste momento.
+
+
+### Atualização técnica do Lote 1 — 01/01/2027
+
+- Moku `868ff280d0a1b1aa5a1941d04f46eed79bcbb223`: idioma da Source atravessa o adapter da Biblioteca e é exibido na ficha, leitor de mangá, leitor de novels e versões alternativas de capítulo. A normalização vem do idioma da Source exata; não usa preferência global/fallback.
+- Tsunagu `3c2dd670e7a2f891cf3194d4a897a6491212235e`: importação agora é transacional por obra. Um item defeituoso não desfaz entradas vizinhas nem interrompe as posteriores; há teste com trigger de falha simulada.
+- O código de importação preserva metadados de Source separadamente dos campos enriquecidos por provedores. Nenhum provedor AniList/MAL/MangaBaka foi modificado.
+- **Gate ainda ausente:** prévia/reconciliação read-only do .tachibk antes de importar. Deve identificar new/existing, Source instalada/resolvida, Source ausente (a preservar), Source ID ambígua (sem associação automática), conflito e entrada não associável; só depois de revisão/confirm o backend pode gravar.
+- A execução Setup `53206568956` foi iniciada antes de Tsunagu `3c2dd67` e não valida a correção per-item. O Moku Desktop run `53206568937` passou no SHA `868ff28`; Rust/Setup estavam em andamento. Sem Setup aprovado.
+- Comparação de backup real e teste manual isolado permanecem pendentes. Não avançar para o Lote 2.

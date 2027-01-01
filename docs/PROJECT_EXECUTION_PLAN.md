@@ -119,3 +119,12 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sync de status,
 ## Registro da rodada de CI — 01/01/2027
 
 A execução consolidada atual é Moku Setup `53204317968`, com Moku commit `6f4cac3c9f50454b026573a61642b4d6adc0b79b` e Tsunagu branch HEAD pré-execução `4c0d3c82535885e7d2a3fb46c6e71cc30efd95c5`. Frontend Moku (`53204318397`), Rust Windows (`53204317964`) e Go build/vet/test do job Linux/Nix passaram. As seis cross-compilações ainda estavam em execução na última observação. Não declarar Setup ou Lote 1 como concluído até Windows/Gradle, jlink, Tauri/NSIS, verificação de manifesto/SHA-256, artefato e teste manual do usuário serem concluídos.
+
+
+## Atualização operacional — 01/01/2027 (DOC-019)
+
+Moku `868ff280d0a1b1aa5a1941d04f46eed79bcbb223` preserva e apresenta `Source.lang` nas páginas de obra, nos leitores de mangá/novel e nas versões alternativas de capítulo. Tsunagu `3c2dd670e7a2f891cf3194d4a897a6491212235e` troca a transação compartilhada de 25 entradas por transações por obra, com rollback isolado e continuação após falha; há teste de falha simulada.
+
+A rodada Moku Desktop `53206568937` passou no SHA atual. Rust/Setup estavam em progresso; o Setup iniciou antes do último commit Tsunagu e não valida a correção per-item. **Nova CI integrada obrigatória.**
+
+Próxima prioridade no Lote 1: prévia read-only do .tachibk (incluindo Source resolvida, ausente, ambígua, conflito existente e entradas não associáveis), reconciliação por entrada e confirmação explícita antes de alterar Biblioteca. O comparativo real do backup e a aceitação manual continuam pendentes. Não criar/entregar Setup nesta etapa.

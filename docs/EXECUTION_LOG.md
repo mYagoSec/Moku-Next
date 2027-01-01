@@ -1078,3 +1078,40 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Commit Tsunagu `4c0d3c82535885e7d2a3fb46c6e71cc30efd95c5` configura Gradle para imprimir detalhes completos de testes falhos no runner.
 - A execução Setup `53204317968` validou Go build, vet e toda a suíte Go; na última consulta executava as seis cross-compilações. A validação frontend `53204318397` e Rust `53204317964` do Moku passou. Windows/Gradle/jlink/Tauri/NSIS e artefato ainda não estavam confirmados.
 - Nenhum Setup/artifact foi produzido ou entregue até esse estado; nenhum AppData, banco real, instalação normal, firewall ou backup original foi alterado. A comparação com um `.tachibk` real e o teste integrado do usuário permanecem gates do Lote 1.
+
+
+### DOC-2027-01-01-019 — Source identity in reader UI and isolated .tachibk imports
+
+**Data:** 01/01/2027  
+**Branches:** `work/windows-desktop` in Moku-Next and Tsunagu-Next only.
+
+**Initial revisions**
+- Moku: `df5bdd2d84c21c6c0c4466caf37dc8b7888ad902`.
+- Tsunagu: `4c0d3c82535885e7d2a3fb46c6e71cc30efd95c5`.
+
+**Investigation**
+- Confirmed the GraphQL source converter already sends the extension's real `lang`, but Moku's `mapEntryToManga` previously discarded it and the series header preferred the raw name over the language-aware display name. Manga and novel reader chrome also omitted the active Source identity; alternate chapter-source rows had no provenance label.
+- Compared the route and source-tab behavior with the old read-only fork. The main browse source filter still preserves variant identity. The migration-only `SourcePicker` continues to use legacy `preferredExtensionLang` and name-based de-duplication in ALL; that component is only used by the migration modal and belongs to Lote 6, so it was not changed early.
+- Audited current vs old Mihon import/export. The current exporter preserves Source ID provenance, source-specific metadata, DateFetch, LastPageRead, bookmarks/read state, history, folders and tracker links. Current import keeps unavailable/ambiguous Source identities without fuzzy title association and preserves provider-enriched fields. The old importer discarded unavailable-source entries and did not restore the same state.
+- Found a remaining import isolation gap: the importer previously wrapped 25 titles in one transaction, so one title error rolled back every other entry in that batch and stopped the import.
+
+**Changes**
+- Moku commit `868ff280d0a1b1aa5a1941d04f46eed79bcbb223`: add the source language to the client Manga model and adapter mapping; introduce `formatSourceLabel` with normalized per-Source language and a six-case test; display exact source identity on the series page, manga reader, novel reader and alternate chapter-version rows; expand the Windows Setup workflow's path filters to include these changed UI/test files.
+- Tsunagu commit `388a0efdd3d26dae12c15b9ca0d21ed252be375f`: adjust the Windows AWT text-layout test to tolerate one rasterized antialias edge pixel while retaining the clipping checks. This is a test-boundary correction, not a production layout change.
+- Tsunagu commit `3c2dd670e7a2f891cf3194d4a897a6491212235e`: run each Mihon title in its own transaction; a failed title is rolled back and counted/warned while subsequent entries continue. Transaction-begin/commit failures and context cancellation remain fatal. Added a database-trigger fault-injection test proving adjacent titles survive and the failed title leaves no partial media/chapter rows.
+
+**Validation**
+- Moku Desktop Validation run `53206568937` passed on exact Moku SHA `868ff280d0a1b1aa5a1941d04f46eed79bcbb223` (frontend check, tests and static build).
+- Windows Rust Validation run `53206568931` was still in progress at the latest check.
+- Integrated Windows Test Installer run `53206568956` started on Moku SHA `868ff280d0a1b1aa5a1941d04f46eed79bcbb223`. Its Linux job had passed Go build and vet and was still running `go test ./...` at the last observation. It was triggered before Tsunagu commit `3c2dd67`; do not assume it validates the isolated-import code. The exact Tsunagu SHA pinned by that run was not yet confirmed because job logs were not available.
+- No local checkout execution, Setup artifact, jlink runtime, Tauri/NSIS package or SHA-256 manifest has been verified for these new changes.
+- No real installation, AppData, database or Suwayomi backup was opened or modified.
+
+**Open Lote 1 gates**
+- A read-only preview/reconciliation step before import is still absent. The current file and stored-backup UI paths can mutate the library immediately; a preview must show all source resolution states, existing/new titles and unassociable/conflicting entries before explicit confirmation.
+- The updated per-title isolation and its fault-injection test require a new exact-SHA Go test run.
+- Validate source identity through browse → detail → chapter alternatives → reader → resume/progress, not only rendered labels.
+- Compare against a real user-provided Suwayomi backup only in a protected test profile/copy; that comparison and manual acceptance remain pending.
+- Re-run frontend/Rust/Go/Windows backend/Gradle/jlink/Tauri/NSIS and verify the isolated Setup plus SHA-256 before delivering the single Lote 1 installer.
+
+**Status:** Lote 1 remains implementation/technical validation. No Setup or user acceptance. No AniList/MAL/MangaBaka integration or metadata-provider code was changed.
