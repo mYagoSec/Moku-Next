@@ -189,8 +189,9 @@ jobs:
           if ($env:TSUNAGU_SHA.Length -ne 40 -or $env:TSUNAGU_SHA -cnotmatch '^[0-9a-f]+$') {
             throw "No exact Tsunagu SHA is available for the installer manifest."
           }
-          "run_id=validate-tsunagu" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          "event=same-workflow-job" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "run_id=${{ github.run_id }}" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "event=prerequisite-job" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "job=validate-tsunagu" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "tested_sha=$env:TSUNAGU_SHA" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           "mode=linux-full-go-validation" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
           Write-Host "Go build, vet, full tests and six cross-compilations passed for exact Tsunagu SHA $env:TSUNAGU_SHA in prerequisite job validate-tsunagu."
@@ -370,6 +371,7 @@ jobs:
             "Tsunagu commit: ${{ steps.tsunagu.outputs.sha }}"
             "Tsunagu CI run: ${{ steps.tsunagu_ci.outputs.run_id }}"
             "Tsunagu CI event: ${{ steps.tsunagu_ci.outputs.event }}"
+            "Tsunagu validation job: ${{ steps.tsunagu_ci.outputs.job }}"
             "Tsunagu validation mode: ${{ steps.tsunagu_ci.outputs.mode }}"
             "Tsunagu CI tested commit: ${{ steps.tsunagu_ci.outputs.tested_sha }}"
             "Moku branch: ${{ github.ref_name }}"
