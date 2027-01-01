@@ -70,3 +70,54 @@ Todo avanço funcional deve atualizar roadmap, plano, readiness, handoff e log. 
 ## Política de preservação de provedores de metadados (01/01/2027)
 
 Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralmente o comportamento upstream existente, incluindo enriquecimento de descrições, gêneros, tags e relações/alternativas por provedores como AniList/MangaBaka. Não remover, desativar, bloquear, substituir ou refatorar integrações, dependências, dados ou chamadas já existentes. Tratar como comportamento herdado congelado para não regressão.
+
+
+## Documentos técnicos complementares — consultar conforme o lote
+
+Estes documentos também fazem parte da documentação do projeto. Não substituem a roadmap, a especificação nem o handoff; complementam a investigação e os testes.
+
+- [Plano de portabilidade de extensões e Sources multilíngues](docs/EXTENSION_PORTABILITY_AND_MULTILINGUAL_SOURCE_PLAN_2026-12-30.md) — identidade de Source, coexistência, idioma e compatibilidade de extensões.
+- [ADR: identidade de extensão por repositório](docs/adr/0001-repository-scoped-extension-identity.md) — decisão arquitetural de identidade composta para extensões/repositórios.
+- [Revisão da integração upstream 0.17](docs/UPSTREAM_017_INTEGRATION_REVIEW_2026-12-30.md) — pesquisa técnica da integração seletiva.
+- [Plano de portagem em etapas do upstream 0.17](docs/UPSTREAM_017_STAGED_PORT_PLAN.md) — histórico técnico; usar apenas onde não conflitar com a roadmap atual.
+- [Diagnósticos do Moku Test](docs/MOKU_TEST_DIAGNOSTICS_2026-12-30.md) — medições, falhas e observações dos testes antigos.
+- [Regressões de navegação do leitor](docs/READER_NAVIGATION_REGRESSION_2026-12-30.md) — cenários de regressão e investigação.
+- [Continuidade de confiabilidade do leitor](docs/READER_RELIABILITY_CONTINUITY_2026-12-29.md) — histórico e requisitos de confiabilidade.
+- [Política de versionamento/build](docs/BUILD_VERSIONING_POLICY.md) — identificação/versionamento de builds.
+- [Revisão do histórico de conversas](docs/CHAT_HISTORY_REVIEW_2026-12-30.md) — contexto e decisões extraídas das conversas.
+- [Documento de tradução](docs/TRANSLATING.md) — orientação técnica existente.
+- [Prompts antigos de continuidade](docs/CONTINUITY_PROMPTS_MOKU_TSUNAGU.md) — somente referência; este índice e o prompt global atual prevalecem.
+
+## Auditorias técnicas de referência
+
+As auditorias originais do Suwayomi e da arquitetura Moku/Tsunagu foram preservadas. Consultar principalmente ao trabalhar em importação, migração, armazenamento, fontes e identidade.
+
+- [Auditoria completa de arquitetura do Suwayomi](docs/audits/1%20SUWAYOMI_FULL_ARCHITECTURE_AUDIT.md)
+- [Auditoria completa da arquitetura Moku + Tsunagu](docs/audits/2%20MOKU_TSUNAGU_FULL_ARCHITECTURE_AUDIT.md)
+- [Correlação arquitetural Suwayomi/Moku/Tsunagu](docs/audits/3%20SUWAYOMI_MOKU_TSUNAGU_CORRELATION.md)
+
+## Documentos históricos e arquivados
+
+Os arquivos abaixo foram mantidos para rastreabilidade e consulta de decisões antigas. **Não são instruções atuais e não podem sobrepor** os documentos ativos, a roadmap, o handoff ou este prompt global.
+
+- [Inventário antigo de funcionalidades](docs/CLEAN_REBUILD_FEATURE_CATALOG.md) — superado.
+- [Plano antigo de reconstrução](docs/CLEAN_REBUILD_MASTER_PLAN.md) — superado.
+- [Contexto de projeto arquivado em 20/12/2026](PROJECT_CONTEXT_ARCHIVE_2026-12-20.md).
+- [Feedback/remediação arquivado em 20/12/2026](USER_FEEDBACK_AND_REMEDIATION_ARCHIVE_2026-12-20.md).
+- [Arquivo de decisões anteriores](docs/archive/2026-12-31/ADR_0001_TSUNAGU_VARIANT_PRE_CLEANUP.md).
+- [Exportação de conversa preservada](docs/archive/2026-12-31/CHAT_EXPORT_CONVERSA_1.md).
+- [Prompts de continuidade pré-limpeza](docs/archive/2026-12-31/CONTINUITY_PROMPTS_PRE_CLEANUP.md).
+- [Handoff antigo da linha 0.17.3](docs/archive/2026-12-31/CURRENT_HANDOFF_OLD_0173_PRE_CLEAN_REBUILD.md).
+- [Handoff anterior à limpeza](docs/archive/2026-12-31/CURRENT_HANDOFF_PRE_CLEANUP.md).
+- [Prompt mestre pré-limpeza](docs/archive/2026-12-31/MASTER_CONTINUITY_PROMPT_PRE_CLEANUP.md).
+- [Diagnósticos antigos do Moku Test](docs/archive/2026-12-31/MOKU_TEST_DIAGNOSTICS_2026-12-21.md).
+- [Contexto pré-limpeza](docs/archive/2026-12-31/PROJECT_CONTEXT_PRE_CLEANUP.md).
+- [Readiness antigo da linha 0.17.3](docs/archive/2026-12-31/PROJECT_READINESS_MATRIX_OLD_0173_PRE_CLEAN_REBUILD.md).
+- [Readiness pré-limpeza](docs/archive/2026-12-31/PROJECT_READINESS_MATRIX_PRE_CLEANUP.md).
+- [Feedback/remediação pré-limpeza](docs/archive/2026-12-31/USER_FEEDBACK_AND_REMEDIATION_PLAN_PRE_CLEANUP.md).
+
+## Integridade do acervo documental
+
+Na migração para Moku-Next foi comparada a árvore de arquivos Markdown do repositório antigo transferido com a nova branch `work/windows-desktop`. Os documentos de arquitetura, produto, roadmap, auditoria, diagnóstico, continuidade e arquivos históricos foram copiados preservando caminhos e nomes. Os dois planos de reconstrução antigos foram copiados com aviso explícito de que estão superados. As imagens de documentação e screenshots que já acompanhavam o fork também permanecem na árvore do novo Moku-Next.
+
+A documentação central permanece em um único lugar — Moku-Next — para evitar duas cópias que possam divergir. O arquivo `PROJECT_CONTINUITY.md` de Tsunagu-Next aponta para este índice e para o repositório de backend; não manter duplicatas da documentação central no backend.
