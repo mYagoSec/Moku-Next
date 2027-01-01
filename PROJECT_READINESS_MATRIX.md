@@ -64,3 +64,6 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 
 
 - O primeiro Setup falhou e não gerou artefato elegível. A nova arquitetura de validação ainda aguarda execução no SHA final; sem Setup até todos os gates passarem.
+
+
+- Tentativa Setup 53151850065: Go build passou; vet falhou somente no fixture por endereço de constante. Corrigido em Tsunagu 0efb392aed4aee53a69014d6be85f557c45197e6; testes/cross-compilações ainda não executados nesse SHA. Nova rodada obrigatória.

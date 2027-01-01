@@ -130,3 +130,11 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - O backup agora representa os campos e gêneros da MediaSource ativa, preservando a separação entre metadados da Source e enriquecimento de provedores no registro compartilhado.
 - Teste de round-trip acrescentado ao caso Source ausente: verifica ID/nome da Source, título/descrição/autor/artista/capa/gêneros da origem, capítulos, read/bookmark, LastPageRead, DateFetch e History.
 - Código de round-trip está commitado; a execução de Setup anterior é anterior a esses commits. Nova execução Linux/Nix + Windows/Gradle é obrigatória e o teste real com backup Suwayomi continua pendente.
+
+
+### Resultado do gate Go da execução 53151850065 — 01/01/2027
+
+- Moku Desktop/Rust estão sendo validados no SHA correspondente ao workflow atual. O job Ubuntu/Nix fixou o Tsunagu anterior ao commit de teste 0efb392, executou `go build ./...` com sucesso e falhou no `go vet ./...`.
+- A mensagem foi `invalid operation: cannot take address of backupDescription (untyped string constant ...)` em `backend/internal/backup/importdb_test.go`. A variável foi corrigida de `const` para `var` no Tsunagu commit 0efb392aed4aee53a69014d6be85f557c45197e6.
+- `go test ./...` e cross-compilações não foram executados nesse run. Nenhum Setup válido foi produzido.
+- A pipeline seguinte deve resolver a branch após 0efb392; o gate continua sendo build + vet + testes + seis cross-compilações antes de Windows/Gradle/NSIS.

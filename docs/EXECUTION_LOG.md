@@ -1025,3 +1025,12 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - `DateFetch` is exported through `ListChapterFetchDatesByIDs`. Existing `LastPageRead` and `BackupHistory` export are retained. The regression test verifies source identity/fields/genres plus read/bookmark/page/fetch-date/history before the extension returns.
 - Latest Moku Setup run `53150971603` resolves the Tsunagu branch SHA at workflow start and has fetched it; Nix and magic cache have completed. At this log point the job is running `go build ./...`, `go vet ./...` and `go test ./...`. Six cross-compilations, Windows backend, Gradle, Tauri/NSIS and manifest/checksum still pending. Moku Desktop `53150971564` and Windows Rust `53150971753` are also in progress.
 - No artifact has been produced or delivered yet. No real Suwayomi backup, real DB, normal AppData, normal install or firewall/process state was modified. Real backup comparison remains a user acceptance gate after CI.
+
+
+### DOC-2027-01-01-014 — Correção do go vet no teste de Source local
+
+- Moku Setup run `53151850065` resolveu e validou Tsunagu branch anterior a `0efb392`.
+- O Go backend `go build ./...` passou em Nix; `go vet ./...` falhou no teste `TestImportLocalEntryPreservesProviderEnrichment`, pois `backupDescription` estava como constante e havia sido endereçada no proto backup.
+- Tsunagu commit `0efb392aed4aee53a69014d6be85f557c45197e6` troca a constante por variável local. A correção afeta apenas o teste e mantém o cenário de metadados por Source/Provider.
+- `go test ./...` e seis cross-compilações foram skipped devido à falha anterior do vet; nenhum artefato Windows foi produzido.
+- O cache Nix opcional foi removido do workflow e Go build/vet/test foram separados em passos distintos. Grupo de concorrência v2 permite que o novo workflow não fique preso ao pós-job da execução antiga. Nova execução deve validar o SHA após 0efb392.
