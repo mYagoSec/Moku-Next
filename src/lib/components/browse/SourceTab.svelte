@@ -7,7 +7,8 @@
   import ContextMenu            from "#lib/components/shared/ui/ContextMenu.svelte";
   import { PushPin, PushPinSlash, ArrowRight } from "phosphor-svelte";
   import type { Manga, Source } from "#lib/types/index.ts";
-  import { canonicalLang, langBadge, LANG_ALL } from "#lib/core/lang.ts";
+  import { langBadge, LANG_ALL } from "#lib/core/lang.ts";
+  import { filterSourcesForLanguage } from "#lib/core/sourceLanguageScope.ts";
   import { holdForMenu } from "#lib/core/ui/touchscreen.ts";
   import { t } from "#lib/i18n/index.svelte.ts";
 
@@ -21,7 +22,6 @@
   }
   let { allSources, availableLangs, loadingSources, localSource, onPreview, preselectedSourceId }: Props = $props();
 
-  const preferredLang = $derived(canonicalLang(settingsState.settings.preferredExtensionLang ?? LANG_ALL));
 
   const S = browseSource;
 
@@ -50,35 +50,15 @@
   });
 
   $effect(() => {
-    if (!allSources.length) return;
-    const langs = new Set(allSources.map((s) => s.lang));
-    untrack(() => {
-      if (!S.langInitialized) {
-        S.langInitialized = true;
-        if (S.selectedLang === LANG_ALL && preferredLang !== LANG_ALL && langs.has(preferredLang)) {
-          S.selectedLang = preferredLang;
-        }
-      } else if (S.selectedLang !== LANG_ALL && !langs.has(S.selectedLang)) {
-        S.selectedLang = langs.has(preferredLang) ? preferredLang : LANG_ALL;
-      }
-    });
+    if (S.selectedLang === LANG_ALL || !allSources.length) return;
+    if (!allSources.some((s) => s.lang === S.selectedLang)) {
+      untrack(() => { S.selectedLang = LANG_ALL; });
+    }
   });
 
-  const src_visibleSources = $derived.by(() => {
-    if (S.selectedLang !== LANG_ALL) {
-      return allSources.filter((s) => s.lang === S.selectedLang);
-    }
-    const map = new Map<string, Source>();
-    for (const s of allSources) {
-      const existing = map.get(s.name);
-      if (!existing) { map.set(s.name, s); continue; }
-      const existingPref = existing.lang === preferredLang;
-      const newPref      = s.lang === preferredLang;
-      if (newPref && !existingPref) map.set(s.name, s);
-      else if (!existingPref && !newPref && s.lang < existing.lang) map.set(s.name, s);
-    }
-    return Array.from(map.values());
-  });
+  // ALL is an aggregate view: never collapse two language variants merely
+  // because they share the same display name.
+  const src_visibleSources = $derived(filterSourcesForLanguage(allSources, S.selectedLang));
 
   function openCtx(e: MouseEvent, src: Source) {
     e.preventDefault();
@@ -100,7 +80,7 @@
       <select class="splitPocketSelect" bind:value={S.selectedLang}>
         <option value={LANG_ALL}>{t("common.all")}</option>
         {#each availableLangs.filter((l) => l !== LANG_ALL) as lang (lang)}
-          <option value={lang}>{langBadge(lang)}{lang === preferredLang ? " ★" : ""}</option>
+          <option value={lang}>{langBadge(lang)}</option>
         {/each}
       </select>
     </div>
