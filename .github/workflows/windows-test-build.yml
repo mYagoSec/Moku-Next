@@ -386,7 +386,7 @@ jobs:
             "Tsunagu validation mode: ${{ steps.tsunagu_ci.outputs.mode }}"
             "Tsunagu CI tested commit: ${{ steps.tsunagu_ci.outputs.tested_sha }}"
             "Tsunagu .tachibk round-trip: Source ID/provenance, source fields/genres, read, bookmark, LastPageRead, DateFetch and History are covered by the Linux Go test suite"
-            "Tsunagu vet fixture fix: backupDescription is an addressable variable (post-0efb392)"
+            "Tsunagu vet fixture fixes: backupDescription is addressable (post-0efb392) and NullTime diagnostics use %+v (post-5200c886)"
             "Tsunagu validation: Nix Go build/vet/test + six cross-compiles; Windows Go backend + Gradle tests/build"
             "Moku branch: ${{ github.ref_name }}"
             "Installer: $name"
