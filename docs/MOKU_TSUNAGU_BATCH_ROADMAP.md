@@ -1,0 +1,457 @@
+# Roteiro de desenvolvimento por lotes — Moku + Tsunagu
+
+**Base escolhida pelo usuário:** Moku 0.17.0 + Tsunagu 0.10.0.  
+**Estado:** novos repositórios e branches ativos criados; Lote 1 pronto para iniciar. Nenhuma implementação funcional do Lote 1 foi iniciada.  
+**Objetivo:** desenvolver grupos grandes e coerentes, com uma entrega integrada por lote e uma rodada completa de testes do usuário, evitando instalar uma build para cada ajuste pequeno.
+
+## 1. Direção principal
+
+O Moku é, antes de tudo, um programa para encontrar e ler as obras que o usuário quer ler. As duas condições que tornam o produto utilizável são:
+
+1. **Idioma e identidade corretos:** inglês deve ser tratado como idioma de primeira classe, igual a PT-BR e aos demais idiomas oferecidos pelas Sources. A variante escolhida precisa ser preservada desde a descoberta até a página, os capítulos, o leitor e o progresso.
+2. **Importação Suwayomi completa:** todas as obras do backup devem chegar ao Moku com o máximo de dados disponíveis, sem desaparecer porque a extensão original não está instalada ou não pode ser identificada.
+
+Essas duas frentes formam juntas o **Lote 1 — prioridade máxima**. Não serão divididas em duas entregas pequenas porque se complementam: não adianta importar uma biblioteca que misture idiomas, nem resolver idiomas e depois descobrir que a migração da biblioteca perdeu obras/dados.
+
+Depois do Lote 1, os lotes ampliam a experiência. Cada um será grande o suficiente para agrupar funcionalidades relacionadas, mas limitado por dependências para não misturar mudanças incompatíveis.
+
+## 2. Base de código fixada
+
+| Projeto | Base | SHA |
+|---|---|---|
+| Moku | upstream v0.17.0 | 6f758488e7a35f3d4c73833fbff3936e0e3f180b |
+| Tsunagu | upstream v0.10.0 | d96c6b3d7870b5c2ce3eb73903a866d5794f537c |
+
+Esses são os SHAs escolhidos para a nova linhagem. O baseline Moku Test #28 dos forks antigos permanece como referência histórica para localizar código e comportamentos que foram aprovados anteriormente; ele não substitui a base 0.17 escolhida agora.
+
+Os forks antigos continuam preservados como fonte de funcionalidades, implementação, testes e decisões. Não fazer merge amplo nem copiar commits/diretórios inteiros sem revisão.
+
+## 2.1 Repositórios ativos e preservação dos forks anteriores
+
+- Moku ativo: https://github.com/mYagoSec/Moku-Next — branch `work/windows-desktop`.
+- Tsunagu ativo: https://github.com/mYagoSec/Tsunagu-Next — branch `work/windows-desktop`.
+- Branches criadas a partir dos SHAs fixados: Moku `6f758488e7a35f3d4c73833fbff3936e0e3f180b`; Tsunagu `d96c6b3d7870b5c2ce3eb73903a866d5794f537c`.
+- Desenvolver exclusivamente nessas branches. Não alterar `main`.
+- Os antigos https://github.com/FujiKrieg/Moku e https://github.com/FujiKrieg/Tsunagu são somente referências de leitura. Nunca fazer commits, pushes ou workflows neles.
+
+## 2.2 Integrações de metadados existentes — preservar sem desenvolver
+
+## Regra especial — preservar integrações e enriquecimento de metadados existentes
+
+O usuário não pediu para remover AniList, MyAnimeList ou provedores de metadados já presentes. A decisão é não desenvolver trabalho novo em cima desses serviços nesta linha do projeto.
+
+- Preservar exatamente as capacidades e o comportamento que já vierem do upstream, inclusive enriquecimento de descrições, gêneros, tags, relações/obras alternativas ou metadados que já usem AniList, MyAnimeList, MangaBaka ou outros provedores existentes.
+- Não remover, desativar, bloquear, substituir, refatorar, reconfigurar ou quebrar essas integrações, bibliotecas, dependências, campos, dados ou chamadas existentes.
+- Não adicionar novas telas, contas, login, tracking, sincronização de status, scores, estatísticas externas ou novos fluxos de integração com esses serviços.
+- Se uma alteração em outra área tocar acidentalmente nesse caminho, preservar o contrato atual e adicionar teste de não regressão. Não transformar essa área em objetivo de lote.
+- “Fora do escopo de desenvolvimento” não significa apagar ou desabilitar algo que já funciona no upstream.
+
+Tratar essas integrações como comportamento herdado e congelado para não regressão, salvo pedido explícito posterior do usuário.
+
+
+## 3. Regra fundamental: comparar a base com o produto aprovado, não apenas procurar se a função existe
+
+A lista de 217 funcionalidades descreve o produto desejado, mas não é uma ordem para reconstruir 217 coisas. Da mesma forma, encontrar uma tela ou função com o mesmo nome no 0.17 não prova que o requisito esteja atendido. A auditoria deve comparar a experiência nativa com a implementação aprovada que já existiu nos forks antigos.
+
+Para cada funcionalidade, avaliar comportamento real, opções, controle/granularidade, qualidade, velocidade, estabilidade, feedback, preservação de estado e identidade dos dados, além da cobertura dos cenários da lista mestra e da especificação funcional.
+
+Classificações obrigatórias:
+1. Nativa equivalente ou melhor: preservar e testar; não reconstruir.
+2. Nativa parcial: preservar o que funciona e completar somente o delta aprovado.
+3. Nativa, porém inferior à implementação própria aprovada: não marcar como concluída; recuperar/portar a implementação melhor ou suas capacidades, mantendo o que houver de útil na base.
+4. Nativa com regressão/instabilidade: corrigir e provar por teste.
+5. Ausente: implementar conforme o escopo aprovado.
+6. Incerta/não auditada: não presumir; investigar antes de decidir.
+
+O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autorização para declarar equivalência sem comparação. Os forks antigos são fonte ativa de recursos e soluções melhores, não apenas arquivos históricos. Comparar upstream e fork anterior antes de fechar cada lote.
+
+### 3.1 Exemplos conhecidos que exigem comparação especial
+
+- Biblioteca e capas: a experiência de capas do 0.17 foi aceita para navegação. Preservar esse comportamento. Não criar outro cache/preloader. A melhoria autorizada continua limitada a mostrar imediatamente na ficha/prévia a capa já disponível.
+- Popular Right Now: o Popular básico do 0.17 pode servir como referência de carregamento, mas não substitui o Popular Right Now aprimorado dos forks antigos. O usuário considera a implementação própria muito superior, com controles e granularidade de seleção que não podem ser reduzidos ao Popular nativo. O Lote 5 deve recuperar e comparar a implementação anterior e portar o conjunto aprovado de opções/controles, incluindo seleção individual de Sources, Select all/Select none, composição/intercalação, shuffle/refresh e estado/snapshot, sem sacrificar velocidade.
+- Pesquisa Global: existir uma Pesquisa Global no 0.17 não significa atender ao requisito. A pesquisa upstream foi considerada ruim pelo usuário. O Lote 5 deve recuperar a implementação própria aprovada, com resultados organizados por Source, carregamento progressivo, controles, identidade de idioma e preservação de busca/scroll/contexto. Não aceitar a tela upstream como substituta só por existir.
+- Home e ambiência: Hero, descrição e atividade nativos devem ser aproveitados onde forem equivalentes. A existência de backdrop/efeito visual baseado em capa não prova que os modos de ambiência aprovados estejam implementados. Conferir código e comportamento contra os modos documentados; implementar o delta no Lote 7 se faltar.
+- Discord Rich Presence: a integração nativa existe no código, mas não deve ser considerada funcional apenas por estar presente. Fazer teste real de conexão, entrada/troca/fechamento de capítulo, Browsing/Reading, reconexão e limpeza do estado. Corrigir falhas comprovadas no lote apropriado.
+- Demais recursos: aplicar a mesma comparação às funcionalidades vindas dos forks antigos. Não reduzir uma implementação aprovada a uma versão upstream mais simples sem registrar a perda e obter decisão do usuário.
+
+### 3.2 Recursos com estrutura nativa a preservar
+
+- Variantes de idioma podem gerar entradas independentes na Biblioteca; a semântica global e o percurso completo ainda serão fechados no Lote 1.
+- Navegação por Source, filtro Language e menu de contexto existem; preservar a estrutura, corrigindo dados/identidades.
+- Capítulos com versões alternativas já são agrupados e podem ser expandidos; preservar o agrupamento, completar o que falta.
+- A Biblioteca tem comportamento de capas aprovado; não duplicar cache/pré-carga.
+- Ficha, lista de capítulos, leitor de manga/novels, Hero, descrição e atividade têm estruturas nativas; aproveitar sem pressupor que todas as opções avançadas estejam concluídas.
+- Importação/exportação básica do formato .tachibk, snapshots SQLite e backup dos dados do aplicativo já existem; melhorar lacunas sem duplicar telas/formatos básicos.
+
+## 4. Lotes e prioridades
+
+### Lote 1 — Idiomas/variantes + importação integral Suwayomi + capa imediata
+**Prioridade P0 — essencial para poder usar o aplicativo.**
+
+**Objetivo:** garantir que o usuário encontre e importe as obras certas e consiga começar a ler sem perda de origem, idioma ou progresso.
+
+#### Frente A — idioma como identidade de primeira classe
+
+- Inglês deve ser idioma explícito, visível e selecionável, não escondido dentro de ALL.
+- PT-BR e EN têm o mesmo estatuto funcional; qualquer outro idioma fornecido pelas Sources deve poder ser tratado pelo mesmo modelo.
+- A preferência global define quais idiomas/variantes estão habilitados e em que ordem. A ordem inicial prioriza PT-BR e depois EN.
+- O filtro Language da Source oferece ALL e os idiomas específicos. ALL é uma visão agregada dos idiomas disponíveis dentro do escopo habilitado pela preferência global; não é sinônimo de EN nem uma variante técnica que substitui EN.
+- Filtrar PT-BR retorna somente a variante PT-BR; filtrar EN retorna somente EN; ALL reúne as variantes habilitadas/fornecidas pela Source.
+- A ordem global organiza a apresentação; não pode falsificar o idioma de um item nem enviar o mesmo resultado duas vezes com idiomas inventados.
+- A identidade técnica real da Source/variante deve acompanhar o item: descoberta → ficha → adição à Biblioteca → lista de capítulos → versão alternativa → leitor → progresso/retomada → backup.
+- A mesma obra disponível em PT-BR e EN precisa permanecer em entradas/estados independentes quando essa é a semântica da base 0.17.
+- A ficha deve deixar claro o que está ativo, por exemplo “XComic · PT-BR” ou “Manga Ball · EN”. A linha de cada versão alternativa de capítulo também deve indicar idioma e origem.
+- Configurações nativas por Source continuam na engrenagem; o Moku só aplica opções que a extensão realmente oferece.
+- Não reescrever a tela de navegação por Source nem o agrupamento de capítulos que já existem no 0.17: corrigir os dados/identidades que chegam a esses componentes.
+
+**Testes essenciais:**
+- uma extensão que ofereça All, EN e PT-BR;
+- filtrar cada variante separadamente e depois ALL;
+- ativar/desativar e reordenar idiomas e reiniciar o aplicativo;
+- mesma obra salva em EN e PT-BR sem um estado marcar a outra como salva;
+- abrir a mesma obra a partir de cada variante e conferir título, nome da Source, capítulos, cabeçalho do leitor, páginas e progresso;
+- testar Manga Ball PT-BR e XComic PT-BR, além de pelo menos uma Source em inglês;
+- confirmar que uma Source sem filtro nativo não recebe parâmetros inventados.
+
+#### Frente B — importar .tachibk sem descartar obra ou dados
+
+- Ler backups Suwayomi/Mihon compatíveis, incluindo o protobuf comprimido em GZIP.
+- Fazer uma prévia antes de alterar a Biblioteca: quantidade total, obras já existentes, conflitos, fontes resolvidas/não resolvidas e dados que não podem ser associados.
+- Importar todas as obras normais presentes no backup, inclusive quando a extensão/repositório original não está instalado.
+- Quando a Source for identificada de modo único, associar a obra à variante exata.
+- Quando a Source não puder ser identificada, criar/preservar a entrada local com origem “indisponível/não associada”. Não pular a obra, não inventar idioma e não associar por título aproximado.
+- Preservar título, URL externa, nome/identificador legado da Source, descrição, autor, artista, status, gêneros, capa e data, conforme disponíveis.
+- Converter categorias em pastas e aplicar as pastas às obras corretas.
+- Preservar capítulos e seus dados: URL, número original, título, ordem, data e scanlator.
+- Preservar leitura concluída, estado lido/não lido, bookmark/favorito e página exata.
+- Preservar histórico, horário/data e duração quando presentes.
+- Preservar os metadados e provedores que o upstream já utiliza, sem alterar seu comportamento. Não desenvolver novas contas, tracking, sync, score ou estatísticas externas; não remover nem desativar enriquecimentos existentes.
+- Mostrar progresso e relatório individual por obra: importada, já existente, origem não associada, conflito, aviso ou falha.
+- Erro em uma obra não pode descartar as demais. Uma falha isolada deve ser recuperável sem reiniciar/importar tudo.
+- A importação deve ser idempotente: importar o mesmo arquivo novamente não duplica obras, capítulos ou pastas.
+- Nenhuma obra pode ser removida/substituída silenciosamente. Resolver conflitos com regra explícita e prévia.
+- No final, reconciliar contagens do arquivo de origem com o resultado importado: toda entrada precisa ter um resultado explicado; nenhuma pode simplesmente sumir.
+
+**Testes essenciais:**
+- backup com todas as Sources instaladas;
+- backup com Source removida/não instalada;
+- backup com mais de uma candidata para um Source ID;
+- obra local do Suwayomi;
+- obra com capítulos lidos, não lidos, bookmarks e página exata;
+- histórico com duração e timestamp;
+- pastas aninhadas/nomes repetidos, se presentes;
+- títulos já existentes no Moku;
+- arquivo truncado/inválido;
+- falha simulada em uma obra do lote;
+- reimportação do mesmo arquivo;
+- comparação antes/depois de todos os contadores e campos.
+
+#### Frente C — capa pronta ao abrir ficha/prévia
+
+- A página completa deve receber a capa já disponível no item da Biblioteca/rota antes de terminar a consulta dos demais detalhes.
+- A prévia deve usar a capa do item que a acionou imediatamente.
+- Os metadados podem continuar carregando; a imagem conhecida não deve desaparecer enquanto isso.
+- Não criar sistema novo de cache/pré-carga.
+
+**Entrega do Lote 1:** uma única build integrada Setup Windows x64, com manifesto/SHAs/checksums, cobrindo as duas frentes essenciais e a melhoria pontual de capa. O usuário recebe um checklist único e testa o lote completo. Não entregar build separada para cada subcorreção.
+
+---
+
+### Lote 2 — Ficha, associação de Sources, inventário de capítulos e progresso
+**Prioridade P1.**
+
+**Objetivo:** construir a camada completa de gestão e apresentação da obra depois que o Lote 1 garantir a identidade técnica exata de idioma/variante. Este lote não refaz o sistema de idiomas do Lote 1: usa essa identidade para mostrar e operar corretamente múltiplas origens associadas à mesma obra lógica.
+
+- Completar a ficha com a lista de todas as Sources/variantes associadas, mostrando repositório, extensão, Source, idioma e disponibilidade.
+- Permitir associar uma nova Source à mesma obra lógica somente quando houver evidência suficiente de identidade; distinguir Adicionar Source, Mesclar obras e Migrar origem principal.
+- A associação a uma mesma obra lógica não funde entradas independentes da Biblioteca: variantes PT-BR/EN permanecem registros separados quando a identidade da Source/variante assim exige, com progresso, capítulos e estado próprios. Relacionar Sources nunca pode mesclar estados automaticamente.
+- Mostrar total de capítulos por Source e estados distintos para contagem conhecida, ainda carregando, indisponível e zero real.
+- Preservar agrupamento nativo de versões alternativas de capítulo; completar seleção e metadados de cada versão sem reimplementar o agrupador.
+- Detector conservador de lacunas, indicando intervalos e grau de confiança. Não apontar falsos gaps por especiais, decimais, extras, numeração alternativa ou scanlators diferentes.
+- Filtros de capítulos por lido/não lido, bookmark/favorito, scanlator e estado de disponibilidade/obtenção quando aplicável.
+- Ordenação por ordem da Source, número ou data; preferências salvas por obra.
+- Progresso visual e operacional de obra/capítulo baseado na variante exata já estabelecida no Lote 1; retomar o mesmo Source, capítulo e página.
+- Atualização do inventário com status, retry, cancelamento seguro e sem sincronizações duplicadas.
+- Não substituir a ficha ou a lista de capítulos da base: completar a experiência existente e os fluxos ausentes.
+
+**Fora do escopo deste lote:** redefinir preferência global de idioma, semântica de ALL, resolução básica do Source ID ou corrigir importação .tachibk; esses fundamentos pertencem ao Lote 1.
+
+**Teste do lote:** obra com várias Sources e idiomas; Source associada e indisponível; tentativa de associação ambígua; capítulos alternativos; contagens carregando/zero/erro; gaps confiáveis e inconclusivos; filtros, ordenações, atualização, progresso e retomada após reiniciar.
+
+### Lote 3 — Extensões, repositórios, configurações, credenciais e coexistência
+**Prioridade P1 — reavaliável conforme bloqueios descobertos nos Lotes 1 e 2.**
+
+**Objetivo:** gerir várias extensões e repositórios simultaneamente sem colisões, perda de configuração ou associação incorreta das obras.
+
+**O que cada termo significa neste roteiro:**
+- **Configurações:** opções expostas pela própria extensão/Source (preferências, filtros e parâmetros disponíveis no formulário nativo). Preservar os controles que a extensão oferece; não inventar parâmetros que ela não suporta.
+- **Credenciais:** dados de autenticação exigidos por determinadas Sources, como usuário/senha, sessão, cookies ou tokens. Devem ser isolados por Source, mascarados na interface e guardados de forma segura; nunca aparecer em logs/relatórios. Login WebView só quando necessário e suportado.
+- **Coexistência:** manter mais de um repositório ativo e extensões de origens diferentes ao mesmo tempo. Se dois repositórios fornecerem extensões com o mesmo nome, package/slug ou Source ID, o sistema precisa distinguir a origem e impedir que instalar/atualizar uma sobrescreva silenciosamente a outra, suas configurações, credenciais ou associações com obras. A identidade composta proposta é repositório + pacote/extensão + Source ID, desde que a auditoria confirme que a base não oferece solução segura equivalente.
+
+**Escopo:**
+- Auditar catálogo nativo, listagem rápida de extensões instaladas e gestão de repositórios.
+- Descobrir variantes sem duplicar ações de instalar/remover o mesmo pacote.
+- Gerenciar URLs de repositório: adicionar, sincronizar, atualizar, arquivar e reativar; mostrar origem e permitir filtrar por repositório.
+- Instalar, atualizar, habilitar, desabilitar, remover e sideload com progresso, erro e retry. Remover extensão nunca remove obras da Biblioteca.
+- Preservar e exportar/importar configurações de extensão quando suportado; isolar configuração por origem/pacote.
+- Tratar credenciais com armazenamento seguro, máscara, validação, sessão isolada e recuperação clara de falha.
+- Painel de saúde: Check individual/Check all, concorrência limitada, progresso, cancelamento e classificação de erros.
+- FlareSolverr Managed/External/Disabled se a comparação demonstrar que a capacidade aprovada não está presente ou está incompleta; acionar somente diante de desafio compatível, sem processo/browser permanente.
+- Preservar obras de extensões removidas como não associadas, sem apagá-las.
+
+**Teste do lote:** dois ou mais repositórios ativos; extensões de nomes/packages repetidos; Source IDs colidentes; instalar/atualizar/remover sem sobrescrita ou exclusão de obras; settings e credenciais isolados; sessão inválida; fontes offline, Cloudflare, rate limit e vazias.
+
+### Lote 4 — Biblioteca e gerenciamento de coleção
+**Prioridade P1.**
+
+**Objetivo:** tornar a coleção grande fácil de organizar e manter, sem refazer a Biblioteca que a base 0.17 já oferece.
+
+- Preservar abas e pastas nativas; completar Saved/All e compatibilidade com estados legados Downloaded.
+- Pastas personalizadas, aninhadas, padrão, contagem, reordenação, mostrar/ocultar abas e caminho completo no seletor.
+- Grid/List e suas preferências.
+- Pesquisa local, filtros e ordenações por status, não lidas, iniciadas, marcadas, quantidade de capítulos, data adicionada, última leitura, última sincronização e última obtenção.
+- Ações individuais e seleção múltipla: mover, marcar, atualizar, diagnosticar e demais ações seguras.
+- Atualizações de Biblioteca/pasta/obra com progresso por item, sem falha global silenciosa.
+- Membership: mesma obra em mais de uma pasta sem criar duplicata.
+- Detector de possíveis duplicatas para revisão manual, nunca merge/delete automático.
+- Diagnóstico de capa indisponível, Source removida e carregamento.
+- Fluidez/virtualização/scroll em bibliotecas grandes e retorno da ficha à posição correta.
+- Preservar o comportamento de capas do 0.17; não criar outro preloader/cache persistente.
+
+**Teste do lote:** Biblioteca pequena/grande, pastas simples/aninhadas, grid/list, filtros e sort, ações individuais/em lote, scroll por pasta, troca de capa, duplicatas e Sources removidas.
+
+### Lote 5 — Descoberta: Pesquisa Global, Source browse, Tags e Popular
+**Prioridade P1.**
+
+**Objetivo:** recuperar a experiência de descoberta aprovada nos forks antigos. A pesquisa e o Popular nativos do 0.17 são referências técnicas, não substitutos automaticamente aceitos.
+
+- **Pesquisa Global:** recuperar e comparar a implementação própria anterior. Manter trilhos/resultados separados por Source, identidade visual e idioma, ordem configurável, resultados progressivos, participação independente do Popular, pins/prioridades, estado loading/resultado/vazio/erro/cancelado, ocultação opcional de Sources sem resultados, cancelamento de buscas antigas, histórico e restauração de filtros/scroll/contexto ao voltar de uma ficha. Não portar a Pesquisa Global upstream como solução final sem demonstrar equivalência e aceite.
+- **Source browse:** preservar tela e navegação nativas onde funcionarem; completar modos Popular/Latest/Search, filtros suportados, paginação/infinite scroll, retry e retorno ao contexto.
+- **Tags/gêneros:** completar AND/OR, filtros nativos ou fallback transparente, metadados cacheados e paginação.
+- **Popular Right Now:** recuperar a implementação aprimorada dos forks antigos, que o usuário considera muito superior ao Popular simples do 0.17. Incluir seleção independente e individual de Sources, busca na lista, Select all/Select none, habilitar/desabilitar cada Source, composição/intercalação equilibrada, shuffle/refresh e snapshot estável/retorno de estado. Popular deve permanecer independente da Pesquisa Global. Usar o carregamento rápido nativo como referência ou peça reutilizável somente se a auditoria comprovar que pode coexistir com os controles sem degradar a experiência.
+- Não deduplicar obras/edições/variantes de Sources diferentes só por título parecido.
+- Medir velocidade e primeira resposta útil antes/depois; não trocar uma implementação melhor por uma mais simples.
+
+**Teste do lote:** várias Sources rápidas/lentas/vazias, idiomas, aliases, tags AND/OR, paginação e retorno; Pesquisa Global sem resultados e cancelada; Popular com seleção individual, todas/nenhuma, fontes indisponíveis, shuffle, refresh e snapshot.
+
+### Lote 6 — Migração individual e em lote entre Sources
+**Prioridade P1.**
+
+**Objetivo:** mudar a origem de obras sem perder progresso ou confundir operações diferentes.
+
+- Ação Migrar visível na ficha.
+- Pesquisa global de candidatas por título atual, idioma e Sources elegíveis.
+- Mostrar metadados, capa, total de capítulos e gaps confiáveis.
+- Separar Show entry (inspecionar) de Migrate (efetivar).
+- Retorno da inspeção restaura busca, filtros, candidatos e scroll.
+- Seleção manual de alternativa, pular temporariamente, excluir do lote atual, cancelar e retry por obra.
+- Migração em lote com estado independente, concorrência limitada e rascunho persistente.
+- Transferir progresso/página/bookmarks/histórico/pastas quando houver correspondência segura.
+- Informar o que não foi mapeado.
+- Não remover a Source original nem mesclar automaticamente.
+
+**Teste do lote:** migração individual, destino alternativo, Show entry/Back, confirmação, conflitos, capítulos sem correspondência, lote com sucesso/falha/cancelamento/reabertura e idempotência.
+
+### Lote 7 — Home completa: Highlights, Hero, ambiência e atividade
+**Prioridade P2.**
+
+**Objetivo:** ampliar o Hero nativo para o sistema completo de destaques configuráveis, preservando a Home que já existe.
+
+- Até 10 destaques visíveis, configuráveis de 1 a 10; padrão 10.
+- Até 5 pins manuais, com prioridade e ordem.
+- Origens independentes que podem ser combinadas:
+  1. Recently read / últimas lidas;
+  2. Recently added / últimas adicionadas;
+  3. Popular Now;
+  4. Random titles;
+  5. Most read by you;
+  6. Library ou uma pasta específica escolhida pelo usuário.
+- Popular Now deve ter seleção individual de Sources/repositórios, busca na lista e Select all/Select none; não consultar todas as extensões ao abrir Home.
+- A origem Library não pode ser apenas genérica: permitir escolher a pasta exata.
+- Ordem fixa da composição: pins → últimas lidas → últimas adicionadas → Popular Now → aleatórias → mais lidas → Biblioteca/pasta.
+- Deduplicar sem ocultar edições/obras diferentes.
+- Cache/TTL e refresh em background sem bloquear a Home.
+- Rotação Off/5/8/10/15/30 segundos, padrão 8, setas manuais, indicador de posição e pausa no hover/foco/modal.
+- Preservar sinopse Markdown; buscar apenas a descrição do item ativo quando necessário.
+- Antes de implementar, comparar a ambiência do fork aprovado com os modos/efeitos realmente presentes no 0.17. Só preservar como concluído se houver equivalência observável; caso contrário, completar Off/Home/Home+Preview/All title pages, backdrop baseado na capa, blur/scrim, cor dominante cacheada e fallback.
+- Recent Activity até cinco obras, layout atual + opção compacta/horizontal.
+- Heatmap estilo GitHub, clique em dia, detalhes diário, visão mensal/anual, histórico e estatísticas internas do Moku.
+- Não desenvolver recursos novos de AniList/MAL; preservar os enriquecimentos upstream já existentes, sem remover ou modificar. A atividade/estatística própria do Moku continua baseada em registros locais.
+
+**Teste do lote:** feeds isolados e combinados, 1/10 itens, 5 pins, pasta exata, Popular com Select all/none, dedupe, rotação e pausas, sinopse presente/ausente, quatro modos de ambiência, histórico/heatmap/estatísticas, zoom/tamanhos de janela.
+
+### Lote 8 — Leitor de manga/comics e novels: estabilidade e controles
+**Prioridade P2.**
+
+**Objetivo:** preservar o leitor 0.17 e fechar os contratos de leitura sem reescrever o reader inteiro.
+
+- Single Page, Double Page e Long Strip nativos.
+- Ajustes Width/Height/Screen/Fill/Original, presets, zoom/pan, LTR/RTL.
+- Seek/barra de progresso e Chapter Picker para destino exato.
+- Ao entrar em capítulo diferente, começar visualmente na página 1; ao reabrir o mesmo, retomar posição salva.
+- Long Strip monotônico: não repetir páginas antigas, não voltar de capítulo e não aceitar callback obsoleto.
+- Buffer/trim com âncora visual estável durante carregamento e reindexação.
+- A mesma página lógica deve alimentar indicador, progresso e posição visível, inclusive Double spreads.
+- Barra inferior/controles devem caber na largura do contêiner em janela restaurada/não maximizada.
+- Manter leitor de novels e fontes em português/locais compatíveis.
+- Não adicionar filtros de brilho/contraste/etc. não aprovados.
+- Derivados processados devem ter fallback instantâneo para original, sem processamento no caminho crítico.
+
+**Teste do lote:** Single/Double/Long Strip, seek nos limites e spreads, capítulo novo/reabertura, append/trim/reverse scroll, callbacks tardios, zoom/pan, resize não maximizado e novels.
+
+### Lote 9 — Preparação de capítulos, automação e upscale local
+**Prioridade P2.**
+
+**Objetivo:** transformar a antiga área Downloads em espaço de Preparação para upscale/tradução, não em centro de downloads offline convencionais.
+
+- Escolher obra, Source/variante exata e intervalo inclusivo de capítulos.
+- A partir da ficha e do leitor, preparar capítulo atual ou intervalo.
+- Obter somente as páginas necessárias como insumo temporário de processamento; não criar cópia offline tradicional automaticamente.
+- Fila tipada por obra/capítulo/etapa: obter páginas, upscale, tradução e pipeline combinado.
+- Estados reais: aguardando, obtendo, processando, pronto, falhou, pausado, cancelado; pause/resume/cancel/retry/prioridade.
+- Retomar tarefa interrompida e reutilizar derivado compatível por hash/parâmetros; impedir jobs duplicados.
+- Automação individual por obra e por pasta, com regras visíveis/editáveis e escopo limitado.
+- Preparar capítulos novos apenas quando a regra explícita disser para isso.
+- Prefetch pequeno/adaptativo (referência inicial 2–3 capítulos) somente se habilitado; leitura tem prioridade.
+- Workers dormem sem fila. Não usar polling rápido/varredura contínua.
+- Limites de CPU/GPU/RAM/disco e concorrência; reduzir ritmo durante leitura.
+- Integração local ao Upscayl CLI, detectar engine/modelo Anime/Vulkan; caminho configurável manualmente.
+- Laboratório de amostra por obra, página selecionada/aleatória, comparar 1x/2x/3x/4x quando realmente suportados.
+- Comparação lado a lado/slider sincronizado, perfil por obra, manter originais.
+- Cache de derivados por hash da origem e parâmetros; limpar derivado sem tocar original.
+- Modos Tamanho visual original, Pixels 1:1 e Ajustar à largura; master de alta resolução permanece intacto.
+- Fallback imediato ao original se derivado não estiver pronto.
+- Não automatizar GUI do Upscayl nem embutir modelos pesados sem decisão separada.
+
+**Teste do lote:** seleção de intervalo, variante correta, queue state/retry/cancel/restart, idle CPU/polling, limitação de recursos, comparação de imagem, perfil por obra, original preservado, fallback e leitura enquanto processa.
+
+### Lote 10 — Tradução de páginas com pipeline contextual
+**Prioridade P3.**
+
+**Objetivo:** produzir derivados traduzidos em PT-BR sem substituir a página original.
+
+- Obter original e opcionalmente usar upscale antes do OCR.
+- Detectar/segmentar balões e regiões de texto.
+- OCR com identificação de incerteza.
+- Tradução contextual entre balões/páginas/capítulos, com glossário e consistência de nomes.
+- Inpainting para remover texto original.
+- Lettering PT-BR na resolução final; nunca aplicar upscale depois do lettering.
+- Revisar/comparar original, upscale e traduzido.
+- Permitir repetir somente etapa com erro.
+- Manter original, upscale, traduzido e combinação como derivados independentes.
+- Todo processamento ocorre em background; nunca no caminho crítico de virar página.
+
+**Teste do lote:** páginas simples/complexas, OCR incerto, nomes recorrentes, inpainting, quebra/posicionamento, repetição parcial, comparação e preservação do original.
+
+### Lote 11 — Diagnósticos, armazenamento, portabilidade e acabamento operacional
+**Prioridade P2/P3.**
+
+**Objetivo:** fornecer observabilidade e segurança de operação, sem duplicar recursos de backup ou armazenamento que já funcionam no 0.17.
+
+- Diagnóstico geral e da Biblioteca, com evidências por operação.
+- Métricas de Search, Popular, Source, ficha, capítulos, imagens, leitor, Library, extensão, inicialização, cache frio/quente e requests.
+- Exportação de logs/relatórios sanitizados, sem tokens, cookies, segredos, URLs privadas ou conteúdo sensível.
+- Gerenciador de armazenamento distinguindo originais, temporários de preparação, caches, thumbnails, derivados de upscale/tradução e downloads legados.
+- Limpeza seletiva com prévia e confirmação; nunca apagar originais/progresso/histórico.
+- Verificação de espaço no destino antes de preparar arquivos.
+- Manutenção idle sem loops/polling agressivo.
+- Melhorias do menu de contexto, diálogos/popovers, scrollbars e acessibilidade apenas onde o inventário de base comprovar lacuna.
+- Preservar Discord Rich Presence do 0.17; só corrigir problemas comprovados e testar lifecycle.
+- Completar/validar formatos próprios .mokubackup e .mokuext, snapshots e restauração conforme necessário.
+- Não desenvolver funções novas de AniList/MAL; preservar integrações existentes. Não tornar Sync entre instalações obrigatório.
+
+**Teste do lote:** diagnósticos, sanitização de logs, StorageInfo, limpeza seletiva, espaço insuficiente, restore em DB descartável, Discord antes/depois do Moku, menus/teclado e regressões de performance.
+
+## 5. Rastreabilidade: quais itens da lista mestra entram em cada lote
+
+A numeração refere-se a docs/USER_APPROVED_COMPLETE_FEATURE_LIST.md. Os itens nativos da base são preservados e testados; não são reconstruídos.
+
+| Lote | Itens da lista mestra |
+|---|---|
+| Lote 1 | 6–8; 112–117; 211 (somente reuso imediato da capa na ficha/prévia) |
+| Lote 2 | 62–86 |
+| Lote 3 | 9–29 |
+| Lote 4 | 87–102 |
+| Lote 5 | 30–61 |
+| Lote 6 | 103–111 |
+| Lote 7 | 121–147 |
+| Lote 8 | 148–166 |
+| Lote 9 | 167–194 |
+| Lote 10 | 195–201 |
+| Lote 11 | 118–120; 202–210; 212–217 |
+
+Itens 1–5 são regras gerais de produto/qualidade e valem para todos os lotes. Itens 65–72 devem ser lidos junto da reconciliação da base: troca de capa/propagação de override pode exigir ajuste, mas cache persistente e pré-carga de capa já existentes no 0.17 não viram novas tarefas. Item 71/72 (cache/pré-carga) não será refeito nem ampliado.
+
+## 6. Como cada lote será entregue
+
+O ciclo de entrega é único por lote, não por funcionalidade:
+
+1. **Preparação interna:** conferir SHAs, branch, documentação, código real, backend, banco, testes e CI. Mapear o que já existe e quais lacunas entram no lote.
+2. **Contrato do lote:** definir comportamento, dependências, dados/migrations, riscos, limites e checklist manual completo antes de codificar.
+3. **Implementação em conjunto:** trabalhar todas as funcionalidades do lote que não sejam nativas; fazer commits internos quando conveniente, sem pedir ao usuário teste a cada commit.
+4. **Validação técnica consolidada:** testes unitários, integração, diagnóstico, typecheck, build frontend/backend, migrations e CI nos SHAs exatos.
+5. **Um Setup integrado:** gerar somente um Setup Windows x64 .exe para o lote, com manifesto de SHAs e SHA-256, quando houver alteração executável.
+6. **Checklist completo para o usuário:** entregar uma lista única com todos os cenários do lote, dados de teste e o que observar.
+7. **Rodada do usuário:** o usuário testa o lote inteiro e relata defeitos. Não avançar ao próximo lote.
+8. **Correções:** reproduzir, corrigir e repetir os testes/regressões do mesmo lote; se a correção exigir novo Setup, ele continua pertencendo ao mesmo lote.
+9. **Aceite:** registrar o que passou, falhou, ficou limitado, SHA/Setup testado e aceite explícito. Somente então iniciar o lote seguinte.
+
+Não esperar por atualizações futuras nem prometer trabalho em segundo plano. A execução será feita em cada sessão disponível, retomando do handoff e do plano.
+
+## 7. Como novas ideias e pedidos entram no plano
+
+Quando o usuário disser que uma funcionalidade seria interessante, pedir uma alteração ou descrever um novo comportamento:
+
+1. entender a intenção e procurar se já existe na base, nos forks antigos, na lista mestra e na documentação;
+2. evitar duplicar algo que o 0.17 já oferece;
+3. se for uma mudança válida, incluir/ajustar a funcionalidade na lista mestra de 217 itens (ou acrescentar novo item sem apagar rastreabilidade);
+4. associar a ideia ao lote correspondente, ou criar lote/sub-lote se não couber com segurança;
+5. registrar prioridade P0/P1/P2/P3, dependências, impacto em dados e performance, testes e motivo da posição;
+6. atualizar esta roadmap, plano de execução, handoff, índice e prompt de continuidade;
+7. não começar a implementar a ideia imediatamente só porque foi mencionada. Primeiro avaliar a ordem segura. Exceção: o usuário pode explicitamente pedir que a solicitação entre no lote ativo ou seja tratada como urgente.
+
+Alterar a ordem dos lotes requer justificativa registrada. P0 de leitura/importação não pode ser adiado por melhorias visuais ou recursos de conveniência.
+
+## 8. Status oficiais
+
+Usar estes estados por lote:
+- AGUARDANDO PARECER DO USUÁRIO
+- PLANEJADO
+- EM IMPLEMENTAÇÃO
+- EM VALIDAÇÃO TÉCNICA
+- AGUARDANDO TESTE DO USUÁRIO
+- CORREÇÕES NECESSÁRIAS
+- ACEITO
+- BLOQUEADO
+
+Estado inicial:
+- Pré-flight de base: documentação/código parcialmente conferidos; build isolada e verificação completa ainda necessárias.
+- Lote 1: AGUARDANDO PARECER DO USUÁRIO.
+- Lotes 2–11: PLANEJADOS, condicionados ao aceite do lote anterior.
+- Nenhuma funcionalidade nova implementada por este roteiro.
+
+## 9. Itens fora de escopo obrigatório
+
+- AniList/MyAnimeList: não desenvolver novas funções de conta, tracking, status, score, sync ou estatísticas externas; preservar os enriquecimentos já fornecidos pelo upstream, inclusive provedores como MangaBaka. Não remover nem desativar o que existe.
+- Sync entre instalações: não aprovado como requisito; não incluir nos lotes sem decisão explícita.
+- Downloads offline convencionais como finalidade principal: não. A área é Preparação.
+- Novo cache persistente/preload de capas/CoverWarmup: não. Reutilizar a capa já disponível ao abrir ficha/prévia é o único ajuste aprovado.
+- Filtros visuais adicionais do leitor e anotações Markdown privadas: não aprovados.
+- Merge, migração, associação ambígua, exclusão ou limpeza automáticos: proibidos.
+
+## 10. Próxima ação
+
+Aguardar o parecer do usuário sobre a divisão e o escopo dos lotes, com foco no Lote 1. Depois da aprovação, executar o Lote 1 completo, sem reconstruir recursos nativos do 0.17 e sem entregar builds intermediárias para cada detalhe.
+
+
+## Regra especial — preservar integrações e enriquecimento de metadados existentes
+
+O usuário não pediu para remover AniList, MyAnimeList ou provedores de metadados já presentes. A decisão é não desenvolver trabalho novo em cima desses serviços nesta linha do projeto.
+
+- Preservar exatamente as capacidades e o comportamento que já vierem do upstream, inclusive enriquecimento de descrições, gêneros, tags, relações/obras alternativas ou metadados que já usem AniList, MyAnimeList, MangaBaka ou outros provedores existentes.
+- Não remover, desativar, bloquear, substituir, refatorar, reconfigurar ou quebrar essas integrações, bibliotecas, dependências, campos, dados ou chamadas existentes.
+- Não adicionar novas telas, contas, login, tracking, sincronização de status, scores, estatísticas externas ou novos fluxos de integração com esses serviços.
+- Se uma alteração em outra área tocar acidentalmente nesse caminho, preservar o contrato atual e adicionar teste de não regressão. Não transformar essa área em objetivo de lote.
+- “Fora do escopo de desenvolvimento” não significa apagar ou desabilitar algo que já funciona no upstream.
+
+Tratar essas integrações como comportamento herdado e congelado para não regressão, salvo pedido explícito posterior do usuário.
