@@ -1115,3 +1115,42 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Re-run frontend/Rust/Go/Windows backend/Gradle/jlink/Tauri/NSIS and verify the isolated Setup plus SHA-256 before delivering the single Lote 1 installer.
 
 **Status:** Lote 1 remains implementation/technical validation. No Setup or user acceptance. No AniList/MAL/MangaBaka integration or metadata-provider code was changed.
+
+
+### DOC-2027-01-01-020 — Prévia read-only e confirmação antes de importar .tachibk
+
+**Data:** 01/01/2027. **Escopo:** Lote 1. **Branches:** exclusivamente `work/windows-desktop`.
+
+**Estado inicial e final**
+- Moku inicial: `ba06dedcbf1c0171e1354892c96389414134120c`; continua como HEAD ao encerrar esta etapa.
+- Tsunagu inicial: `43093e05aa4ca0caf78c45433403d5ee85326df6`; final: `bf59c4111009bf2bf71ded22ef2ba5966e1202da`.
+- Repositórios FujiKrieg e upstream não receberam alterações.
+
+**Implementação**
+- Tsunagu `cd1e9efd881cb4d040a2bc829af20e924856aee6`: nova operação REST `POST /api/backups/preview`, parser .tachibk em memória e reconciliação read-only. Itens são classificados como new/existing/conflict/invalid/unassociable e Source como local/resolved/unavailable/ambiguous, sempre por Source ID exato.
+- Tsunagu `7a44eeb4dad74c8b65170f66132f2d66a20c79f0`: limites de leitura/descompressão, dedupe de categorias e correção para não mutar o cache `extBySourceID` antes do commit da transação.
+- Tsunagu `4b225c6b9ccf98782208e6b5e58b461a2e3a4dc3`: leitura do backup guardado por stat + leitura limitada.
+- Tsunagu `e12dcbbdc518e61e7dc735449c5081e367fe986a`: import-file limitado, timestamp com nanossegundos e `O_EXCL`/modo privado para impedir overwrite de backups existentes.
+- Tsunagu `b99c34d0dd54cd5aaac87bc46eb970aa505f1539`: limpeza de temporários multipart e omissão de SourceStatus ausente.
+- Tsunagu `4b699b9a99950f353fc609b97070833ecbe6f624`: teste de entrada nil/invalid e categoria duplicada.
+- Tsunagu `43093e05aa4ca0caf78c45433403d5ee85326df6`: duplicatas Source ID + ExternalID e entradas sem URL são puladas com warning, alinhando a mutação à prévia.
+- Tsunagu `bf59c4111009bf2bf71ded22ef2ba5966e1202da`: asserções do teste passam a contar Source ambígua preservável como nova MediaSource; reimportação com proveniência duplicada valida recusa isolada + warning, preservando o lote e evitando associação arbitrária.
+- Moku `29634d539211e634847171f416cc4f6b5615a86f`: estado de prévia, apresentação por item e confirmação explícita na tela Backup.
+- Moku `ba06dedcbf1c0171e1354892c96389414134120c`: rótulos da prévia ligados ao catálogo i18n e bloqueio de requests concorrentes.
+
+**Testes e CI**
+- Moku Desktop Validation `53208087065`: success em `ba06ded`.
+- Moku Windows Rust Validation `53208087041`: success em `ba06ded`.
+- Moku integrated Setup `53208087125`: failure no job Ubuntu/Nix. Logs mostram Tsunagu checkout em `7a44eeb`, portanto não validou `bf59c41`. `go build ./...` e `go vet ./...` passaram; `go test ./...` falhou em:
+  1. `TestPreviewImportReconcilesEntriesWithoutMutatingDatabase`: esperado `NewEntries=2`, real = 3 porque a Source ID ambígua também será preservada como uma nova MediaSource, sem vínculo automático;
+  2. `TestGetImportedUnavailableSourceRefusesDuplicateProvenance`: esperava erro fatal para todo o arquivo, mas a política por obra devolve uma obra pulada com warning.
+- Correções de teste em `bf59c41`: esperado NewEntries=3; teste renomeado e verifica uma falha isolada com warning explícito e sem nova obra. A execução antiga não passou por cross-compilações, Windows, Gradle, jlink ou NSIS. Artefatos: nenhum.
+- Nenhuma execução CI remota comprovou ainda a suíte Go no HEAD `bf59c41`. Disparar nova rodada integrada após este registro e confirmar no log qual SHA foi resolvido.
+
+**Limites e pendências**
+- Prévia e confirmação implementadas, mas não testadas manualmente pelo usuário.
+- Verificar equivalência de classificação preview/import em todos os casos, especialmente Sources ambíguas e já persistidas.
+- Validar o reuso imediato da capa existente na ficha/prévia sem adicionar cache/preload.
+- Comparar import/export com cópia descartável de backup real e verificar capítulos, status, bookmarks, página, histórico, pastas, Source ID e metadados herdados.
+- Preservar integração/enriquecimento AniList/MAL/MangaBaka; nenhum desses caminhos foi alterado.
+- Sem Setup, sem artefato, sem AppData/DB/backup real alterado e sem aceite manual.

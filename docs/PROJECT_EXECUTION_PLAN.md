@@ -108,7 +108,7 @@ Quando o usuário trouxer ideia, correção ou nova funcionalidade:
 
 ## 9. Próxima ação
 
-Concluir a validação automatizada nos SHAs ativos, confirmar o reuso imediato da capa na ficha/prévia e gerar um único Setup Windows x64 .exe isolado com manifesto/SHA-256. Aguardar o teste integrado do usuário; corrigir defeitos no mesmo Lote 1 e só avançar após aceite explícito.
+Rodar CI integrada fixando Moku `ba06dedcbf1c0171e1354892c96389414134120c` e Tsunagu `bf59c4111009bf2bf71ded22ef2ba5966e1202da`; exigir build/vet/test Go, seis cross-compilações, frontend/Rust, backend Windows, Gradle, jlink, Tauri/NSIS, manifesto e SHA-256. Verificar reuso imediato da capa já disponível e os fluxos de Source/reader. Só então entregar um Setup único para review, com comparação do backup real em cópia isolada. Corrigir no mesmo lote e aguardar aceite antes de avançar.
 
 
 ## Política obrigatória — provedores de metadados herdados (01/01/2027)
@@ -128,3 +128,12 @@ Moku `868ff280d0a1b1aa5a1941d04f46eed79bcbb223` preserva e apresenta `Source.lan
 A rodada Moku Desktop `53206568937` passou no SHA atual. Rust/Setup estavam em progresso; o Setup iniciou antes do último commit Tsunagu e não valida a correção per-item. **Nova CI integrada obrigatória.**
 
 Próxima prioridade no Lote 1: prévia read-only do .tachibk (incluindo Source resolvida, ausente, ambígua, conflito existente e entradas não associáveis), reconciliação por entrada e confirmação explícita antes de alterar Biblioteca. O comparativo real do backup e a aceitação manual continuam pendentes. Não criar/entregar Setup nesta etapa.
+
+
+## Atualização operacional — DOC-2027-01-01-020 (01/01/2027)
+
+A prévia read-only e o fluxo de confirmação explícita agora estão implementados (Moku `ba06ded`, Tsunagu `cd1e9ef` e correções subsequentes até `bf59c41`). O endpoint reconcilia as entradas com Source ID exato, marca Source ausente/ambígua, duplicatas, entradas sem URL, títulos existentes e pastas sem alterar o banco. A importação usa transação por obra e não associa registros ambíguos.
+
+Moku Desktop `53208087065` e Rust Windows `53208087041` passaram em `ba06ded`. O Setup `53208087125` não passou: fixou Tsunagu `7a44eeb`, não o HEAD atual, e revelou duas asserções de teste desatualizadas. As correções de expectativa estão em Tsunagu `bf59c41`; uma nova execução é obrigatória. Nenhum Setup foi produzido.
+
+Próxima ação: disparar CI integrada no par atual de SHAs e observar até o fim dos gates Linux/Nix e Windows/Gradle/NSIS; depois, validar capa imediata, origem/progresso e importar/exportar uma cópia descartável de backup real. O teste manual do usuário e seu aceite continuam obrigatórios.

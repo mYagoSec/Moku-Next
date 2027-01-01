@@ -470,3 +470,13 @@ A rodada Moku Setup `53204317968` foi acionada após as correções de portabili
 - **Gate ainda ausente:** prévia/reconciliação read-only do .tachibk antes de importar. Deve identificar new/existing, Source instalada/resolvida, Source ausente (a preservar), Source ID ambígua (sem associação automática), conflito e entrada não associável; só depois de revisão/confirm o backend pode gravar.
 - A execução Setup `53206568956` foi iniciada antes de Tsunagu `3c2dd67` e não valida a correção per-item. O Moku Desktop run `53206568937` passou no SHA `868ff28`; Rust/Setup estavam em andamento. Sem Setup aprovado.
 - Comparação de backup real e teste manual isolado permanecem pendentes. Não avançar para o Lote 2.
+
+
+### Atualização técnica do Lote 1 — DOC-2027-01-01-020 (01/01/2027)
+
+- A prévia pré-importação deixou de ser pendência de implementação: Tsunagu `bf59c41` fornece `POST /api/backups/preview`; Moku `ba06ded` exige essa etapa e confirmação explícita antes de chamar o importador.
+- Classificação por entrada inclui new/existing/conflict/invalid/unassociable e Source local/resolved/unavailable/ambiguous; matching usa Source ID + ExternalID exatos, sem heurística por título/nome. Prévia não altera banco nem cria pastas.
+- O importador executa uma obra por transação e continua após falha isolada; duplicatas do arquivo e URLs vazias são puladas com warning. Proveniência ambígua persistida não escolhe uma linha arbitrária.
+- O run Setup `53208087125` falhou no Go test mas fixou Tsunagu antigo `7a44eeb`, antes do HEAD `bf59c41`. Build/vet passaram; uma expectativa de contagem e outra de isolamento falharam e foram corrigidas em `bf59c41`. Nenhuma cross-compilação/etapa Windows/Setup foi executada; nenhum artifact.
+- Moku Desktop `53208087065` e Rust `53208087041` passaram no HEAD `ba06ded`.
+- **Status:** Lote 1 permanece EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA. Gate imediato é CI integrada no par atual; depois Setup isolado, checagem de capa/source/progresso, comparação com backup descartável e review manual. Não avançar ao Lote 2.

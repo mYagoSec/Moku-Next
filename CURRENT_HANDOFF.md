@@ -1,7 +1,7 @@
 # Moku + Tsunagu — handoff atual
 
 **Atualizado:** 01/01/2027  
-**Estado:** Lote 1 em implementação/validação. Moku source-language UI correction and Tsunagu per-title import isolation are committed; exact-SHA integrated CI, pre-import preview, protected backup comparison and user acceptance remain pending.
+**Estado:** Lote 1 em implementação/validação técnica. Moku preserva Source.lang até ficha/leitores e já exige prévia read-only + confirmação explícita para importar .tachibk; Tsunagu isola falhas por obra e pula conflitos/entradas sem URL com aviso. CI integrada no HEAD exato, Setup isolado, comparação de backup protegido e aceite manual continuam pendentes.
 
 ## Base fixa
 
@@ -75,7 +75,7 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 
 ## Próxima ação
 
-Implementar a prévia/reconciliação read-only do .tachibk e o fluxo de confirmação explícita; validar o importador isolado no SHA Tsunagu `3c2dd670e7a2f891cf3194d4a897a6491212235e`; depois executar a cadeia CI completa em ambos os SHAs ativos. Só gerar/entregar o Setup quando todos os gates, manifesto, identificador AppData exclusivo e SHA-256 forem verificados. Comparação de backup real e review manual permanecem pendentes.
+Executar a cadeia integrada no Moku `ba06dedcbf1c0171e1354892c96389414134120c` + Tsunagu `bf59c4111009bf2bf71ded22ef2ba5966e1202da`, confirmar o SHA Tsunagu resolvido no log e corrigir qualquer falha no Lote 1. Se todos os gates Go/test/cross-compile/Windows/Gradle/jlink/Tauri/NSIS passarem, verificar Setup Windows x64 isolado, manifesto e SHA-256. Depois entregar um único Setup para teste e aguardar o review; comparação com backup real somente em cópia/perfil descartável. Não avançar ao Lote 2 antes do aceite.
 
 ## Restrições
 
@@ -185,3 +185,33 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - A prévia pré-importação está ausente e é requisito bloqueador do Lote 1. Não executar imports de backups reais sem a futura etapa de revisão/confirm.
 - SourcePicker do modal de migração ainda tem comportamento legado de idioma; registrar para Lote 6 e não alterar no Lote 1.
 - Nenhuma integração de metadados AniList/MAL/MangaBaka foi alterada. Nenhuma instalação normal, AppData, DB ou backup real foi tocado.
+
+
+## Atualização ativa — DOC-2027-01-01-020 (01/01/2027)
+
+**HEADs de trabalho**
+- Moku-Next: `ba06dedcbf1c0171e1354892c96389414134120c` — idioma da Source na ficha/leitores e fluxo UI de prévia read-only + confirmação explícita.
+- Tsunagu-Next: `bf59c4111009bf2bf71ded22ef2ba5966e1202da` — prévia read-only, limites de upload/leitura, cleanup de multipart, transação por obra, isolamento de falhas, skip explícito de duplicatas e URLs vazias.
+
+**Prévia/importação implementadas**
+- `POST /api/backups/preview` aceita upload .tachibk ou nome seguro de arquivo armazenado, sem persistir o upload nem mutar Biblioteca/pastas.
+- A prévia classifica cada entrada: nova/existente/conflito/inválida/não associável e Source local/resolvida/indisponível/ambígua. Usa Source ID exato; não faz associação por título, nome ou URL aproximada.
+- Moku exige revisão e confirmação antes de chamar o importador. Cancelar descarta o estado em memória.
+- Importação final executa transações por obra. Erro isolado deixa aviso e não reverte vizinhas; proveniência persistida ambígua é recusada para aquela obra; duplicata interna e URL vazia são puladas com aviso.
+- Limites e proteções: corpo multipart/upload limitado, leitura comprimida limitada, arquivo armazenado lido com limite, cleanup dos temporários e gravação de backup importado com criação exclusiva para não sobrescrever outro arquivo.
+
+**CI observada**
+- Moku Desktop Validation run `53208087065`: success no Moku `ba06ded`.
+- Windows Rust Validation run `53208087041`: success no Moku `ba06ded`.
+- Integrated Setup run `53208087125`: failure no job Linux/Nix, mas fixou Tsunagu antigo `7a44eeb4dad74c8b65170f66132f2d66a20c79f0`, não o HEAD atual `bf59c41`. `go build ./...` e `go vet ./...` passaram; `go test ./...` encontrou duas expectativas de teste desatualizadas; cross-compilações foram skipped e job Windows/Setup também skipped. Não houve artifact.
+- Correções em `bf59c41`: prévia conta a entrada preservável com Source ID ambíguo como nova MediaSource; teste de ambiguidade valida skip isolado + aviso (em vez de falha fatal do arquivo inteiro), preservando zero associação arbitrária. O teste também confirma que o título não é duplicado.
+- A nova CI deve resolver e fixar o Tsunagu atual `bf59c41`; nenhum run ainda o validou. Não usar o run 53208087125 como gate aprovado.
+
+**Pendências do Lote 1**
+- Nova CI integrada em HEAD exato: frontend, Rust, Go build/vet/test, seis cross-compilações, backend Windows, Gradle, jlink, Tauri/NSIS, manifesto/SHA-256.
+- Verificar reuso imediato da capa existente ao abrir ficha/prévia, sem cache/preload adicional.
+- Percorrer Source PT-BR/EN/ALL → ficha → versões de capítulo → leitores → progresso/retomada.
+- Comparar import/export com backup Suwayomi somente em cópia/perfil de teste isolado. Não tocar no original.
+- Setup consolidado e review manual do usuário. Sem aceite, não avançar ao Lote 2.
+
+Nenhuma instalação normal, AppData, DB ou backup real foi aberta/alterada. AniList/MAL/MangaBaka e o enriquecimento herdado não foram modificados.

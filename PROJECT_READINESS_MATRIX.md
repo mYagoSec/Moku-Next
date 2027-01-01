@@ -92,5 +92,13 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - Moku HEAD `868ff280d0a1b1aa5a1941d04f46eed79bcbb223`: Desktop Validation run `53206568937` success; Windows Rust Validation run `53206568931` ainda em execução na última verificação. A fonte GraphQL `lang` agora é preservada pelo adapter e exibida na ficha, no leitor de mangá, no leitor de novels e nas versões alternativas de capítulo. Helper tem seis casos de teste.
 - Tsunagu HEAD `3c2dd670e7a2f891cf3194d4a897a6491212235e`: cada título importado tem transação própria; falhas de um item são reportadas sem rollback de vizinhos. Teste de falha simulada inserido. A suíte Go no SHA exato ainda aguarda nova execução integrada.
 - O Setup run `53206568956` começou no Moku HEAD `868ff280`, mas antes de `3c2dd670`; não usar como validação do importador isolado. Na última consulta, Go build/vet passaram e Go tests estavam em execução. Sem artefato.
-- **Bloqueio do Lote 1:** não existe prévia read-only com reconciliação de cada entrada antes da mutação. A UI atual importa imediatamente; precisa de preview, confirmação explícita e classificação de novos/existentes/Source ausente/ambígua/não associável.
+- **Prévia pré-importação:** implementada em Tsunagu `bf59c41` e conectada à UI Moku `ba06ded`; exibe classificação individual e agregados antes da confirmação. Ainda depende de CI Go no SHA exato, testes de equivalência preview/import e teste integrado do usuário.
 - Comparação com backup Suwayomi real e review manual permanecem pendentes. Estado geral não é elegível para Setup nem aceite.
+
+
+## Atualização de prontidão — DOC-2027-01-01-020
+
+- Moku HEAD `ba06dedcbf1c0171e1354892c96389414134120c`: Desktop Validation `53208087065` e Windows Rust Validation `53208087041` passaram. A UI .tachibk chama prévia read-only antes de permitir confirmação; rótulos usam o catálogo i18n.
+- Tsunagu HEAD `bf59c4111009bf2bf71ded22ef2ba5966e1202da`: endpoint/serviço de prévia, limites de arquivo e upload, limpeza de multipart, isolamento transacional por obra e política de skip para duplicatas/URLs vazias. A suite contém testes de read-only, falha isolada, cache de Source, entradas nil, duplicatas e proveniência ambígua.
+- Setup run `53208087125` falhou em testes Go executados no Tsunagu `7a44eeb`, anterior ao HEAD atual. Build e vet passaram; testes revelaram uma contagem esperada incorreta e a expectativa de erro fatal incompatível com transações por obra. Corrigidos em Tsunagu `bf59c41`. Cross-compilações/Windows/Gradle/NSIS não executaram. Sem artefato.
+- **Situação:** Lote 1 continua EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA. Nova rodada integrada no HEAD exato ainda obrigatória; comparação de backup real e review manual permanecem pendentes. Não entregar Setup antes de todos os gates.
