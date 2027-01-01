@@ -15,6 +15,7 @@
 
   interface Props {
     title:         string;
+    sourceLabel?:  string | null;
     chapterLabel:  string;
     readout?:      string | null;
     hasPrev:       boolean;
@@ -34,7 +35,7 @@
   }
 
   let {
-    title, chapterLabel, readout = null,
+    title, sourceLabel = null, chapterLabel, readout = null,
     hasPrev, hasNext, onPrev, onNext, onClose, onOpenPreview,
     chapters = [], currentChapterId = null, onSelectChapter,
     endControls, slider, bottomStart, bottomEnd, showBottomBar = true,
@@ -100,6 +101,7 @@
       {:else}
         <span class="ch-title">{title}</span>
       {/if}
+      {#if sourceLabel}<span class="ch-source" title={sourceLabel}>{sourceLabel}</span>{/if}
       <span class="ch-sep">/</span>
       {#if canPickChapter}
         <div class="ch-pick-wrap" {@attach pickerOpen && onOutside(() => (pickerOpen = false))}>
@@ -290,6 +292,7 @@
   .ch-name-btn :global(svg) { flex-shrink: 0; transition: transform var(--t-fast); }
   .ch-name-btn.active :global(svg) { transform: rotate(180deg); }
   .ch-sep   { color: var(--text-faint); flex-shrink: 0; }
+  .ch-source { min-width: 0; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; font-family: var(--font-ui); font-size: var(--text-2xs); color: var(--text-faint); }
   .ch-name  {
     color: inherit;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

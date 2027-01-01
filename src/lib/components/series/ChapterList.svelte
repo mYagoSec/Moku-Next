@@ -20,6 +20,7 @@
     selectedIds:     Set<string>
     enqueueing:      Set<string>
     isLocal?:        boolean
+    sourceLabel?:    string | null
     contentType?:    ContentType | null
     // Scanlators in order of preference, for which copy of a chapter its entry shows.
     preferScanlators?: readonly string[]
@@ -40,7 +41,7 @@
 
   let {
     sortedChapters, viewMode, loadingChapters,
-    selectedIds, enqueueing, isLocal = false, contentType = null, preferScanlators = [], scrollKey = null, startId = null,
+    selectedIds, enqueueing, isLocal = false, sourceLabel = null, contentType = null, preferScanlators = [], scrollKey = null, startId = null,
     onOpen, onToggleSelect, onExtendSelect, onClearSelection, onEnqueue, onDeleteDownload,
     buildCtxItems,
   }: Props = $props()
@@ -192,6 +193,7 @@
       <div class="ch-meta">
         {#if ch.uploadDate}<span class="ch-meta-item">{shortDate(ch.uploadDate)}</span>{/if}
         {#if ch.scanlator}<span class="ch-meta-item ch-scan">{ch.scanlator}</span>{/if}
+        {#if r.depth === 1 && sourceLabel}<span class="ch-meta-item ch-source-meta" title={sourceLabel}>{sourceLabel}</span>{/if}
       </div>
     </div>
     <div class="ch-right">
@@ -291,6 +293,7 @@
   .ch-meta-item { font-family: var(--font-ui); font-size: var(--text-2xs); color: var(--text-faint); letter-spacing: var(--tracking-wide); white-space: nowrap; }
   .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: calc(var(--p) * 100%); background: var(--accent-fg); opacity: 0.7; pointer-events: none; }
   .ch-scan { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); }
+  .ch-source-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); }
   .scan-name { overflow: hidden; text-overflow: ellipsis; }
   .scan-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
   .scan-color { background: var(--accent-fg); }

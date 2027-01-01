@@ -15,6 +15,7 @@
   import type { Folder } from '#lib/server-adapters/types.ts'
   import { t } from '#lib/i18n/index.svelte.ts'
   import { mediaMode } from '#lib/core/mediaUnits.ts'
+  import { formatSourceLabel } from '#lib/core/sourceIdentity.ts'
 
   import { seriesState }                                        from '#lib/state/series.svelte.ts'
 
@@ -68,9 +69,7 @@
 
   const statusLabel = $derived(seriesStatusLabel(manga?.status))
 
-  const sourceLabel = $derived(
-    manga?.sourceName || manga?.source?.displayName || manga?.source?.name || null
-  )
+  const sourceLabel = $derived(formatSourceLabel(manga?.sourceName, manga?.source))
 
   const mode = $derived(mediaMode(manga?.contentType))
   const hasMetadata = $derived(

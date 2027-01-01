@@ -20,6 +20,7 @@
   import { seriesState }       from "#lib/state/series.svelte.ts";
   import { t }                 from "#lib/i18n/index.svelte.ts";
   import { onOutside }         from "#lib/core/ui/outside.ts";
+  import { formatSourceLabel } from "#lib/core/sourceIdentity.ts";
 
   interface Props {
     displayChapter:       Chapter | null;
@@ -57,6 +58,7 @@
   }: Props = $props();
 
   const queueable = $derived(adjacent.remaining.filter(c => !c.downloaded));
+  const sourceLabel = $derived(formatSourceLabel(readerState.activeManga?.sourceName, readerState.activeManga?.source));
 
   // The download store checks free space and reports failures itself.
   async function queueDownloads(chapterIds: string[]) {
@@ -254,6 +256,7 @@
         <button class="ch-title-btn" title={t("media.chrome.seriesDetails")} onclick={onOpenPreview}>
           {readerState.activeManga?.title}
         </button>
+        {#if sourceLabel}<span class="ch-source" title={sourceLabel}>{sourceLabel}</span>{/if}
         <span class="ch-sep">/</span>
         <div class="ch-pick-wrap" {@attach readerState.chapterPickerOpen && onOutside(() => (readerState.chapterPickerOpen = false))}>
           <button
@@ -580,6 +583,7 @@
     color: var(--text-primary);
   }
   .ch-sep   { color: var(--text-faint); flex-shrink: 0; }
+  .ch-source { min-width: 0; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1; font-family: var(--font-ui); font-size: var(--text-2xs); color: var(--text-faint); }
   .ch-name  {
     color: inherit;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

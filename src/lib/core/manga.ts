@@ -36,7 +36,7 @@ export function mapEntryToManga(entry: LibraryEntry): Manga {
     sourceEntryId:      entry.externalId,
     sourceName:         entry.sourceName ?? entry.extensionName ?? null,
     source:             entry.source
-      ? { id: entry.source.id, name: entry.source.name, displayName: entry.source.displayName, isNsfw: entry.source.isNsfw, iconUrl: entry.source.iconUrl }
+      ? { id: entry.source.id, name: entry.source.name, displayName: entry.source.displayName, lang: entry.source.lang, isNsfw: entry.source.isNsfw, iconUrl: entry.source.iconUrl }
       : null,
     metadata:           entry.metadata ?? null,
     trackLinks:         entry.trackLinks ?? [],

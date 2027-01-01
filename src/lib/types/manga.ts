@@ -45,7 +45,7 @@ export interface Manga {
   firstUnreadChapter?:    ChapterRef | null
   highestNumberedChapter?: ChapterRef | null
 
-  source?: { id: string; name: string; displayName: string; isNsfw?: boolean; iconUrl?: string | null } | null
+  source?: { id: string; name: string; displayName: string; lang?: string; isNsfw?: boolean; iconUrl?: string | null } | null
   sourceName?: string | null
   chapters?: { totalCount: number }
   metadata?: Partial<import('#lib/server-adapters/types.ts').MediaMetadata> | null

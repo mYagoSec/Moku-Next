@@ -22,9 +22,11 @@
   import NovelSettingsPanel from "#lib/components/media/novel/NovelSettingsPanel.svelte";
   import { setReading, clearReading } from "#lib/core/discord.ts";
   import { t } from "#lib/i18n/index.svelte.ts";
+  import { formatSourceLabel } from "#lib/core/sourceIdentity.ts";
 
   const nav        = chapterNav();
   const manga      = $derived(seriesState.activeManga);
+  const sourceLabel = $derived(formatSourceLabel(manga?.sourceName, manga?.source));
   const chapter    = $derived(seriesState.activeChapter);
   const reportProg = throttledProgressReporter(4000);
   const markedRead = new Set<string>();
@@ -534,6 +536,7 @@
 
   <MediaChrome
     title={manga?.title ?? ""}
+    {sourceLabel}
     {chapterLabel}
     {readout}
     hasPrev={!!nav.prev}

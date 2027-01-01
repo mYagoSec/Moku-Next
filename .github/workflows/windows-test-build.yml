@@ -16,6 +16,15 @@ on:
       - src/lib/core/sourceLanguageScope.ts
       - src/lib/core/sourceLanguageScope.test.ts
       - src/lib/components/series/SeriesDetail.svelte
+      - src/lib/components/series/SeriesHeader.svelte
+      - src/lib/components/series/ChapterList.svelte
+      - src/lib/components/media/manga/ReaderControls.svelte
+      - src/lib/components/media/shared/MediaChrome.svelte
+      - src/lib/components/media/novel/NovelReader.svelte
+      - src/lib/core/manga.ts
+      - src/lib/core/sourceIdentity.ts
+      - src/lib/core/sourceIdentity.test.ts
+      - src/lib/types/manga.ts
       - src/lib/core/seriesRouteCache.ts
       - src/lib/core/seriesRouteCache.test.ts
       - src/lib/components/settings/sections/GeneralSettings.svelte
