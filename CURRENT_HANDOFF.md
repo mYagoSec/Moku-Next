@@ -119,3 +119,14 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - O branch Tsunagu inclui ainda o registro de continuidade em HEAD `6b3f0bcaaecfbb4c1b22192cb11888d5f6583ec5`.
 - O workflow de Setup foi reorganizado: job Ubuntu Nix obrigatório (mesmo dev shell da CI oficial do Tsunagu) fixa SHA, roda build/vet/test completo e seis cross-compilações. O job Windows depende dele, usa o SHA passado pelo output, compila o servidor Windows, monta runtime Java/sandbox Gradle e só então empacota o Setup isolado `Moku Next Test`.
 - O Setup run 53141034804 falhou e não produziu artifact elegível; nenhum instalador foi baixado ou executado. Não houve alteração de AppData, instalação normal, banco real ou backup original.
+
+
+### Atualização de round-trip .tachibk — 01/01/2027
+
+- Tsunagu-Next HEAD: `ea229080587964e9a968d66510c597fc638ed37e`.
+- O exportador já preservava LastPageRead (0-based) e BackupHistory; a afirmação histórica de que esses dois campos estavam ausentes foi corrigida.
+- Adicionado DateFetch no exportador a partir de `chapters.date_fetched_at`.
+- O exportador agora resolve o Source ID pela MediaSource ativa: usa Source ID atual da extensão quando disponível e `legacy_source_id` quando a extensão está ausente; não converte obras de extensão ausente em Source ID 0/Local. Sem ID atual/legado seguro, falha explicitamente.
+- O backup agora representa os campos e gêneros da MediaSource ativa, preservando a separação entre metadados da Source e enriquecimento de provedores no registro compartilhado.
+- Teste de round-trip acrescentado ao caso Source ausente: verifica ID/nome da Source, título/descrição/autor/artista/capa/gêneros da origem, capítulos, read/bookmark, LastPageRead, DateFetch e History.
+- Código de round-trip está commitado; a execução de Setup anterior é anterior a esses commits. Nova execução Linux/Nix + Windows/Gradle é obrigatória e o teste real com backup Suwayomi continua pendente.

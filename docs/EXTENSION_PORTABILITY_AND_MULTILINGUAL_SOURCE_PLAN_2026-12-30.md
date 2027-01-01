@@ -49,7 +49,13 @@ O .tachibk é o backup Mihon/Suwayomi da biblioteca. Ele não contém a identida
 
 Migrations novas: 0045_mihon_unavailable_sources.sql e 0046_imported_chapter_fetch_date.sql. Os testes adicionados cobrem Source ausente, extensão conhecida mas não instalada, Source ID ambíguo, reimportação, reassociação, nova remoção/reinstalação, página, data de fetch, histórico e preservação de descrição enriquecida.
 
-**Limitação de exportação ainda aberta:** o exportador de .tachibk do Moku não preenche last_page_read nem date_fetch e não exporta BackupHistory. Portanto, a importação foi ampliada, mas o round-trip completo de exportação ainda não está concluído. Não declarar migração integral validada até testar os dois sentidos.
+**Round-trip de exportação — estado atualizado (01/01/2027):**
+- O exportador já escrevia `last_page_read` (convertendo página Moku 1-based para Mihon 0-based) e `BackupHistory` com timestamp/duração; esses campos não eram uma lacuna do baseline.
+- A lacuna real era `date_fetch`, agora exportada a partir de `chapters.date_fetched_at`.
+- Havia também perda de identidade: o exportador usava apenas `media.extension_id`, então uma obra preservada com Source ausente (`extension_id=NULL`) podia sair como Source ID 0/Local. Agora usa a MediaSource ativa e o `legacy_source_id` retido; quando não há Source ID seguro, falha explicitamente em vez de gerar um backup incorreto.
+- O exportador agora usa metadados e gêneros próprios da MediaSource ativa (título, URL, descrição, status, autor, artista, capa e gêneros), não a descrição/gêneros compartilhados que podem conter enriquecimento por AniList/MangaBaka. Os dados de provedores permanecem intactos no banco Moku.
+- Teste de regressão de ida/volta cobre Source ID ausente, nome da Source, campos da Source, página lida, data de fetch, bookmark, read e histórico. O teste é fixture descartável; ainda falta comparar um .tachibk real do Suwayomi com o export reimportado em ambiente isolado.
+
 
 O pacote completo .mokubackup é outro formato: agrega biblioteca, capas, repositórios, extensões, variantes/proveniência de fonte e configurações. Não confundir esse formato com o pacote somente de extensões ou com .tachibk.
 

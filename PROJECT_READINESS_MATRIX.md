@@ -15,7 +15,9 @@
 - Moku: ALL não deduplica variantes por nome; PT-BR/EN filtram códigos normalizados; navegação explícita respeita a Source alvo. O seletor global de Source language foi removido; preferredExtensionLang permanece apenas como campo legado inerte. A capa da Biblioteca é reaproveitada na ficha por identidade exata, sem cache/preload novo.
 - No HEAD Moku 555dfb8dda378d1b2ab397d901a3636c73c12006, Desktop Validation run 53141034819 e Windows Rust Validation run 53141035059 passaram. Setup run 53141034804 falhou no `go test ./...` executado no Windows: uma asserção nova de data e dois testes preexistentes dependentes de POSIX. `go build ./...` e `go vet ./...` já tinham passado.
 - Tsunagu branch HEAD 6b3f0bcaaecfbb4c1b22192cb11888d5f6583ec5 inclui a correção funcional 4dcacc6be569beccda455225e92c127353739d60. O novo workflow do Moku agora executa a validação Go no Ubuntu com Nix (build/vet/test completos + seis cross-compilações) antes do Windows; o SHA validado é o mesmo SHA usado para compilar o backend Windows. Não declarar run remoto Tsunagu como success.
-- Nenhum Setup entregue; nenhum banco real, AppData, instalação normal ou backup original foi alterado.
+- Exportador .tachibk agora preserva Source ID legado e DateFetch; LastPageRead e BackupHistory já eram exportados. Teste de round-trip fixture incluído. Comparação com um backup Suwayomi real ainda pendente.
+- Nova validação obrigatória do Tsunagu HEAD ea229080587964e9a968d66510c597fc638ed37e antes de qualquer Setup; execução anterior não inclui as mudanças recentes.
+- Nenhum Setup elegível entregue; nenhum banco real, AppData, instalação normal ou backup original foi alterado.
 
 ## Estado dos lotes
 

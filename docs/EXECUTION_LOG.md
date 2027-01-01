@@ -997,3 +997,18 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Tsunagu-Next commit funcional `4dcacc6be569beccda455225e92c127353739d60`: testa DateAdded via sql.NullTime; importa extensões conhecidas mas não instaladas sem alterar seu estado enabled; adiciona triggers para reassociar Source ID que passa a único após remoção/mudança do registro conflitante; teste cobre preservação enquanto ambíguo e reassociação apenas depois de ficar único. HEAD documental do Tsunagu: `6b3f0bcaaecfbb4c1b22192cb11888d5f6583ec5`.
 - Workflow Moku atualizado neste commit: job `validate-tsunagu` no Ubuntu resolve uma única vez o SHA de `Tsunagu-Next/work/windows-desktop`, busca exatamente esse commit sem depender do token cross-repo, instala Nix + Magic Nix Cache e roda o mesmo `nix develop`/build/vet/test da CI oficial, mais seis cross-compilações. Job Windows depende do job Linux, consome o mesmo SHA e apenas compila o servidor Windows que entra no Setup; os testes Gradle continuam antes da embalagem.
 - O primeiro Setup falhou e não criou artefato elegível. Não houve download, instalação, execução de Setup, alteração de AppData, banco real ou backup original. O próximo Setup só pode ser entregue depois dos gates Linux/frontend/Rust/Windows/Gradle + verificação de identificador, manifesto e SHA-256.
+
+
+### DOC-2027-01-01-012 — Round-trip .tachibk: proveniência e DateFetch no exportador
+
+**Data:** 01/01/2027  
+**Tsunagu-Next HEAD:** `ea229080587964e9a968d66510c597fc638ed37e`.
+
+- Revisão do exportador confirmou que `LastPageRead` já era exportado como `page - 1` e `BackupHistory` já era exportado por `ListChapterHistoryByMedia`; documentos antigos que classificavam esses campos como ausentes foram corrigidos.
+- Lacuna real adicionada: exportar `DateFetch` de `chapters.date_fetched_at` através da query `ListChapterFetchDatesByIDs`.
+- Corrigido risco de perda de identidade: antes Export usava somente `media.extension_id`; uma obra importada enquanto a extensão estivesse ausente (extension_id NULL) podia ser exportada como Source ID 0/Local. Agora Export consulta as MediaSources ativas, seleciona a de menor priority/id, usa o Source ID runtime da extensão se presente e cai para `legacy_source_id` se a extensão estiver ausente. Se nenhum ID seguro existir, retorna erro claro em vez de fabricar identidade Local.
+- Export usa ExternalID, título, descrição, status, autor, artista, capa e gêneros da MediaSource ativa. Isso mantém o backup representando a Source e não serializa metadados compartilhados enriquecidos pelos provedores (AniList/MangaBaka) como se fossem campos da Source.
+- Queries novas em `backend/internal/db/queries/mihon_import.sql`: `ListMediaSourcesForBackup` (proveniência + campos source-specific) e `ListChapterFetchDatesByIDs`; adicionada também `ListSourceGenresByIDs`. Métodos SQLC gerados foram atualizados manualmente em `backend/internal/db/sqlcgen/mihon_import.sql.go` com placeholders dinâmicos no padrão SQLC atual.
+- Teste de regressão no `TestImportPreservesUnavailableMihonEntryAndReattachesWhenSourceReturns` agora chama Export antes da extensão retornar e verifica Source ID/nome, título, descrição, autoria, artista, capa, gêneros, read, bookmark, LastPageRead, DateFetch e histórico.
+- A fixture não substitui validação real do .tachibk do Suwayomi; essa comparação continua pendente. Nenhuma alteração foi feita no backup ou banco original.
+- O Setup iniciado anteriormente fixou SHA Tsunagu anterior aos commits de preservação de provedores e round-trip; não é elegível. É obrigatória nova execução do workflow após o estado consolidado atual.
