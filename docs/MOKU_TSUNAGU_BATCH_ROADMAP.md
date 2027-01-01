@@ -426,7 +426,7 @@ Usar estes estados por lote:
 
 Estado inicial:
 - Pré-flight de base: documentação/código parcialmente conferidos; build isolada e verificação completa ainda necessárias.
-- Lote 1: AGUARDANDO PARECER DO USUÁRIO.
+- Lote 1: PRONTO PARA INICIAR nos novos repositórios e branches.
 - Lotes 2–11: PLANEJADOS, condicionados ao aceite do lote anterior.
 - Nenhuma funcionalidade nova implementada por este roteiro.
 
@@ -441,7 +441,7 @@ Estado inicial:
 
 ## 10. Próxima ação
 
-Aguardar o parecer do usuário sobre a divisão e o escopo dos lotes, com foco no Lote 1. Depois da aprovação, executar o Lote 1 completo, sem reconstruir recursos nativos do 0.17 e sem entregar builds intermediárias para cada detalhe.
+Iniciar o Lote 1 na branch `work/windows-desktop` de Moku-Next e Tsunagu-Next. A aprovação de escopo já foi dada; não voltar a pedir confirmação geral. Começar conferindo o estado real do código e completar o lote sem builds intermediárias por subfuncionalidade.
 
 
 ## Regra especial — preservar integrações e enriquecimento de metadados existentes
