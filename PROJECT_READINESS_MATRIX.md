@@ -102,3 +102,13 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - Tsunagu HEAD `bf59c4111009bf2bf71ded22ef2ba5966e1202da`: endpoint/serviço de prévia, limites de arquivo e upload, limpeza de multipart, isolamento transacional por obra e política de skip para duplicatas/URLs vazias. A suite contém testes de read-only, falha isolada, cache de Source, entradas nil, duplicatas e proveniência ambígua.
 - Setup run `53208087125` falhou em testes Go executados no Tsunagu `7a44eeb`, anterior ao HEAD atual. Build e vet passaram; testes revelaram uma contagem esperada incorreta e a expectativa de erro fatal incompatível com transações por obra. Corrigidos em Tsunagu `bf59c41`. Cross-compilações/Windows/Gradle/NSIS não executaram. Sem artefato.
 - **Situação:** Lote 1 continua EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA. Nova rodada integrada no HEAD exato ainda obrigatória; comparação de backup real e review manual permanecem pendentes. Não entregar Setup antes de todos os gates.
+
+
+## Atualização de prontidão — DOC-2027-01-01-021
+
+- Moku HEAD `cecc3bd`: além da prévia e confirmação, operações concorrentes que alterariam/apagariam backup/DB/AppData estão bloqueadas enquanto a prévia está pendente.
+- Tsunagu branch HEAD `f332219`, com correção de build no código `c5ee3b9`; aguardando validação.
+- Integrated run `53209085452` comprovou que o job resolveu Tsunagu `c0dc379` e falhou na compilação Go por variável `err` fora de escopo. A correção está em `c5ee3b9`; nenhum teste Go/cross-compile/Windows/NSIS dessa rodada passou a ser considerado válido. Sem Setup.
+- Moku Desktop `53209085365` e Rust `53209085337` passaram em `c6583a4`, mas antecedem o novo lock UI `cecc3bd`. Nova rodada obrigatória.
+- Cover reuse: auditoria estática confirmou cache existente da Biblioteca reaproveitado por identidade exata da Source antes do carregamento da ficha; nenhum cache/preload novo foi adicionado. Teste visual manual pendente.
+- **Status:** Lote 1 permanece EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA. Não entregar Setup nem avançar ao Lote 2 antes da CI atual e do review do usuário.

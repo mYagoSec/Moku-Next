@@ -480,3 +480,12 @@ A rodada Moku Setup `53204317968` foi acionada após as correções de portabili
 - O run Setup `53208087125` falhou no Go test mas fixou Tsunagu antigo `7a44eeb`, antes do HEAD `bf59c41`. Build/vet passaram; uma expectativa de contagem e outra de isolamento falharam e foram corrigidas em `bf59c41`. Nenhuma cross-compilação/etapa Windows/Setup foi executada; nenhum artifact.
 - Moku Desktop `53208087065` e Rust `53208087041` passaram no HEAD `ba06ded`.
 - **Status:** Lote 1 permanece EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA. Gate imediato é CI integrada no par atual; depois Setup isolado, checagem de capa/source/progresso, comparação com backup descartável e review manual. Não avançar ao Lote 2.
+
+
+### Atualização técnica do Lote 1 — DOC-2027-01-01-021 (01/01/2027)
+
+- Moku `cecc3bd` bloqueia ações que podem mudar o DB ou apagar o backup enquanto a prévia está pendente. Isso evita confirmar resultado calculado sobre estado mutado.
+- Tsunagu código `c5ee3b9` corrige erro de compilação no handler de prévia de backup armazenado, introduzido pelo uso do leitor com limite.
+- Run integrado `53209085452` fixou `c0dc379` e falhou em Go build por `undefined: err`; vet/test/cross-compile/Windows não executaram. Correção ainda não testada pela CI.
+- Cover reuse audit: a ficha reutiliza imediatamente a thumbnail que já pertence à obra da Biblioteca, por identidade de Source; nenhuma nova cache/preload. Teste visual manual segue pendente.
+- Estado continua EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA. O próximo gate é uma nova CI integrada em Moku `cecc3bd` + Tsunagu `f332219`; sem Setup/aceite ainda.

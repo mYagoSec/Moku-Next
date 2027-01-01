@@ -108,7 +108,7 @@ Quando o usuário trouxer ideia, correção ou nova funcionalidade:
 
 ## 9. Próxima ação
 
-Rodar CI integrada fixando Moku `ba06dedcbf1c0171e1354892c96389414134120c` e Tsunagu `bf59c4111009bf2bf71ded22ef2ba5966e1202da`; exigir build/vet/test Go, seis cross-compilações, frontend/Rust, backend Windows, Gradle, jlink, Tauri/NSIS, manifesto e SHA-256. Verificar reuso imediato da capa já disponível e os fluxos de Source/reader. Só então entregar um Setup único para review, com comparação do backup real em cópia isolada. Corrigir no mesmo lote e aguardar aceite antes de avançar.
+Rodar CI integrada fixando Moku `cecc3bdc59685f5247fa2d7eb2fd14ca39f54d22` e Tsunagu branch `f332219eaee5ce0632db0f123bd339a5884b52b1` (código `c5ee3b9`); exigir build/vet/test Go, seis cross-compilações, frontend/Rust, backend Windows, Gradle, jlink, Tauri/NSIS, manifesto e SHA-256. O run `53209085452` falhou no build Go com escopo de variável, corrigido em `c5ee3b9`; nada abaixo do build foi validado. Verificar reuso imediato da capa já disponível e fluxos Source/reader. Só então entregar um Setup único para review, com comparação do backup real em cópia isolada. Corrigir no mesmo lote e aguardar aceite antes de avançar.
 
 
 ## Política obrigatória — provedores de metadados herdados (01/01/2027)
@@ -137,3 +137,12 @@ A prévia read-only e o fluxo de confirmação explícita agora estão implement
 Moku Desktop `53208087065` e Rust Windows `53208087041` passaram em `ba06ded`. O Setup `53208087125` não passou: fixou Tsunagu `7a44eeb`, não o HEAD atual, e revelou duas asserções de teste desatualizadas. As correções de expectativa estão em Tsunagu `bf59c41`; uma nova execução é obrigatória. Nenhum Setup foi produzido.
 
 Próxima ação: disparar CI integrada no par atual de SHAs e observar até o fim dos gates Linux/Nix e Windows/Gradle/NSIS; depois, validar capa imediata, origem/progresso e importar/exportar uma cópia descartável de backup real. O teste manual do usuário e seu aceite continuam obrigatórios.
+
+
+## Atualização operacional — DOC-2027-01-01-021 (01/01/2027)
+
+A UI Moku bloqueia restauração de DB, exclusão de backup e importação AppData enquanto a prévia .tachibk estiver pendente (commit `cecc3bd`). Isso fecha uma corrida em que o estado da Biblioteca/arquivo poderia mudar entre preview e confirmação. O handler Tsunagu corrigiu a variável fora de escopo no ramo de arquivo armazenado (commit de código `c5ee3b9`).
+
+Run `53209085452` fixou Tsunagu `c0dc379` e falhou somente no build Go por `undefined: err`; vet/test/cross-compile/Windows/NSIS foram skipped. A correção ainda precisa de CI no SHA novo. Moku Desktop/Rust passam em `c6583a4`, mas precisam repetir para o lock UI `cecc3bd`.
+
+A auditoria do cover path confirma reutilização da thumbnail existente da Biblioteca por identidade exata da Source antes do fetch de detalhes, sem cache/preload novo; validação visual manual ainda pendente.

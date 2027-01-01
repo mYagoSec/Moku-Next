@@ -1154,3 +1154,30 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Comparar import/export com cópia descartável de backup real e verificar capítulos, status, bookmarks, página, histórico, pastas, Source ID e metadados herdados.
 - Preservar integração/enriquecimento AniList/MAL/MangaBaka; nenhum desses caminhos foi alterado.
 - Sem Setup, sem artefato, sem AppData/DB/backup real alterado e sem aceite manual.
+
+
+### DOC-2027-01-01-021 — Segurança da prévia, escopo do handler e validação de cover reuse
+
+**Data:** 01/01/2027. **Lote:** 1. **Branches:** somente `work/windows-desktop`.
+
+**Commits**
+- Moku `cecc3bdc59685f5247fa2d7eb2fd14ca39f54d22` — bloqueia restauração de DB, delete de backup e importação AppData enquanto preview está pendente/em execução; protege handlers e botões e evita invalidar a reconciliação antes do Confirm.
+- Tsunagu `c5ee3b9ee28f69d3743fa6e417f5028bc3f4afcc` — declara `err` no escopo comum ao fluxo de leitura de backup armazenado/upload em `BackupPreviewHandler`.
+- Tsunagu docs-only HEAD `f332219eaee5ce0632db0f123bd339a5884b52b1` atualiza continuidade após a correção.
+
+**CI**
+- Moku Desktop Validation `53209085365`: success em Moku `c6583a4`.
+- Windows Rust Validation `53209085337`: success em Moku `c6583a4`.
+- Integrated Setup `53209085452`: failure no job Linux/Nix. O log confirmou checkout exato em Tsunagu `c0dc3792f4a1a64fd1c42accafa8e8cbb4d62d29`. `go build ./...` parou com `undefined: err` em `internal/api/rest/backup.go:155-157`; vet/test/cross-compile e job Windows foram skipped. Sem artifact.
+- A correção está em Tsunagu `c5ee3b9`, posterior ao run; nenhuma CI ainda a validou. Moku `cecc3bd` também é posterior aos runs Desktop/Rust listados. É obrigatória nova rodada integrada.
+
+**Auditoria de capa**
+- `SeriesDetail` procura o registro já carregado da Biblioteca na cache route por id + extension + Source identity, inicializa o estado ativo com essa mídia antes do fetch da ficha, e o header usa a thumbnail já presente.
+- `seriesRouteCache.test.ts` valida identidade da chave; comparação da estrutura de `Thumbnail.svelte` com o fork antigo mostra reaproveitamento da imagem existente. Nenhum cache/preload extra foi criado.
+- A auditoria é de código/teste; navegação visual em Setup continua pendente.
+
+**Pendências**
+- CI exata nos HEADs Moku `cecc3bd` + Tsunagu `f332219` (código `c5ee3b9`).
+- Testar Source PT-BR/EN/ALL, reader/progress/resume, preview/cancel/confirm e bloqueio de restore/delete/AppData concorrentes.
+- Comparar round-trip do backup apenas com cópia descartável.
+- Sem Setup/artefato, sem mutação de instalação/AppData/DB/backup real, sem aceite.

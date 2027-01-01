@@ -1,7 +1,7 @@
 # Moku + Tsunagu — handoff atual
 
 **Atualizado:** 01/01/2027  
-**Estado:** Lote 1 em implementação/validação técnica. Moku preserva Source.lang até ficha/leitores e já exige prévia read-only + confirmação explícita para importar .tachibk; Tsunagu isola falhas por obra e pula conflitos/entradas sem URL com aviso. CI integrada no HEAD exato, Setup isolado, comparação de backup protegido e aceite manual continuam pendentes.
+**Estado:** Lote 1 em implementação/validação técnica. Moku preserva Source.lang até ficha/leitores e exige prévia read-only + confirmação explícita para importar .tachibk; enquanto a prévia estiver pendente, bloqueia restauração/exclusão/importação de AppData que invalidaria a reconciliação. Tsunagu isola falhas por obra, ignora conflitos/URLs vazias e protege arquivos existentes. A CI integrada ainda encontrou falha de compilação no Tsunagu anterior à correção; Setup isolado, comparação de backup protegido e aceite manual continuam pendentes.
 
 ## Base fixa
 
@@ -75,7 +75,7 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 
 ## Próxima ação
 
-Executar a cadeia integrada no Moku `ba06dedcbf1c0171e1354892c96389414134120c` + Tsunagu `bf59c4111009bf2bf71ded22ef2ba5966e1202da`, confirmar o SHA Tsunagu resolvido no log e corrigir qualquer falha no Lote 1. Se todos os gates Go/test/cross-compile/Windows/Gradle/jlink/Tauri/NSIS passarem, verificar Setup Windows x64 isolado, manifesto e SHA-256. Depois entregar um único Setup para teste e aguardar o review; comparação com backup real somente em cópia/perfil descartável. Não avançar ao Lote 2 antes do aceite.
+Executar a cadeia integrada no Moku `cecc3bdc59685f5247fa2d7eb2fd14ca39f54d22` + Tsunagu `f332219eaee5ce0632db0f123bd339a5884b52b1` (código Tsunagu `c5ee3b9`). Confirmar o SHA efetivamente fixado no log. Se todos os gates Go/test/cross-compile/Windows/Gradle/jlink/Tauri/NSIS passarem, verificar Setup Windows x64 isolado, manifesto e SHA-256. Depois entregar um único Setup para teste e aguardar o review; comparação com backup real somente em cópia/perfil descartável. Não avançar ao Lote 2 antes do aceite.
 
 ## Restrições
 
@@ -215,3 +215,13 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - Setup consolidado e review manual do usuário. Sem aceite, não avançar ao Lote 2.
 
 Nenhuma instalação normal, AppData, DB ou backup real foi aberta/alterada. AniList/MAL/MangaBaka e o enriquecimento herdado não foram modificados.
+
+
+## Atualização ativa — DOC-2027-01-01-021 (01/01/2027)
+
+- Moku code commit `cecc3bdc59685f5247fa2d7eb2fd14ca39f54d22`: impede restaurar DB, apagar backup ou importar AppData enquanto uma prévia .tachibk estiver pendente; também serializa preview/import contra essas operações. Isso evita confirmar uma reconciliação construída sobre a Biblioteca ou arquivo de origem que mudou.
+- Tsunagu code commit `c5ee3b9ee28f69d3743fa6e417f5028bc3f4afcc`: corrige escopo de `err` na leitura de backup armazenado em `BackupPreviewHandler`.
+- A execução integrada `53209085452` fixou Tsunagu `c0dc3792f4a1a64fd1c42accafa8e8cbb4d62d29` (confirmado no log), mas falhou em `go build ./...` devido ao `err` não declarado. Go vet/test, cross-compilações e Windows/NSIS foram skipped. Não houve artifact. A correção `c5ee3b9` ainda não foi validada pela CI.
+- Moku Desktop `53209085365` e Rust Windows `53209085337` passaram em Moku `c6583a4`; ambos precisam ser repetidos após `cecc3bd`.
+- Auditoria do cover path: `SeriesDetail` consulta o cache já carregado da Biblioteca com identidade da Source e sem esperar o fetch da ficha; `SeriesHeader` consome a thumbnail existente. `seriesRouteCache.test.ts` protege a chave exata. Não foi criado novo cache ou preload; review visual manual continua pendente.
+- Próximo gate: nova CI integrada sobre os HEADs atuais, seguida da verificação do Setup isolado e teste manual. Nenhuma instalação, AppData, DB real ou backup real foi tocado.
