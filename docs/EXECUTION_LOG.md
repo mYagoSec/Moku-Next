@@ -903,3 +903,17 @@ Próxima ação: auditar o código real nas duas branches novas e iniciar o Lote
 ## Regra de preservação de provedores herdados (01/01/2027)
 
 Não desenvolver novos recursos, telas, contas, login, tracking, sincronização de status, score ou estatísticas externas para AniList/MyAnimeList. Preservar sem alteração tudo o que já vier do upstream, incluindo integrações e enriquecimento de descrições, gêneros, tags, relações/obras alternativas e metadados por AniList, MangaBaka ou outros provedores existentes. Não remover, desativar, bloquear, substituir, refatorar ou quebrar dependências, chamadas, configurações, campos ou dados. É comportamento herdado congelado para não regressão, não um objetivo de desenvolvimento.
+
+
+### DOC-2027-01-01-006 — Auditoria integral e prompt global de continuidade
+
+- Comparada a árvore Markdown do repositório de referência FujiKrieg/Moku na branch `integration/upstream-017-reader-port-20261230` com a árvore ativa de `mYagoSec/Moku-Next` na branch `work/windows-desktop`.
+- Resultado: os 50 arquivos Markdown da origem estão presentes no novo repositório; o novo prompt `docs/START_HERE_CONTINUATION_PROMPT.md` totaliza 51 Markdown. Os dois planos antigos de clean rebuild foram preservados com aviso de superseded.
+- Os 16 assets não-Markdown sob `docs/` (banners/screenshots) também estão presentes.
+- DOCUMENTATION_INDEX foi ampliado com todos os documentos técnicos complementares, ADR, auditorias e arquivos históricos. Verificação automática confirmou 52 links locais no índice e zero destinos ausentes.
+- Prompt curto reescrito como prompt global e independente de lote. Ele orienta descobrir a tarefa ativa consultando handoff, roadmap, plano, log, branches, commits, código e testes; não fixa Lote 1. Inclui trabalho substancial de 30–60 minutos quando o ambiente permitir, sem updates triviais ou promessa de background.
+- MASTER_CONTINUITY_PROMPT alinhado com o mesmo comportamento global. Handoff atualizado para registrar a localização e a integridade do acervo.
+- AniList/MyAnimeList/MangaBaka: documentação ajustada para não desenvolver novas funcionalidades e preservar integralmente o enriquecimento/integrations upstream já existentes.
+- Nenhum código funcional, instalação, AppData, banco, backup real ou Setup foi alterado/produzido.
+
+**Próxima ação:** novo chat deve colar o prompt global em `docs/START_HERE_CONTINUATION_PROMPT.md`, ler DOCUMENTATION_INDEX e descobrir o lote/tarefa pendente pelo estado real; o handoff atual informa Lote 1 pronto para iniciar, mas o prompt não fica preso a esse lote.
