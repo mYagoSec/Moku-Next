@@ -11,7 +11,7 @@
 **Base de comportamento:** para saber o que já é nativo e não deve ser reconstruído, consultar [MOKU_017_BASELINE_RECONCILIATION.md](MOKU_017_BASELINE_RECONCILIATION.md). O plano de trabalho está em [MOKU_TSUNAGU_BATCH_ROADMAP.md](MOKU_TSUNAGU_BATCH_ROADMAP.md). A especificação descreve o resultado desejado, não declara que todos os itens sejam trabalho novo.
 
 
-1. **AniList e MyAnimeList não fazem parte do escopo desejado.** Não implementar conexão, importação, espelhamento de status, sincronização de score ou estatísticas nesses serviços. A atividade e as estatísticas do Moku devem vir dos próprios registros locais do aplicativo.
+1. **AniList/MyAnimeList — não desenvolver recursos novos, mas preservar o upstream.** Não criar novas telas, contas, login, tracking, sincronização de status, score ou estatísticas externas. Não remover, desativar, substituir ou alterar os enriquecimentos de metadados e integrações que já vierem no upstream (incluindo descrições, gêneros, tags, relações/alternativas e provedores como AniList/MangaBaka). A atividade/estatística própria do Moku continua calculada pelos registros locais.
 2. **Discord Rich Presence permanece desejado.** É a integração externa aprovada nesta área.
 3. **A aba chamada Downloads não deve ser tratada como uma ferramenta comum para baixar capítulos para leitura offline.** O uso pretendido pelo usuário é preparar capítulos/páginas para processamento, principalmente upscale e tradução. A experiência deve ser concebida como uma área de Preparação/Processamento, ainda que algum componente interno ou legado tenha o nome Downloads.
 4. **Não executar verificações ou polling agressivo de downloads.** O usuário relatou a lembrança de que o Moku talvez verificasse downloads repetidamente; isso ainda não está confirmado como diagnóstico histórico. Mesmo assim, a arquitetura nova deve evitar ciclos contínuos de consulta, tarefas recorrentes sem necessidade e consumo de recursos em repouso.
@@ -725,7 +725,7 @@ Mouse, teclado, foco, arraste, scroll, loading, vazio, erro, retry e foco visív
 
 ## 18. Exclusões explícitas
 
-- Integrações e espelhamento de status/score para AniList e MyAnimeList.
+- Desenvolvimento de novas integrações, contas, tracking ou espelhamento de status/score para AniList/MyAnimeList. Preservar integralmente as integrações e o enriquecimento de metadados que já vierem no upstream, sem remoção, desativação ou refatoração.
 - Funcionalidades de anime e terminologia de episódios na experiência principal.
 - Downloads convencionais de capítulos como fluxo principal, downloads automáticos ou polling contínuo de estado.
 - Filtros de imagem do leitor não aprovados (brilho, contraste, grayscale, hue, inversão, saturação, sépia ou RGBA).
