@@ -72,15 +72,26 @@ jobs:
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@main
 
-      - name: Enable the Nix build cache
-        uses: DeterminateSystems/magic-nix-cache-action@main
-
-      - name: Build, vet and run the complete Go backend test suite
+      - name: Build the Go backend
         shell: bash
         run: |
           set -euo pipefail
           cd tsunagu-src
-          nix develop -c bash -c 'cd backend && go build ./... && go vet ./... && go test ./...'
+          nix develop -c bash -c 'cd backend && go build ./...'
+
+      - name: Vet the Go backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tsunagu-src
+          nix develop -c bash -c 'cd backend && go vet ./...'
+
+      - name: Run the full Go backend test suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tsunagu-src
+          nix develop -c bash -c 'cd backend && go test ./...'
 
       - name: Cross-compile the Go backend for all supported targets
         shell: bash
