@@ -73,3 +73,6 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 
 
 - Setup run 53153778883: frontend/Rust/Go build/vet passed; `go test ./...` falhou somente no teste de segunda reinstalação. Causa: trigger legacy exigia package_name vazio após primeira associação. Migration 0047 corrigiu o fallback por Source ID único quando package name mudou; Moku Setup deve validar Tsunagu HEAD 1eb56ae6af658783da1b79688c1c25fe585d59a1 antes de qualquer artefato.
+
+
+- Setup run 53154663060: Linux Go build/vet/test + seis cross-compilações, Moku frontend/Rust e backend Windows passaram; Gradle falhou apenas em UriTest (literal POSIX) e TextLayoutTest (comparação AWT sem tolerância). Tsunagu 2d063658 corrigiu ambas as expectativas sem pular testes; nova execução Setup obrigatória.

@@ -1052,3 +1052,12 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Causa: triggers de fallback legacy exigiam package_name vazio, mas o primeiro relink numérico grava package_name. Corrigido em migration `0047_relink_legacy_sources_after_package_change.sql`, preservando migration 0045 sem alteração. Package match continua sendo a primeira escolha; fallback Source ID continua condicionado a unicidade e guardas contra duplicidade.
 - Tsunagu funcional atual: `1eb56ae6af658783da1b79688c1c25fe585d59a1`; o teste existente cobre segunda remoção/reinstalação com package distinto. O próximo Setup deve validar essa migration antes de qualquer cross-build.
 - Nenhum Setup/artifact foi produzido; nenhuma instalação real, AppData, firewall, processo, database ou backup Suwayomi original foi modificado.
+
+
+### DOC-2027-01-01-017 — Portabilidade de UriTest e TextLayoutTest no runner Windows
+
+- Run Setup `53154663060`: Linux/Nix Go build, vet, testes completos e seis cross-compilações passaram; Moku frontend e Rust passaram; backend Windows passou. Gradle test falhou em dois testes de sandbox: `UriTest > builds on an existing url` e `TextLayoutTest > long text wraps and draws within the layout's height`. Outros 74 testes passaram.
+- `UriTest` esperava literalmente `file:///tmp/a%20b`, dependente de POSIX. Corrigido em Tsunagu `2d06365895cb854fc3e41e661266d18a3403363a`: agora valida scheme `file` e que o path decodificado corresponda a `File.absolutePath` no host.
+- `TextLayoutTest` fazia comparação exata de float entre avanço AWT e largura 900px. Agora calcula maior linha e permite até +1px de tolerância de arredondamento, mantendo verificação de wrap dentro da largura (sem ignorar teste ou mudar layout de produção).
+- O workflow do Moku registra estes ajustes no manifest. Novo Setup deve resolver Tsunagu após 2d063658 e passar Gradle test/shadowJar, jlink, Tauri/NSIS e verificação do Setup isolado antes da entrega.
+- Nenhum artifact válido foi criado/entregue; nenhum AppData, banco, backup ou instalação normal foi tocado.

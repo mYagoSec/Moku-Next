@@ -389,6 +389,7 @@ jobs:
             "Tsunagu vet fixture fixes: backupDescription is addressable (post-0efb392) and NullTime diagnostics use %+v (post-5200c886)"
             "Tsunagu provider-tag fixture: Food alias is asserted as canonical Cooking"
             "Tsunagu source relink: repeated package change uses unique legacy Source ID after exact package match"
+            "Tsunagu sandbox Windows test portability: Uri.fromFile uses host absolute path; TextLayout allows max 1px AWT rounding tolerance"
             "Tsunagu validation: Nix Go build/vet/test + six cross-compiles; Windows Go backend + Gradle tests/build"
             "Moku branch: ${{ github.ref_name }}"
             "Installer: $name"

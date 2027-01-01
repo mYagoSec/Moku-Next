@@ -154,3 +154,10 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - Tsunagu adicionou migration `0047_relink_legacy_sources_after_package_change.sql`, mantendo 0045 imutável. O relink por package name exato continua prioritário; somente quando ele não associa, o fallback por legacy Source ID pode vincular, e apenas quando esse ID é globalmente único. A guarda contra duplicidade package+external ID continua.
 - Tsunagu HEAD após a correção: `1eb56ae6af658783da1b79688c1c25fe585d59a1`. Migrations 0045, 0046 e 0047 constam na branch; o teste existente cobre o segundo retorno com package name diferente.
 - A nova execução Moku deve validar esse estado antes do próximo Setup. O run anterior não chegou a cross-compilar nem a compilar Windows/Gradle e não gerou artefato.
+
+
+### Correção dos testes Gradle no Windows — 01/01/2027
+
+- Setup run 53154663060 passou Linux/Nix (Go build/vet/test + seis cross-compilações), frontend/Rust Moku e compilação do backend Windows, mas falhou em `gradle test` em dois testes da camada de compatibilidade Android: `UriTest` e `TextLayoutTest`. Não gerou Setup.
+- Tsunagu commit `2d06365895cb854fc3e41e661266d18a3403363a` corrige apenas as expectativas multiplataforma dos testes: URI de arquivo é comparada ao caminho absoluto efetivo do host; layout admite somente 1 px de tolerância de arredondamento AWT, mantendo limite de largura e teste de desenho.
+- Nenhum teste foi desativado ou ignorado. A nova execução precisa repetir a cadeia inteira, inclusive Gradle, jlink, Tauri/NSIS e checksum.
