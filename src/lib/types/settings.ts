@@ -174,6 +174,7 @@ export interface Settings {
 	serverAutoStart: boolean
 	serverAuthUser: string
 	serverAuthPass: string
+	/** Legacy serialized setting; retained for compatibility and intentionally ignored. */
 	preferredExtensionLang: string
 	uiLocale: string
 	keybinds: Keybinds

@@ -12,7 +12,7 @@
 - Ambiência da Home: equivalência com os modos aprovados ainda não verificada; comparar no Lote 7.
 - Discord Rich Presence está no código, porém runtime/ciclo de reconexão ainda precisa ser testado.
 - O importador .tachibk do baseline 0.10 pulava obras cuja Source não estava instalada. A branch ativa agora preserva essas entradas como MediaSource com Source ID legado; Source IDs ambíguos não são associados automaticamente.
-- Moku: ALL não deduplica variantes por nome; PT-BR/EN filtram códigos normalizados; navegação explícita respeita a Source alvo. A capa já disponível na Biblioteca é reaproveitada na ficha por identidade exata, sem cache ou preload novo.
+- Moku: ALL não deduplica variantes por nome; PT-BR/EN filtram códigos normalizados; navegação explícita respeita a Source alvo. O seletor global de Source language foi removido; preferredExtensionLang permanece apenas como campo legado inerte. A capa da Biblioteca é reaproveitada na ficha por identidade exata, sem cache/preload novo.
 - Moku Desktop Validation run 53139660694 e Windows Rust Validation run 53139660732 passaram no SHA f7268dc1d1fe766817fad7cadb178ec84ff30917. O novo HEAD 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d tem Desktop run 53140151192, Rust run 53140151180 e Setup run 53140151222 em queued/pending na última consulta.
 - Tsunagu HEAD 7e6315c5ca4ae0db4f0a7b415874364c66b213d6 não apresentou check-run remoto. A pipeline Setup executa validação local Go/Gradle no SHA fixado quando não encontra Actions remota; não declarar CI remoto como success.
 - Nenhum Setup entregue; nenhum banco real, AppData, instalação normal ou backup original foi alterado.
@@ -56,3 +56,6 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - Os 50 Markdown do repositório antigo foram espelhados; o novo prompt global eleva a contagem a 51. Os 16 assets de documentação também foram confirmados.
 - O índice contém 52 links internos verificados, sem destinos ausentes.
 - O prompt de continuidade é global e determina o lote atual dinamicamente; não fixa Lote 1.
+
+
+- Moku Desktop Validation run 53140286571 e Windows Rust Validation run 53140286585 passaram no HEAD documental 80f917ac8d1a2a80bbceafd43ae07d312a56ab82. As mudanças posteriores de compatibilidade do seletor global aguardam uma nova rodada no HEAD final.

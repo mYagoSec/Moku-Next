@@ -62,6 +62,12 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 - Migrations 0045_mihon_unavailable_sources.sql e 0046_imported_chapter_fetch_date.sql. A descrição do backup fica na MediaSource e não substitui media.description enriquecida pelos provedores herdados.
 - O GitHub ainda não expôs workflow run/check remoto para o HEAD Tsunagu; o Setup valida Go build/vet/test, seis cross-compilações e Gradle test no checkout fixado se não houver run remoto. Isso não deve ser descrito como CI remoto verde.
 
+
+### Última rodada concluída antes da consolidação final
+- No HEAD documental 80f917ac8d1a2a80bbceafd43ae07d312a56ab82, Moku Desktop Validation run 53140286571 e Windows Rust Validation run 53140286585 concluíram success. Esse SHA incluía as correções de idioma e reuso de capa; a alteração desta rodada remove o seletor global residual da tela Geral e mantém o campo serializado antigo inerte.
+- O Setup antigo 53140151222 foi iniciado no SHA 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d, antes da correção de capa e da remoção do seletor global; não é artefato apto para entrega. A nova consolidação dispara outro build sobre o SHA final.
+- O selector global de Source language foi removido de General Settings. preferredExtensionLang permanece apenas como campo legado inerte no tipo/default, para preservar perfis existentes sem migração ou exclusão de dados.
+
 ### Gates ainda abertos
 - Setup Windows x64 .exe consolidado ainda não foi gerado/baixado/entregue.
 - O exportador .tachibk continua sem last_page_read, date_fetch e BackupHistory; importação melhorada não equivale ao round-trip completo.

@@ -956,3 +956,17 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Nenhuma instalação normal, AppData, banco real, backup original do Suwayomi ou perfil de usuário foi alterado; nenhuma migration foi executada contra banco real.
 - Testes de extensões reais PT-BR/EN/ALL e teste funcional Windows da capa ainda aguardam o Setup consolidado.
 - Próximo passo: concluir CI exata e build/manifest/checksum; se Go/SQLC/Gradle/Rust/frontend falhar, corrigir no mesmo Lote 1 e repetir os gates. Entregar Setup único e aguardar review; não avançar ao Lote 2 sem aceite explícito.
+
+### DOC-2027-01-01-008 — Remoção da preferência global residual e revisão da rodada final
+
+**Data:** 01/01/2027
+**Tipo:** compatibilidade de configurações, não regressão de idioma e CI.
+
+- A revisão encontrou que GeneralSettings.svelte ainda expunha o campo global preferredExtensionLang, apesar da correção do filtro por Source. O controle foi removido. O campo permanece no tipo/default apenas para desserializar perfis antigos; não há UI nem código de runtime que o use como preferência/fallback.
+- O seletor Language por Source permanece o único filtro de idioma: ALL inclui todas as variantes, PT-BR/EN filtram códigos normalizados; Source ID conserva a identidade técnica.
+- A capa da ficha é semeada da linha da Biblioteca somente quando media ID, extension ID e sourceEntryId correspondem exatamente. O preview flutuante já mantinha o objeto focal enquanto loadSeries completava.
+- Testes de série adicionados em src/lib/core/seriesRouteCache.test.ts cobrem rota exata, variante divergente, item ausente e rota sem Source. O CI no SHA 80f917ac8d1a2a80bbceafd43ae07d312a56ab82 executou Moku Desktop Validation run 53140286571 e Windows Rust Validation run 53140286585; ambos success.
+- A última consolidação incorpora o seletor global removido, o campo legado inerte, os testes, atualização do handoff/matriz/log e o gatilho do Setup. O commit final desta entrada é o HEAD da branch work/windows-desktop no momento da gravação; a validação correspondente será reportada pelos runs disparados pelo push.
+- O Setup run 53140151222 não é válido para entrega: foi iniciado no SHA 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d, anterior ao reuso imediato da capa, e ficou à espera de um Windows Rust check depois cancelado por um push posterior. Nenhum Setup foi entregue.
+- Tsunagu-Next continua no HEAD d135abc84bbd86aa2e7754f1f9cf65ae60fa4123, com atualização documental apenas sobre o commit funcional 7e6315c5ca4ae0db4f0a7b415874364c66b213d6. GitHub Actions ainda não expôs check/run remoto; o workflow Setup deve executar Go e Gradle no SHA fixado se não houver run remoto.
+- Nenhuma instalação normal, AppData, banco real, perfil ou backup original foi alterado. Não foi executada migration contra dados reais.

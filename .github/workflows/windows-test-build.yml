@@ -18,6 +18,8 @@ on:
       - src/lib/components/series/SeriesDetail.svelte
       - src/lib/core/seriesRouteCache.ts
       - src/lib/core/seriesRouteCache.test.ts
+      - src/lib/components/settings/sections/GeneralSettings.svelte
+      - src/lib/types/settings.ts
       - src-tauri/**
       - package.json
       - pnpm-lock.yaml

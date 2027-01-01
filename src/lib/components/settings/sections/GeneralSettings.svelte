@@ -3,7 +3,6 @@
   import { UI_ZOOM_MIN, UI_ZOOM_MAX, type Settings } from '#lib/types/settings.ts'
   import { appState } from '#lib/state/app.svelte.ts'
   import SettingSelect, { translatedOptions } from '#lib/components/settings/SettingSelect.svelte'
-  import { canonicalLang, displayLang, langBadge, closestLang, KNOWN_LANGS, LANG_ALL } from '#lib/core/lang.ts'
   import { t, setLocale, resolveLocale, localeName, LOCALES, SYSTEM_LOCALE, type MessageKey } from '#lib/i18n/index.svelte.ts'
   import SettingToggle from '#lib/components/settings/SettingToggle.svelte'
 
@@ -46,28 +45,6 @@
   function pickUiLocale(pref: string) {
     updateSettings({ uiLocale: pref })
     void setLocale(pref)
-  }
-
-  const currentLang = $derived(canonicalLang(settingsState.settings.preferredExtensionLang ?? LANG_ALL))
-
-  let langDraft = $derived(langBadge(currentLang))
-  let langHint  = $state<string | null>(null)
-
-  function commitLangDraft() {
-    const canon = canonicalLang(langDraft)
-    langHint = null
-
-    if (canon === currentLang) { langDraft = langBadge(canon); return }
-
-    updateSettings({ preferredExtensionLang: canon })
-    langDraft = langBadge(canon)
-
-    if (canon !== LANG_ALL && !KNOWN_LANGS.includes(canon)) {
-      const suggestion = closestLang(canon)
-      langHint = suggestion
-        ? t('settings.general.langHintSuggest', { code: langBadge(suggestion) })
-        : t('settings.general.langHintKept')
-    }
   }
 
 </script>
@@ -157,22 +134,6 @@
         <SettingSelect value={uiLocalePref} options={[SYSTEM_LOCALE, ...LOCALES].map(code => ({ value: code, label: uiLocaleLabel(code) }))} onchange={pickUiLocale} />
       </div>
 
-      <div class="s-row">
-        <div class="s-row-info">
-          <span class="s-label">{t('settings.general.sourceLanguage')}</span>
-          <span class="s-desc">
-            {t('settings.general.sourceLanguageDesc', { language: displayLang(currentLang) })}
-            {#if langHint}<br><span style="color:var(--color-error)">{langHint}</span>{/if}
-          </span>
-        </div>
-        <input class="s-input"
-          style="width:88px;text-align:center;text-transform:uppercase"
-          value={langDraft}
-          oninput={(e) => { langDraft = e.currentTarget.value; langHint = null }}
-          onblur={commitLangDraft}
-          onkeydown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-          placeholder="ALL" spellcheck="false" />
-      </div>
     </div>
   </div>
 
