@@ -46,3 +46,11 @@ Cada lote terá uma entrega integrada, Setup Windows x64 .exe quando aplicável,
 ## Política de preservação de provedores de metadados (01/01/2027)
 
 Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralmente o comportamento upstream existente, incluindo enriquecimento de descrições, gêneros, tags e relações/alternativas por provedores como AniList/MangaBaka. Não remover, desativar, bloquear, substituir ou refatorar integrações, dependências, dados ou chamadas já existentes. Tratar como comportamento herdado congelado para não regressão.
+
+
+## Auditoria documental integral
+
+- A documentação central está em Moku-Next, branch `work/windows-desktop`.
+- Os 50 Markdown do repositório antigo foram espelhados; o novo prompt global eleva a contagem a 51. Os 16 assets de documentação também foram confirmados.
+- O índice contém 52 links internos verificados, sem destinos ausentes.
+- O prompt de continuidade é global e determina o lote atual dinamicamente; não fixa Lote 1.
