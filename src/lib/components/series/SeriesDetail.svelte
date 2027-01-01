@@ -11,6 +11,7 @@
   import { toBrowseManga } from '#lib/core/browse.ts'
   import type { MenuEntry } from '#lib/components/shared/ui/ContextMenu.svelte'
   import { chapterMenu, selectionMenu, type ChapterMenuActions } from '#lib/components/series/chapterMenu.ts'
+  import { findCachedMangaForSeriesRoute } from '#lib/core/seriesRouteCache.ts'
 
   import { tsunagu } from '#lib/server-adapters/tsunagu/index.ts'
   import { downloadStore }             from '#lib/state/downloads.svelte.ts'
@@ -168,6 +169,15 @@
       if (!id) throw new Error(t('series.detail.unknownError'))
       if (hasSource) adoptLegacyKeys([[`${extensionId}:${sourceEntryId}`, id]])
       mediaId = id
+      // Reuse an already-loaded Library row only when its persisted source identity
+      // matches this route. The header can paint its cached cover while details load.
+      const cached = findCachedMangaForSeriesRoute(
+        libraryState.items, id, extensionId, sourceEntryId, hasSource,
+      )
+      if (cached) {
+        manga = cached
+        seriesState.activeManga = cached
+      }
       // Until the library loads, membership is unknown, so don't sync from source.
       const inLibrary = libraryState.items.length ? isInLibrary({ id, inLibrary: false }) : undefined
       const m = await loadSeries({ id, inLibrary, extensionId: hasSource ? extensionId : undefined, sourceEntryId }, force)
