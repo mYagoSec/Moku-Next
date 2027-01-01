@@ -1,5 +1,5 @@
 name: Windows Test Installer
-# This workflow builds only an isolated Windows x64 Moku Test Setup from exact branch commits.
+# This workflow builds only an isolated Windows x64 Moku Next Test Setup from exact branch commits.
 # It waits for successful frontend, native Windows Rust, backend Go and sandbox Gradle CI before packaging.
 # The test-specific Tauri config uses a distinct app identifier and no-op NSIS hooks; it does not kill normal Moku/Tsunagu processes or edit Windows Firewall.
 
@@ -30,16 +30,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: moku-windows-test-${{ github.ref }}
+  group: moku-next-windows-test-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
-    name: Build isolated Moku Test installer
+    name: Build isolated Moku Next Test installer
     runs-on: windows-latest
     timeout-minutes: 90
     env:
-      MOKU_TEST_BUILD: "1"
+      MOKU_NEXT_TEST_BUILD: "1"
     steps:
       - name: Checkout the exact Moku fork revision
         uses: actions/checkout@v4
@@ -59,7 +59,7 @@ jobs:
             Accept = "application/vnd.github+json"
             Authorization = "Bearer $env:GH_TOKEN"
             "X-GitHub-Api-Version" = "2022-11-28"
-            "User-Agent" = "Moku-Test-Installer"
+            "User-Agent" = "Moku-Next-Test-Installer"
           }
           $uri = "https://api.github.com/repos/mYagoSec/Moku-Next/actions/runs?branch=work/windows-desktop&per_page=100"
           $required = @("Moku Desktop Validation", "Windows Rust Validation")
@@ -130,7 +130,7 @@ jobs:
             Accept = "application/vnd.github+json"
             Authorization = "Bearer $env:GH_TOKEN"
             "X-GitHub-Api-Version" = "2022-11-28"
-            "User-Agent" = "Moku-Test-Installer"
+            "User-Agent" = "Moku-Next-Test-Installer"
           }
           # Filter the authenticated run list by exact branch and commit.
           # Some fork repositories have Actions disabled in repository settings. When
@@ -385,7 +385,7 @@ jobs:
 
           $version = node -p "require('./package.json').version"
           if ($LASTEXITCODE -ne 0 -or -not $version) { throw "Could not read the Moku version." }
-          $name = "Moku-Test_" + $version + "_x64-setup.exe"
+          $name = "Moku-Next-Test_" + $version + "_x64-setup.exe"
           New-Item -ItemType Directory -Force -Path "artifacts" | Out-Null
           Copy-Item $installers[0].FullName (Join-Path "artifacts" $name) -Force
 
@@ -404,7 +404,7 @@ jobs:
             "Moku branch: ${{ github.ref_name }}"
             "Installer: $name"
             "SHA256: $hash"
-            "MOKU_TEST_BUILD: 1"
+            "MOKU_NEXT_TEST_BUILD: 1"
             "NSIS hooks: installer-hooks-test.nsh (no global process/firewall actions)"
           ) | Set-Content -Path "artifacts/BUILD-MANIFEST.txt" -Encoding utf8
           Get-Item (Join-Path "artifacts" $name) | Format-List Name,Length,LastWriteTimeUtc
@@ -441,7 +441,7 @@ jobs:
       - name: Upload test installer
         uses: actions/upload-artifact@v4
         with:
-          name: Moku-Test-Windows-x64-${{ github.sha }}
+          name: Moku-Next-Test-Windows-x64-${{ github.sha }}
           path: |
             artifacts/*.exe
             artifacts/*.sha256

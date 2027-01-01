@@ -976,3 +976,11 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Revisão do ciclo de abertura confirmou que a navegação zera manga e activeManga antes de chamar open(). A linha de Biblioteca é colocada somente em seriesState.activeManga para que SeriesHeader pinte a capa/título em cache.
 - O estado manga permanece null até loadSeries retornar sucesso. Assim loadingManga e o caminho de errorToast continuam indicando falha real se a resposta remota não concluir; a linha em cache não é tratada como resposta de detalhes concluída.
 - O ajuste mantém a mesma validação exata de media ID + extension ID + sourceEntryId e não altera o leitor, capítulos, progresso ou a escolha da Source.
+
+### DOC-2027-01-01-010 — Isolamento de AppData do Setup Windows x64
+
+- Revisão do artefato de configuração identificou que o primeiro identificador proposto para Moku Test coincidia com o perfil de teste anterior conhecido. Não foi instalado nem executado nenhum instalador.
+- Antes da entrega, Tauri config e workflow foram alterados para o produto `Moku Next Test` e identifier exclusivo `io.github.MokuProject.Moku.Next.Test`; arquivo e artifact names usam prefixo `Moku-Next-Test`.
+- `installMode=currentUser` e `installer-hooks-test.nsh` permanecem; os hooks não encerram Moku/Tsunagu, não alteram Firewall e não limpam AppData.
+- Qualquer Setup construído com o identifier anterior `io.github.MokuProject.Moku.Test` está explicitamente descartado e não deve ser enviado ao usuário.
+- Nenhuma instalação, AppData, banco ou backup real foi modificado. Nova CI/build deve validar o SHA resultante desta alteração.

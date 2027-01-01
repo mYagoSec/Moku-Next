@@ -1,10 +1,10 @@
 {
-  "productName": "Moku Test",
-  "identifier": "io.github.MokuProject.Moku.Test",
+  "productName": "Moku Next Test",
+  "identifier": "io.github.MokuProject.Moku.Next.Test",
   "app": {
     "windows": [
       {
-        "title": "Moku Test",
+        "title": "Moku Next Test",
         "width": 1280,
         "height": 800,
         "minWidth": 800,

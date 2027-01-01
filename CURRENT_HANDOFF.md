@@ -103,3 +103,9 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - O índice foi ampliado para apontar documentos ativos, complementares, auditorias e arquivos históricos; foram verificados 52 links locais sem destinos ausentes.
 - O prompt curto agora é global: não fixa Lote 1; determina o lote atual pelo handoff, roadmap, plano, log e código.
 - Tsunagu-Next mantém `PROJECT_CONTINUITY.md`, que direciona para a documentação central em Moku-Next.
+
+
+### Isolamento adicional do instalador — 01/01/2027
+
+- O identificador usado inicialmente para o Setup de teste coincidia com o perfil Moku Test pré-existente. Para não reutilizar nem tocar em seu AppData, o Setup do Lote 1 foi isolado com produto/janela `Moku Next Test`, Tauri identifier `io.github.MokuProject.Moku.Next.Test`, nome de artefato próprio e `installMode=currentUser`.
+- O Setup anterior com identificador `io.github.MokuProject.Moku.Test` não é elegível para entrega, mesmo que conclua; ele foi supersedido antes de qualquer instalação/execução local. Os hooks NSIS continuam vazios e não encerram processos nem alteram Firewall.
