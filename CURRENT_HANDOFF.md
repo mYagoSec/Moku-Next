@@ -67,3 +67,13 @@ Não alterar main/upstream, instalações normais, AppData, banco real ou backup
 ## Política de preservação de provedores de metadados (01/01/2027)
 
 Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralmente o comportamento upstream existente, incluindo enriquecimento de descrições, gêneros, tags e relações/alternativas por provedores como AniList/MangaBaka. Não remover, desativar, bloquear, substituir ou refatorar integrações, dependências, dados ou chamadas já existentes. Tratar como comportamento herdado congelado para não regressão.
+
+
+## Integridade documental confirmada — 01/01/2027
+
+- A documentação central está neste repositório novo, na branch `work/windows-desktop`; não está apenas no repositório antigo.
+- Foi comparada a árvore documental de FujiKrieg/Moku (branch antiga de referência) com Moku-Next: os 50 arquivos Markdown da origem estão presentes no destino, além do prompt global novo `docs/START_HERE_CONTINUATION_PROMPT.md` (51 Markdown no total).
+- Os 16 assets não-Markdown sob `docs/` (banners e screenshots) também estão presentes.
+- O índice foi ampliado para apontar documentos ativos, complementares, auditorias e arquivos históricos; foram verificados 52 links locais sem destinos ausentes.
+- O prompt curto agora é global: não fixa Lote 1; determina o lote atual pelo handoff, roadmap, plano, log e código.
+- Tsunagu-Next mantém `PROJECT_CONTINUITY.md`, que direciona para a documentação central em Moku-Next.
