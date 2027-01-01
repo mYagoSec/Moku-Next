@@ -289,7 +289,7 @@ export interface BackupImportPreviewItem {
 	sourceName: string
 	externalId: string
 	status: 'new' | 'existing' | 'conflict' | 'invalid' | 'unassociable'
-	sourceStatus: 'local' | 'resolved' | 'unavailable' | 'ambiguous' | 'unassociable'
+	sourceStatus?: 'local' | 'resolved' | 'unavailable' | 'ambiguous' | 'unassociable'
 	reason?: string
 }
 

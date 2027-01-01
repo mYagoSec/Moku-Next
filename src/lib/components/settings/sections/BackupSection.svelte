@@ -11,7 +11,7 @@
   import { serverFetch } from '#lib/core/net/serverFetch.ts'
   import { t, tSplit } from '#lib/i18n/index.svelte.ts'
   import { formatBytes, dateTime, errorMessage } from '#lib/core/util.ts'
-  import type { BackupImportPreview, BackupImportResult, DatabaseBackup } from '#lib/server-adapters/types.ts'
+  import type { BackupImportPreview, BackupImportPreviewItem, BackupImportResult, DatabaseBackup } from '#lib/server-adapters/types.ts'
   import CloseButton from '#lib/components/shared/ui/CloseButton.svelte'
 
   const importPick = $derived(tSplit('settings.storage.importBackupPick', 'file'))
@@ -132,6 +132,27 @@
     await loadLibrary(true)
   }
 
+  function previewStatusLabel(status: BackupImportPreviewItem['status']) {
+    switch (status) {
+      case 'new': return t('settings.storage.previewStatusNew')
+      case 'existing': return t('settings.storage.previewStatusExisting')
+      case 'conflict': return t('settings.storage.previewStatusConflict')
+      case 'invalid': return t('settings.storage.previewStatusInvalid')
+      case 'unassociable': return t('settings.storage.previewStatusUnassociable')
+    }
+  }
+
+  function previewSourceStatusLabel(status?: BackupImportPreviewItem['sourceStatus']) {
+    switch (status) {
+      case 'local': return t('settings.storage.previewSourceLocal')
+      case 'resolved': return t('settings.storage.previewSourceResolved')
+      case 'unavailable': return t('settings.storage.previewSourceUnavailable')
+      case 'ambiguous': return t('settings.storage.previewSourceAmbiguous')
+      case 'unassociable': return t('settings.storage.previewSourceUnassociable')
+      default: return t('settings.storage.previewNotResolved')
+    }
+  }
+
   function clearImportPreview() {
     importPreview = null
     pendingMihonName = null
@@ -145,7 +166,7 @@
   }
 
   async function previewMihonBackup(name: string) {
-    if (previewingImport || confirmingImport) return
+    if (importingFile || previewingImport || confirmingImport) return
     previewingImport = true
     importingMihon = name
     clearImportPreview()
@@ -163,8 +184,9 @@
   }
 
   async function importBackupFile() {
-    if (importingFile || previewingImport || confirmingImport) return
+    if (importingFile || previewingImport || confirmingImport || !!importingMihon) return
     importingFile = true
+    previewingImport = true
     clearImportPreview()
     try {
       const bytes = await platformService.importMihonBackupFile()
@@ -177,6 +199,7 @@
       errorToast(t('settings.storage.importFailedToast'), e)
     } finally {
       importingFile = false
+      previewingImport = false
     }
   }
 
@@ -255,7 +278,7 @@
           {restoringBk === b.name ? '…' : confirmRestore === b.name ? t('settings.storage.restoreConfirm') : t('settings.storage.restore')}
         </button>
       {:else}
-        <button class="s-btn s-btn-accent" disabled={!!importingMihon || previewingImport || confirmingImport} onclick={() => previewMihonBackup(b.name)}>
+        <button class="s-btn s-btn-accent" disabled={!!importingMihon || importingFile || previewingImport || confirmingImport} onclick={() => previewMihonBackup(b.name)}>
           {importingMihon === b.name ? t('settings.storage.importing') : t('settings.storage.import')}
         </button>
       {/if}
@@ -359,39 +382,39 @@
           <div class="import-preview">
             <div class="import-preview-head">
               <div class="import-preview-title">
-                <span class="s-label">Import preview · read-only</span>
-                <span class="s-desc">Nothing is added to the library until you confirm.</span>
+                <span class="s-label">{t('settings.storage.previewTitle')}</span>
+                <span class="s-desc">{t('settings.storage.previewReadonlyBody')}</span>
               </div>
               <button class="s-btn" disabled={confirmingImport} onclick={clearImportPreview}>{t('common.cancel')}</button>
             </div>
             <div class="import-preview-summary">
-              <span><strong>{importPreview.totalEntries}</strong> total</span>
-              <span><strong>{importPreview.newEntries}</strong> new</span>
-              <span><strong>{importPreview.existingEntries}</strong> existing</span>
-              <span><strong>{importPreview.conflictEntries}</strong> conflicts</span>
-              <span><strong>{importPreview.invalidEntries + importPreview.unassociableEntries}</strong> invalid / unassociable</span>
-              <span><strong>{importPreview.sourceResolvedEntries}</strong> Sources resolved</span>
-              <span><strong>{importPreview.sourceUnavailableEntries}</strong> unavailable</span>
-              <span><strong>{importPreview.sourceAmbiguousEntries}</strong> ambiguous</span>
-              <span><strong>{importPreview.categoriesToCreate}</strong> folders to create</span>
+              <span><strong>{importPreview.totalEntries}</strong> {t('settings.storage.previewTotal')}</span>
+              <span><strong>{importPreview.newEntries}</strong> {t('settings.storage.previewNew')}</span>
+              <span><strong>{importPreview.existingEntries}</strong> {t('settings.storage.previewExisting')}</span>
+              <span><strong>{importPreview.conflictEntries}</strong> {t('settings.storage.previewConflicts')}</span>
+              <span><strong>{importPreview.invalidEntries + importPreview.unassociableEntries}</strong> {t('settings.storage.previewInvalidUnassociable')}</span>
+              <span><strong>{importPreview.sourceResolvedEntries}</strong> {t('settings.storage.previewSourcesResolved')}</span>
+              <span><strong>{importPreview.sourceUnavailableEntries}</strong> {t('settings.storage.previewSourcesUnavailable')}</span>
+              <span><strong>{importPreview.sourceAmbiguousEntries}</strong> {t('settings.storage.previewSourcesAmbiguous')}</span>
+              <span><strong>{importPreview.categoriesToCreate}</strong> {t('settings.storage.previewFoldersToCreate')}</span>
             </div>
             <div class="import-preview-items">
               {#each importPreview.items as item (item.index)}
                 <div class="import-preview-item">
                   <div class="import-preview-item-title">
                     <span class="import-preview-index">#{item.index}</span>
-                    <strong>{item.title || 'Untitled entry'}</strong>
-                    <span class="import-preview-status">{item.status}</span>
+                    <strong>{item.title || t('settings.storage.previewUntitled')}</strong>
+                    <span class="import-preview-status">{previewStatusLabel(item.status)}</span>
                   </div>
-                  <div class="s-desc">Source: {item.sourceName} · ID {item.sourceId} · {item.sourceStatus}</div>
+                  <div class="s-desc">{t('settings.storage.previewSourceLabel')}: {item.sourceName || t('settings.storage.previewUnknownSource')} · ID {item.sourceId} · {previewSourceStatusLabel(item.sourceStatus)}</div>
                   {#if item.reason}<div class="import-preview-reason">{item.reason}</div>{/if}
                 </div>
               {/each}
             </div>
             <div class="import-preview-actions">
-              <span class="s-desc">Conflicts and unassociable entries will not be auto-linked.</span>
+              <span class="s-desc">{t('settings.storage.previewConflictNote')}</span>
               <button class="s-btn s-btn-accent" disabled={confirmingImport || !pendingMihonName && !pendingMihonBytes} onclick={confirmMihonImport}>
-                {confirmingImport ? t('settings.storage.importing') : 'Confirm import'}
+                {confirmingImport ? t('settings.storage.importing') : t('settings.storage.previewConfirm')}
               </button>
             </div>
           </div>
