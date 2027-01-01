@@ -970,3 +970,9 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - O Setup run 53140151222 não é válido para entrega: foi iniciado no SHA 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d, anterior ao reuso imediato da capa, e ficou à espera de um Windows Rust check depois cancelado por um push posterior. Nenhum Setup foi entregue.
 - Tsunagu-Next continua no HEAD d135abc84bbd86aa2e7754f1f9cf65ae60fa4123, com atualização documental apenas sobre o commit funcional 7e6315c5ca4ae0db4f0a7b415874364c66b213d6. GitHub Actions ainda não expôs check/run remoto; o workflow Setup deve executar Go e Gradle no SHA fixado se não houver run remoto.
 - Nenhuma instalação normal, AppData, banco real, perfil ou backup original foi alterado. Não foi executada migration contra dados reais.
+
+### DOC-2027-01-01-009 — Preservação do estado real de carga ao reutilizar capa
+
+- Revisão do ciclo de abertura confirmou que a navegação zera manga e activeManga antes de chamar open(). A linha de Biblioteca é colocada somente em seriesState.activeManga para que SeriesHeader pinte a capa/título em cache.
+- O estado manga permanece null até loadSeries retornar sucesso. Assim loadingManga e o caminho de errorToast continuam indicando falha real se a resposta remota não concluir; a linha em cache não é tratada como resposta de detalhes concluída.
+- O ajuste mantém a mesma validação exata de media ID + extension ID + sourceEntryId e não altera o leitor, capítulos, progresso ou a escolha da Source.

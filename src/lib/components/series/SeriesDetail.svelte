@@ -175,7 +175,8 @@
         libraryState.items, id, extensionId, sourceEntryId, hasSource,
       )
       if (cached) {
-        manga = cached
+        // Prime the header only. Keep manga null until the server detail request
+        // succeeds so loading/error handling remains truthful.
         seriesState.activeManga = cached
       }
       // Until the library loads, membership is unknown, so don't sync from source.
