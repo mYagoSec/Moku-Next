@@ -12,8 +12,10 @@ O aplicativo é principalmente para descobrir e ler manga, manhwa, HQs, comics e
 
 - Moku v0.17.0: SHA 6f758488e7a35f3d4c73833fbff3936e0e3f180b.
 - Tsunagu v0.10.0: SHA d96c6b3d7870b5c2ce3eb73903a866d5794f537c.
-- Repositório documental: mYagoSec/Moku-Next.
-- Branch de trabalho documental: work/windows-desktop.
+- Repositório Moku e documentação central: https://github.com/mYagoSec/Moku-Next.
+- Repositório backend: https://github.com/mYagoSec/Tsunagu-Next.
+- Branch exclusiva de trabalho nos dois: `work/windows-desktop`.
+- Repositórios antigos transferidos para FujiKrieg/Moku e FujiKrieg/Tsunagu: referência de leitura, sem commits/pushes/workflows.
 
 O baseline Moku Test #28 dos forks antigos é referência histórica para procurar código/decisões, não é a base nova. Os forks antigos devem permanecer preservados como fonte de soluções, testes e contexto. Não fazer merge amplo do upstream.
 
@@ -174,8 +176,9 @@ Não declarar recurso pronto apenas por existir código, componente, commit, bui
 
 Ao terminar a leitura:
 - conferir a roadmap e o estado no handoff;
-- iniciar imediatamente a auditoria/execução do Lote 1, que já está liberado;
-- se o usuário já aprovou os lotes, iniciar o lote ativo definido no handoff, começando pela auditoria precisa do código nativo e pelo contrato do lote. Não pedir ao usuário que repita a instrução.
+- identificar o lote e a tarefa atualmente ativos a partir do handoff, roadmap, plano, readiness, log e estado real do código;
+- iniciar o próximo passo efetivamente pendente, seja qual for o lote; não presumir Lote 1, não reiniciar lote aceito e não repetir tarefa concluída;
+- se houver divergência entre documentação e código, investigar e reconciliar antes de avançar.
 - se existir um bloqueio concreto, executar tudo que não dependa dele e pedir somente a ação indispensável.
 
 **Objetivo permanente:** qualidade, preservação de dados, identidade exata de idiomas/Sources, performance e entregas integradas testáveis. Não perder o fio do projeto nem reconstruir o que a base já faz.
@@ -189,3 +192,12 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sync de status,
 ## Política obrigatória — provedores de metadados herdados (01/01/2027)
 
 Não desenvolver novos recursos, telas, contas, login, tracking, sync de status, score ou estatísticas externas para AniList/MyAnimeList. Entretanto, preservar integralmente e sem alterações o que o upstream já fornece: integrações e enriquecimento de descrições, gêneros, tags, relações/obras alternativas e metadados por AniList, MangaBaka ou outros provedores existentes. Não remover, desativar, bloquear, substituir, refatorar ou quebrar dependências, chamadas, configurações, campos ou dados. Tratar como comportamento herdado congelado para não regressão, não como escopo de desenvolvimento.
+
+
+## Ritmo de trabalho e comunicação
+
+O usuário não quer respostas rápidas baseadas apenas em leitura superficial, confirmações, resumos de aprovação ou pequenos avanços. Faça trabalho técnico profundo e contínuo; quando a sessão e as ferramentas permitirem, dedique aproximadamente 30–60 minutos de trabalho substancial. Não envie atualizações triviais, status intermediários ou mensagens por commit/etapa. Só interrompa para um bloqueio real, uma decisão/aprovação indispensável ou uma entrega consolidada que exija teste/review do usuário. Não prometa trabalho em segundo plano nem uma duração futura que não possa cumprir; execute no turno atual o máximo de trabalho substancial possível.
+
+## Continuidade global — lote não fixo
+
+Este prompt serve para qualquer momento do projeto, do Lote 1 ao último lote. Em cada retomada, determine o lote ativo pelo estado atual documentado e confirme-o no código, histórico e testes. O lote indicado num handoff antigo não é permanente: quando um lote for aceito e o handoff mudar, a próxima sessão deve continuar do novo lote. Nunca repetir automaticamente a instrução “começar pelo Lote 1”.
