@@ -984,3 +984,16 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - `installMode=currentUser` e `installer-hooks-test.nsh` permanecem; os hooks não encerram Moku/Tsunagu, não alteram Firewall e não limpam AppData.
 - Qualquer Setup construído com o identifier anterior `io.github.MokuProject.Moku.Test` está explicitamente descartado e não deve ser enviado ao usuário.
 - Nenhuma instalação, AppData, banco ou backup real foi modificado. Nova CI/build deve validar o SHA resultante desta alteração.
+
+
+### DOC-2027-01-01-011 — Gate Go no runner correto e correção do importador
+
+**Data:** 01/01/2027  
+**Tipo:** diagnóstico de CI, correção de teste/importador e reestruturação de validação.
+
+- Moku Desktop Validation run `53141034819` e Windows Rust Validation run `53141035059` passaram no SHA `555dfb8dda378d1b2ab397d901a3636c73c12006`.
+- Windows Test Installer run `53141034804` falhou durante `go test ./...`. O log mostrou que `go build ./...` e `go vet ./...` passaram. O teste novo do DateAdded fazia CAST via `strftime('%s', added_at)` e recebeu NULL do parser SQLite; substituído por scan de `sql.NullTime` e comparação `UnixMilli`.
+- O mesmo `go test ./...` no runner Windows também atingiu dois testes preexistentes dependentes de POSIX: `TestCallerDataDirReplacesSavedPaths` (caminhos Unix) e `TestDescribeExit` (códigos de sinais). A CI oficial do Tsunagu roda em Ubuntu dentro de Nix. Portanto o conjunto completo deve ser executado no mesmo ambiente Linux, não no runner de empacotamento Windows.
+- Tsunagu-Next commit funcional `4dcacc6be569beccda455225e92c127353739d60`: testa DateAdded via sql.NullTime; importa extensões conhecidas mas não instaladas sem alterar seu estado enabled; adiciona triggers para reassociar Source ID que passa a único após remoção/mudança do registro conflitante; teste cobre preservação enquanto ambíguo e reassociação apenas depois de ficar único. HEAD documental do Tsunagu: `6b3f0bcaaecfbb4c1b22192cb11888d5f6583ec5`.
+- Workflow Moku atualizado neste commit: job `validate-tsunagu` no Ubuntu resolve uma única vez o SHA de `Tsunagu-Next/work/windows-desktop`, busca exatamente esse commit sem depender do token cross-repo, instala Nix + Magic Nix Cache e roda o mesmo `nix develop`/build/vet/test da CI oficial, mais seis cross-compilações. Job Windows depende do job Linux, consome o mesmo SHA e apenas compila o servidor Windows que entra no Setup; os testes Gradle continuam antes da embalagem.
+- O primeiro Setup falhou e não criou artefato elegível. Não houve download, instalação, execução de Setup, alteração de AppData, banco real ou backup original. O próximo Setup só pode ser entregue depois dos gates Linux/frontend/Rust/Windows/Gradle + verificação de identificador, manifesto e SHA-256.

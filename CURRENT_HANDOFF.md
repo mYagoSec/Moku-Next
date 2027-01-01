@@ -50,17 +50,17 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 ## Execução técnica confirmada nesta sessão — 01/01/2027
 
 ### Moku-Next
-- HEAD de work/windows-desktop: 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d.
+- HEAD de work/windows-desktop: 555dfb8dda378d1b2ab397d901a3636c73c12006 (antes da atualização do gate Linux nesta execução).
 - Correção de Language=ALL, filtro PT-BR/EN, Sources fixadas/ativas e navegação explícita: commits 433f07a3b0f8829a3fcdfc4c5dbce2115933cdfa, cf23a0a14c5d777129c5089af4291d71ccc34963 e c46457b69da301ab1334f489077cf6dda4d61ee1.
 - Reuso imediato da capa: commit fd5efcb1466ca1dabd2b0bf4773076d29b7fbc04; a ficha reutiliza a linha de Biblioteca somente quando media ID, extension ID e sourceEntryId coincidem. Não há associação por título nem novo cache.
 - Moku Desktop Validation no SHA f7268dc1d1fe766817fad7cadb178ec84ff30917 concluiu success (run 53139660694); Windows Rust Validation no mesmo SHA também concluiu success (run 53139660732).
-- O novo HEAD 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d tem Moku Desktop Validation run 53140151192, Windows Rust Validation run 53140151180 e Windows Test Installer run 53140151222 em queued/pending na última consulta. Aguardam confirmação no SHA exato.
+- No SHA 555dfb8dda378d1b2ab397d901a3636c73c12006, Moku Desktop Validation run 53141034819 e Windows Rust Validation run 53141035059 concluíram success. O Windows Test Installer run 53141034804 falhou no gate Go: o teste novo de DateAdded usava strftime incompatível com a representação de data do SQLite; dois testes existentes também pressupõem paths/sinais POSIX e falham no runner Windows. Go build/vet passaram antes do teste.
 
 ### Tsunagu-Next
-- HEAD de work/windows-desktop: 7e6315c5ca4ae0db4f0a7b415874364c66b213d6.
+- HEAD de work/windows-desktop: 6b3f0bcaaecfbb4c1b22192cb11888d5f6583ec5 (inclui a correção funcional 4dcacc6be569beccda455225e92c127353739d60).
 - Importação .tachibk preserva Sources ausentes, Source ID legado, capítulos, progresso, bookmarks, página, datas, histórico e reimportação idempotente; IDs ambíguos não recebem associação arbitrária.
 - Migrations 0045_mihon_unavailable_sources.sql e 0046_imported_chapter_fetch_date.sql. A descrição do backup fica na MediaSource e não substitui media.description enriquecida pelos provedores herdados.
-- O GitHub ainda não expôs workflow run/check remoto para o HEAD Tsunagu; o Setup valida Go build/vet/test, seis cross-compilações e Gradle test no checkout fixado se não houver run remoto. Isso não deve ser descrito como CI remoto verde.
+- O GitHub ainda não expôs workflow run/check remoto para o Tsunagu. O novo workflow do Moku cria um job Ubuntu obrigatório que busca o SHA do branch, usa Nix como a CI oficial do backend e executa build/vet/test completos + seis cross-compilações; o job Windows recebe e usa exatamente esse SHA, compila o executável Windows e executa Gradle antes de empacotar. Isso é validação executada dentro do workflow do Moku, não um run remoto do Tsunagu Actions.
 
 
 ### Última rodada concluída antes da consolidação final
@@ -75,7 +75,7 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 
 ## Próxima ação
 
-Concluir os workflows no SHA 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d, corrigir falhas no próprio Lote 1, verificar o conteúdo/checksum do Setup isolado e entregar o único Setup Windows x64 com checklist integrado. Aguardar o teste manual e corrigir no mesmo lote antes de avançar.
+Subir a atualização do workflow e do log, aguardar a validação Linux no SHA exato do Tsunagu e os gates frontend/Rust/Windows/Gradle; corrigir falhas no próprio Lote 1. O Setup só pode ser entregue depois de verificar o artefato isolado, nome, identificador AppData exclusivo, manifesto e SHA-256. Aguardar o teste manual antes de avançar.
 
 ## Restrições
 
@@ -109,3 +109,13 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 
 - O identificador usado inicialmente para o Setup de teste coincidia com o perfil Moku Test pré-existente. Para não reutilizar nem tocar em seu AppData, o Setup do Lote 1 foi isolado com produto/janela `Moku Next Test`, Tauri identifier `io.github.MokuProject.Moku.Next.Test`, nome de artefato próprio e `installMode=currentUser`.
 - O Setup anterior com identificador `io.github.MokuProject.Moku.Test` não é elegível para entrega, mesmo que conclua; ele foi supersedido antes de qualquer instalação/execução local. Os hooks NSIS continuam vazios e não encerram processos nem alteram Firewall.
+
+
+### DOC-2027-01-01-011 — Correção do gate Go e diagnóstico do primeiro Setup
+
+- A execução Windows Test Installer run 53141034804 no SHA Moku 555dfb8dda378d1b2ab397d901a3636c73c12006 chegou ao checkout exato do Tsunagu e passou por `go build ./...` e `go vet ./...`, mas falhou durante `go test ./...`.
+- O log identificou um teste novo do importador que usava `strftime('%s', added_at)`; a validação agora lê `added_at` como `sql.NullTime` e compara epoch em milissegundos. Também apareceram dois testes existentes que pressupõem semântica Linux (rebasing de caminhos POSIX e sinais POSIX), sem relação com o instalador Windows.
+- Correção Tsunagu funcional: commit `4dcacc6be569beccda455225e92c127353739d60`. Adiciona teste de DateAdded compatível com SQLite, evita mudar enabled para extensão não instalada e reanexa MediaSource sem package provenance quando Source ID antes ambíguo passa a único após delete/update. Testes cobrem a resolução da ambiguidade.
+- O branch Tsunagu inclui ainda o registro de continuidade em HEAD `6b3f0bcaaecfbb4c1b22192cb11888d5f6583ec5`.
+- O workflow de Setup foi reorganizado: job Ubuntu Nix obrigatório (mesmo dev shell da CI oficial do Tsunagu) fixa SHA, roda build/vet/test completo e seis cross-compilações. O job Windows depende dele, usa o SHA passado pelo output, compila o servidor Windows, monta runtime Java/sandbox Gradle e só então empacota o Setup isolado `Moku Next Test`.
+- O Setup run 53141034804 falhou e não produziu artifact elegível; nenhum instalador foi baixado ou executado. Não houve alteração de AppData, instalação normal, banco real ou backup original.

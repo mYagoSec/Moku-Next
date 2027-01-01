@@ -34,7 +34,69 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  validate-tsunagu:
+    name: Validate pinned Tsunagu backend on Linux
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 90
+    outputs:
+      sha: ${{ steps.pin.outputs.sha }}
+    steps:
+      - name: Resolve the exact Tsunagu work branch revision
+        id: pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="$(git ls-remote https://github.com/mYagoSec/Tsunagu-Next.git refs/heads/work/windows-desktop | awk '{print $1}')"
+          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Could not resolve a valid Tsunagu work/windows-desktop SHA." >&2
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Pinned Tsunagu revision: $sha"
+
+      - name: Fetch the exact Tsunagu source under test
+        shell: bash
+        env:
+          TSUNAGU_SHA: ${{ steps.pin.outputs.sha }}
+        run: |
+          set -euo pipefail
+          git init tsunagu-src
+          git -C tsunagu-src remote add origin https://github.com/mYagoSec/Tsunagu-Next.git
+          git -C tsunagu-src fetch --depth=1 origin "$TSUNAGU_SHA"
+          git -C tsunagu-src checkout --detach FETCH_HEAD
+          test "$(git -C tsunagu-src rev-parse HEAD)" = "$TSUNAGU_SHA"
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Enable the Nix build cache
+        uses: DeterminateSystems/magic-nix-cache-action@main
+
+      - name: Build, vet and run the complete Go backend test suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tsunagu-src
+          nix develop -c bash -c 'cd backend && go build ./... && go vet ./... && go test ./...'
+
+      - name: Cross-compile the Go backend for all supported targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tsunagu-src
+          nix develop -c bash -c '
+            cd backend
+            for t in windows/amd64 windows/arm64 darwin/amd64 darwin/arm64 linux/amd64 linux/arm64; do
+              GOOS=${t%/*} GOARCH=${t#*/} CGO_ENABLED=0 go build -trimpath -o /dev/null ./cmd/server
+              echo "Cross-compiled Tsunagu ${t}."
+            done
+          '
+
   build:
+    needs: validate-tsunagu
     name: Build isolated Moku Next Test installer
     runs-on: windows-latest
     timeout-minutes: 90
@@ -104,92 +166,34 @@ jobs:
             throw "Timed out waiting for Moku CI on pinned revision $env:MOKU_SHA."
           }
 
-      - name: Resolve current Tsunagu fork branch
+      - name: Use the exact Tsunagu SHA validated by the Linux job
         id: tsunagu
         shell: pwsh
+        env:
+          TSUNAGU_SHA: ${{ needs.validate-tsunagu.outputs.sha }}
         run: |
           $ErrorActionPreference = "Stop"
-          $line = git ls-remote https://github.com/mYagoSec/Tsunagu-Next.git refs/heads/work/windows-desktop
-          if ($LASTEXITCODE -ne 0 -or -not $line) {
-            throw "Could not resolve mYagoSec/Tsunagu-Next work/windows-desktop."
+          if ($env:TSUNAGU_SHA.Length -ne 40 -or $env:TSUNAGU_SHA -cnotmatch '^[0-9a-f]+$') {
+            throw "The Linux Tsunagu validation job did not provide a valid commit SHA."
           }
-          $sha = ($line -split '\s+')[0]
-          if ($sha -notmatch '^[0-9a-f]{40}$') { throw "Invalid Tsunagu commit SHA: $sha" }
-          "sha=$sha" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-          Write-Host "Pinned Tsunagu fork revision: $sha"
+          "sha=$env:TSUNAGU_SHA" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Using the exact SHA already validated by the Linux job: $env:TSUNAGU_SHA"
 
-      - name: Wait for successful CI on the pinned Tsunagu revision
+      - name: Record exact-SHA Tsunagu Linux validation
         id: tsunagu_ci
         shell: pwsh
         env:
           TSUNAGU_SHA: ${{ steps.tsunagu.outputs.sha }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = "Stop"
-          $headers = @{
-            Accept = "application/vnd.github+json"
-            Authorization = "Bearer $env:GH_TOKEN"
-            "X-GitHub-Api-Version" = "2022-11-28"
-            "User-Agent" = "Moku-Next-Test-Installer"
+          if ($env:TSUNAGU_SHA.Length -ne 40 -or $env:TSUNAGU_SHA -cnotmatch '^[0-9a-f]+$') {
+            throw "No exact Tsunagu SHA is available for the installer manifest."
           }
-          # Filter the authenticated run list by exact branch and commit.
-          # Some fork repositories have Actions disabled in repository settings. When
-          # no run exists after a short grace period, the build job performs the same
-          # Go and Gradle validation locally against this exact checked-out SHA.
-          $uri = "https://api.github.com/repos/mYagoSec/Tsunagu-Next/actions/runs?per_page=100"
-          $deadline = (Get-Date).AddMinutes(10)
-          $noRunDeadline = (Get-Date).AddMinutes(3)
-          $verified = $null
-          $sawExactRun = $false
-
-          while ((Get-Date) -lt $deadline) {
-            $response = Invoke-RestMethod -Uri $uri -Headers $headers -Method Get
-            $exactRuns = @($response.workflow_runs | Where-Object {
-              $_.name -eq "ci" -and $_.head_branch -eq "work/windows-desktop" -and
-              $_.head_sha -eq $env:TSUNAGU_SHA -and $_.event -in @("push", "pull_request")
-            } | Sort-Object created_at -Descending)
-
-            if ($exactRuns.Count -gt 0) { $sawExactRun = $true }
-            Write-Host "Matching Tsunagu CI runs for exact SHA: $env:TSUNAGU_SHA (count: $($exactRuns.Count))."
-
-            $verified = $exactRuns | Where-Object {
-              $_.status -eq "completed" -and $_.conclusion -eq "success"
-            } | Select-Object -First 1
-            if ($verified) {
-              "run_id=$($verified.id)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-              "event=$($verified.event)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-              "tested_sha=$($verified.head_sha)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-              "mode=remote-ci" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-              Write-Host "Tsunagu CI passed on pinned revision $env:TSUNAGU_SHA (run $($verified.id))."
-              break
-            }
-
-            $failed = $exactRuns | Where-Object {
-              $_.status -eq "completed" -and $_.conclusion -in @("failure", "timed_out", "action_required")
-            } | Select-Object -First 1
-            if ($failed) {
-              throw "Tsunagu CI run $($failed.id) for $env:TSUNAGU_SHA concluded $($failed.conclusion)."
-            }
-
-            if (-not $sawExactRun -and (Get-Date) -ge $noRunDeadline) {
-              "run_id=unavailable" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-              "event=actions-unavailable" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-              "tested_sha=$env:TSUNAGU_SHA" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-              "mode=local-validation" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-              Write-Warning "No remote Tsunagu Actions run is visible for $env:TSUNAGU_SHA. The next steps will run Go and Gradle validation locally on this exact checkout."
-              break
-            }
-
-            Write-Host "Waiting for Tsunagu CI on pinned revision $env:TSUNAGU_SHA."
-            Start-Sleep -Seconds 30
-          }
-
-          if (-not $verified -and $sawExactRun) {
-            throw "Timed out waiting for Tsunagu CI on pinned revision $env:TSUNAGU_SHA."
-          }
-          if (-not $verified -and -not $sawExactRun -and (Get-Date) -lt $noRunDeadline) {
-            throw "Unexpected state while resolving Tsunagu CI for $env:TSUNAGU_SHA."
-          }
+          "run_id=validate-tsunagu" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "event=same-workflow-job" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "tested_sha=$env:TSUNAGU_SHA" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "mode=linux-full-go-validation" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Go build, vet, full tests and six cross-compilations passed for exact Tsunagu SHA $env:TSUNAGU_SHA in prerequisite job validate-tsunagu."
 
       - name: Checkout the exact Tsunagu fork revision
         uses: actions/checkout@v4
@@ -204,39 +208,6 @@ jobs:
         with:
           go-version-file: tsunagu-src/backend/go.mod
           cache-dependency-path: tsunagu-src/backend/go.sum
-
-      - name: Run Go backend tests, vet and cross-compilation on the pinned Tsunagu source
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          Push-Location (Join-Path $env:GITHUB_WORKSPACE "tsunagu-src/backend")
-          try {
-            $env:CGO_ENABLED = "0"
-            go build ./...
-            if ($LASTEXITCODE -ne 0) { throw "Go backend build failed with exit code $LASTEXITCODE." }
-            go vet ./...
-            if ($LASTEXITCODE -ne 0) { throw "Go backend vet failed with exit code $LASTEXITCODE." }
-            go test ./...
-            if ($LASTEXITCODE -ne 0) { throw "Go backend tests failed with exit code $LASTEXITCODE." }
-
-            $targets = @("windows/amd64", "windows/arm64", "darwin/amd64", "darwin/arm64", "linux/amd64", "linux/arm64")
-            foreach ($target in $targets) {
-              $parts = $target.Split("/")
-              $env:GOOS = $parts[0]
-              $env:GOARCH = $parts[1]
-              $extension = if ($env:GOOS -eq "windows") { ".exe" } else { ".bin" }
-              $output = Join-Path $env:TEMP ("tsunagu-validation-" + $env:GOOS + "-" + $env:GOARCH + $extension)
-              go build -trimpath -o $output ./cmd/server
-              if ($LASTEXITCODE -ne 0) { throw "Tsunagu cross-compilation failed for $target with exit code $LASTEXITCODE." }
-              Remove-Item -LiteralPath $output -Force
-              Write-Host "Cross-compiled Tsunagu $target."
-            }
-          }
-          finally {
-            Remove-Item Env:GOOS -ErrorAction SilentlyContinue
-            Remove-Item Env:GOARCH -ErrorAction SilentlyContinue
-            Pop-Location
-          }
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable

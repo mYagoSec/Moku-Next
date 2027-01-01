@@ -13,8 +13,8 @@
 - Discord Rich Presence está no código, porém runtime/ciclo de reconexão ainda precisa ser testado.
 - O importador .tachibk do baseline 0.10 pulava obras cuja Source não estava instalada. A branch ativa agora preserva essas entradas como MediaSource com Source ID legado; Source IDs ambíguos não são associados automaticamente.
 - Moku: ALL não deduplica variantes por nome; PT-BR/EN filtram códigos normalizados; navegação explícita respeita a Source alvo. O seletor global de Source language foi removido; preferredExtensionLang permanece apenas como campo legado inerte. A capa da Biblioteca é reaproveitada na ficha por identidade exata, sem cache/preload novo.
-- Moku Desktop Validation run 53139660694 e Windows Rust Validation run 53139660732 passaram no SHA f7268dc1d1fe766817fad7cadb178ec84ff30917. O novo HEAD 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d tem Desktop run 53140151192, Rust run 53140151180 e Setup run 53140151222 em queued/pending na última consulta.
-- Tsunagu HEAD 7e6315c5ca4ae0db4f0a7b415874364c66b213d6 não apresentou check-run remoto. A pipeline Setup executa validação local Go/Gradle no SHA fixado quando não encontra Actions remota; não declarar CI remoto como success.
+- No HEAD Moku 555dfb8dda378d1b2ab397d901a3636c73c12006, Desktop Validation run 53141034819 e Windows Rust Validation run 53141035059 passaram. Setup run 53141034804 falhou no `go test ./...` executado no Windows: uma asserção nova de data e dois testes preexistentes dependentes de POSIX. `go build ./...` e `go vet ./...` já tinham passado.
+- Tsunagu branch HEAD 6b3f0bcaaecfbb4c1b22192cb11888d5f6583ec5 inclui a correção funcional 4dcacc6be569beccda455225e92c127353739d60. O novo workflow do Moku agora executa a validação Go no Ubuntu com Nix (build/vet/test completos + seis cross-compilações) antes do Windows; o SHA validado é o mesmo SHA usado para compilar o backend Windows. Não declarar run remoto Tsunagu como success.
 - Nenhum Setup entregue; nenhum banco real, AppData, instalação normal ou backup original foi alterado.
 
 ## Estado dos lotes
@@ -59,3 +59,6 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 
 
 - Moku Desktop Validation run 53140286571 e Windows Rust Validation run 53140286585 passaram no HEAD documental 80f917ac8d1a2a80bbceafd43ae07d312a56ab82. As mudanças posteriores de compatibilidade do seletor global aguardam uma nova rodada no HEAD final.
+
+
+- O primeiro Setup falhou e não gerou artefato elegível. A nova arquitetura de validação ainda aguarda execução no SHA final; sem Setup até todos os gates passarem.
