@@ -7,7 +7,7 @@
   import ContextMenu            from "#lib/components/shared/ui/ContextMenu.svelte";
   import { PushPin, PushPinSlash, ArrowRight } from "phosphor-svelte";
   import type { Manga, Source } from "#lib/types/index.ts";
-  import { langBadge, LANG_ALL } from "#lib/core/lang.ts";
+  import { canonicalLang, langBadge, LANG_ALL } from "#lib/core/lang.ts";
   import { filterSourcesForLanguage } from "#lib/core/sourceLanguageScope.ts";
   import { holdForMenu } from "#lib/core/ui/touchscreen.ts";
   import { t } from "#lib/i18n/index.svelte.ts";
@@ -42,7 +42,17 @@
   $effect(() => {
     if (!preselectedSourceId || !allSources.length || S.preselected === preselectedSourceId) return;
     const target = allSources.find((s) => s.id === preselectedSourceId);
-    if (target) untrack(() => { S.preselected = preselectedSourceId; S.select(target); });
+    if (!target) return;
+    untrack(() => {
+      // An explicit route to a Source is stronger than the previous sidebar filter.
+      // Align the filter to that Source; this is navigation, not a global preference.
+      if (S.selectedLang !== LANG_ALL
+        && filterSourcesForLanguage([target], S.selectedLang).length === 0) {
+        S.selectedLang = canonicalLang(target.lang);
+      }
+      S.preselected = preselectedSourceId;
+      S.select(target);
+    });
   });
 
   $effect(() => {
@@ -60,7 +70,7 @@
 
   $effect(() => {
     if (S.selectedLang === LANG_ALL || !allSources.length) return;
-    if (!allSources.some((s) => s.lang === S.selectedLang)) {
+    if (filterSourcesForLanguage(allSources, S.selectedLang).length === 0) {
       untrack(() => { S.selectedLang = LANG_ALL; });
     }
   });
