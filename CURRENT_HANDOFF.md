@@ -1,14 +1,14 @@
 # Moku + Tsunagu — handoff atual
 
 **Atualizado:** 01/01/2027  
-**Estado:** base 0.17 escolhida; reconciliação nativa e plano de lotes documentados; pronto para iniciar o Lote 1.
+**Estado:** novos forks e branches verificados; documentação migrada; Lote 1 liberado para início.
 
 ## Base fixa
 
 - Moku upstream 0.17.0: 6f758488e7a35f3d4c73833fbff3936e0e3f180b.
 - Tsunagu upstream 0.10.0: d96c6b3d7870b5c2ce3eb73903a866d5794f537c.
 - Branch ativa: `work/windows-desktop` nos dois novos repositórios.
-- Nenhum código funcional foi alterado nesta atualização; foram criados/atualizados documentos e o plano.
+- Nenhum código funcional do Lote 1 foi alterado e nenhum Setup foi gerado nesta preparação. Os branches de trabalho e a documentação já estão preparados.
 
 Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsunagu. São referências de leitura apenas; nunca fazer push/commit/workflow neles. Suas implementações continuam sendo referência obrigatória e podem ser superiores ao upstream.
 
@@ -43,13 +43,13 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 
 | Ordem | Lote | Estado |
 |---|---|---|
-| 1 | Idiomas/variantes + importação Suwayomi + capa imediata | AGUARDANDO PARECER DO USUÁRIO |
+| 1 | Idiomas/variantes + importação Suwayomi + capa imediata | PRONTO PARA INICIAR |
 | 2–6 | Ficha/capítulos; extensões/repositórios/credenciais; Biblioteca; descoberta (inclui recuperação de Popular e Pesquisa Global próprios); migração | PLANEJADOS |
 | 7–11 | Home; leitor/novels; Preparação/upscale; tradução; diagnósticos/portabilidade | PLANEJADOS |
 
 ## Próxima ação
 
-Aguardar o parecer do usuário sobre a lista e o roteiro. Após aprovação, iniciar Lote 1 e trabalhar em uma entrega integrada; ao final, fornecer o checklist completo de teste Windows. Se o usuário trouxer uma ideia nova, verificar se já existe e adicioná-la ao lote correto antes de decidir quando implementar.
+Iniciar a auditoria precisa e o trabalho do Lote 1 nos novos forks, após conferir SHAs, branch e documentação. Não pedir nova aprovação de escopo já decidido; interromper apenas por bloqueio ou decisão indispensável. Se o usuário trouxer uma ideia nova, verificar se já existe e adicioná-la ao lote correto antes de decidir quando implementar.
 
 ## Restrições
 
