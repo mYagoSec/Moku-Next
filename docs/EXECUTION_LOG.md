@@ -917,3 +917,42 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Nenhum código funcional, instalação, AppData, banco, backup real ou Setup foi alterado/produzido.
 
 **Próxima ação:** novo chat deve colar o prompt global em `docs/START_HERE_CONTINUATION_PROMPT.md`, ler DOCUMENTATION_INDEX e descobrir o lote/tarefa pendente pelo estado real; o handoff atual informa Lote 1 pronto para iniciar, mas o prompt não fica preso a esse lote.
+
+
+### DOC-2027-01-01-007 — Implementação funcional inicial do Lote 1
+
+**Data:** 01/01/2027
+**Tipo:** implementação, testes, CI e preparação de Setup.
+
+**Estado inicial**
+- Moku-Next work/windows-desktop: ea1037aac47fe162346cda418c10975ac79bf3ba.
+- Tsunagu-Next work/windows-desktop: 68e7ea845af8c6d4240c75576dd8343938a1daeb.
+- Bases fixadas preservadas: Moku 0.17.0 6f758488e7a35f3d4c73833fbff3936e0e3f180b; Tsunagu 0.10.0 d96c6b3d7870b5c2ce3eb73903a866d5794f537c.
+- A documentação ativa, roadmap, handoff, plano e matriz confirmaram Lote 1 como próximo lote. Os repositórios FujiKrieg foram usados somente para leitura comparativa.
+
+**Moku-Next — variantes e identidade da Source**
+- Comparação com a implementação aprovada em FujiKrieg/Moku mostrou a necessidade de preservar Source variants na lista e na navegação. A implementação 0.17 deduplicava fontes com o mesmo nome em ALL e aplicava preferência de idioma para escolher uma única variante.
+- Commits: 433f07a3b0f8829a3fcdfc4c5dbce2115933cdfa (ALL preserva variantes; helper/testes), cf23a0a14c5d777129c5089af4291d71ccc34963 (Sources fixadas/ativas respeitam filtro), c46457b69da301ab1334f489077cf6dda4d61ee1 (navegação explícita alinha filtro ao destino).
+- A clarificação posterior elimina preferência global/fallback. ALL preserva todas as variantes, mesmo com nomes iguais; PT-BR/EN usam language code normalizado.
+- Commit fd5efcb1466ca1dabd2b0bf4773076d29b7fbc04 adiciona reuso de capa imediata: SeriesDetail semeia o cabeçalho com a linha exata já carregada na Biblioteca antes de aguardar loadSeries, validando media ID, extension ID e sourceEntryId. Não há busca por título, fallback para outra variante ou novo cache/preload.
+- Novos testes em sourceLanguageScope.test.ts cobrem ALL/PT-BR/EN; seriesRouteCache.test.ts cobre identidade exata, variante divergente, ausência de registro e rota sem Source.
+
+**Tsunagu-Next — importação .tachibk**
+- Comparação com FujiKrieg/Tsunagu SHA 2b49df858754d14a38e9929ca5cd04e9eaa09d40 confirmou que a implementação aprovada preservava obra e capítulos de uma Source ausente, ao contrário do baseline Tsunagu 0.10.0, que incrementava MangaSkipped.
+- Commits: 83649708c2c1df44f67ae61d8c786d91d1ff48a9 (preservação de Sources ausentes e estado de leitura), a0214ec351cb8e0964906c0fd470bd4a39dd8071 (remoção/reinstalação), 480254f3c89f438e4b01603ab20078e8e2d547fc (teste de ciclo repetido). HEAD atual nesta anotação: 7e6315c5ca4ae0db4f0a7b415874364c66b213d6.
+- Migrations 0045_mihon_unavailable_sources.sql e 0046_imported_chapter_fetch_date.sql. Arquivos funcionais: backend/internal/backup/import.go, backend/internal/backup/importdb_test.go, backend/internal/db/queries/mihon_import.sql e backend/internal/db/sqlcgen/mihon_import.sql.go.
+- Importação inclui extensão conhecida não instalada sem baixar binário; Source ausente/ambígua é preservada com legacy_source_id e sem associação aleatória; IDs ambíguos entre registros persistidos falham fechados. Reimport idempotente; Source pode ser reassociada quando Source ID passa a ser único.
+- Preserva DateAdded, metadados por Source, gêneros, categorias/pastas, capítulos, bookmarks, read, LastPageRead, DateFetch, histórico e tracking legado quando há conta. A descrição por Source permanece em MediaSource; media.description enriquecida por provedores herdados não é substituída.
+- SQLC gerado foi atualizado manualmente e ainda necessita validação por build/Go tests. O exportador de .tachibk continua sem last_page_read, date_fetch e BackupHistory; round-trip completo ainda não está concluído.
+
+**CI e Setup**
+- Moku Desktop Validation run 53139660694 no SHA f7268dc1d1fe766817fad7cadb178ec84ff30917 concluiu success; Windows Rust Validation run 53139660732 no mesmo SHA também concluiu success.
+- O commit 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d atualizou o gatilho de Setup para mudanças coerentes do Lote 1. Na última consulta, Moku Desktop Validation run 53140151192, Windows Rust Validation run 53140151180 e Windows Test Installer run 53140151222 estavam pending/queued.
+- Tsunagu Actions ainda não expôs run/check-run para o HEAD. O Setup tenta CI remoto exato; caso nenhum run seja visível após a janela de tolerância, executa Go build/vet/test, seis cross-compilações e Gradle test no checkout Tsunagu fixado. Ausência de run remoto não será registrada como CI remoto success.
+- O Setup de teste usa Tauri identifier io.github.MokuProject.Moku.Test, NSIS hooks vazios e upload-artifact, sem GitHub Release, sem taskkill de aplicativo normal e sem mudança de Firewall.
+- Nenhum Setup foi gerado/baixado/entregue nesta anotação.
+
+**Limitações, segurança e próxima ação**
+- Nenhuma instalação normal, AppData, banco real, backup original do Suwayomi ou perfil de usuário foi alterado; nenhuma migration foi executada contra banco real.
+- Testes de extensões reais PT-BR/EN/ALL e teste funcional Windows da capa ainda aguardam o Setup consolidado.
+- Próximo passo: concluir CI exata e build/manifest/checksum; se Go/SQLC/Gradle/Rust/frontend falhar, corrigir no mesmo Lote 1 e repetir os gates. Entregar Setup único e aguardar review; não avançar ao Lote 2 sem aceite explícito.

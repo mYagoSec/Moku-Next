@@ -1,7 +1,7 @@
 # Roteiro de desenvolvimento por lotes — Moku + Tsunagu
 
 **Base escolhida pelo usuário:** Moku 0.17.0 + Tsunagu 0.10.0.  
-**Estado:** novos repositórios e branches ativos criados; Lote 1 pronto para iniciar. Nenhuma implementação funcional do Lote 1 foi iniciada.  
+**Estado:** Lote 1 em implementação/validação técnica; correções iniciais de idioma e importação estão nas branches ativas. Setup consolidado e aceite ainda pendentes.  
 **Objetivo:** desenvolver grupos grandes e coerentes, com uma entrega integrada por lote e uma rodada completa de testes do usuário, evitando instalar uma build para cada ajuste pequeno.
 
 ## 1. Direção principal
@@ -76,7 +76,7 @@ O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autor
 
 ### 3.2 Recursos com estrutura nativa a preservar
 
-- Variantes de idioma podem gerar entradas independentes na Biblioteca; a semântica global e o percurso completo ainda serão fechados no Lote 1.
+- Variantes de idioma podem gerar entradas independentes na Biblioteca; o Lote 1 fecha a identidade exata de Source e a semântica de ALL/PT-BR/EN. Não usar preferência global/fallback para escolher ou ocultar variante.
 - Navegação por Source, filtro Language e menu de contexto existem; preservar a estrutura, corrigindo dados/identidades.
 - Capítulos com versões alternativas já são agrupados e podem ser expandidos; preservar o agrupamento, completar o que falta.
 - A Biblioteca tem comportamento de capas aprovado; não duplicar cache/pré-carga.
@@ -94,10 +94,10 @@ O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autor
 
 - Inglês deve ser idioma explícito, visível e selecionável, não escondido dentro de ALL.
 - PT-BR e EN têm o mesmo estatuto funcional; qualquer outro idioma fornecido pelas Sources deve poder ser tratado pelo mesmo modelo.
-- A preferência global define quais idiomas/variantes estão habilitados e em que ordem. A ordem inicial prioriza PT-BR e depois EN.
-- O filtro Language da Source oferece ALL e os idiomas específicos. ALL é uma visão agregada dos idiomas disponíveis dentro do escopo habilitado pela preferência global; não é sinônimo de EN nem uma variante técnica que substitui EN.
-- Filtrar PT-BR retorna somente a variante PT-BR; filtrar EN retorna somente EN; ALL reúne as variantes habilitadas/fornecidas pela Source.
-- A ordem global organiza a apresentação; não pode falsificar o idioma de um item nem enviar o mesmo resultado duas vezes com idiomas inventados.
+- Não existe preferência global/fallback de idioma para escolher, priorizar ou ocultar variantes; não priorizar PT-BR sobre EN por padrão.
+- O filtro Language da Source oferece ALL e idiomas específicos. ALL agrega todas as variantes realmente retornadas pela Source, sem deduplicar nomes visíveis; não é sinônimo de EN nem uma variante técnica que substitui EN.
+- Filtrar PT-BR retorna somente variantes cujo código normalizado é PT-BR; filtrar EN retorna somente EN. pt_BR e pt-BR são equivalentes para comparação.
+- Uma navegação explicitamente dirigida a uma Source pode alinhar o filtro à língua dessa Source para não esconder o destino selecionado; isso é contexto de navegação, não preferência global.
 - A identidade técnica real da Source/variante deve acompanhar o item: descoberta → ficha → adição à Biblioteca → lista de capítulos → versão alternativa → leitor → progresso/retomada → backup.
 - A mesma obra disponível em PT-BR e EN precisa permanecer em entradas/estados independentes quando essa é a semântica da base 0.17.
 - A ficha deve deixar claro o que está ativo, por exemplo “XComic · PT-BR” ou “Manga Ball · EN”. A linha de cada versão alternativa de capítulo também deve indicar idioma e origem.
@@ -426,7 +426,7 @@ Usar estes estados por lote:
 
 Estado inicial:
 - Pré-flight de base: documentação/código parcialmente conferidos; build isolada e verificação completa ainda necessárias.
-- Lote 1: PRONTO PARA INICIAR nos novos repositórios e branches.
+- Lote 1: EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA nas branches novas. Correções de idioma, importação .tachibk e reuso imediato da capa foram commitadas; CI/Setup consolidado e teste manual permanecem gates abertos.
 - Lotes 2–11: PLANEJADOS, condicionados ao aceite do lote anterior.
 - Nenhuma funcionalidade nova implementada por este roteiro.
 
@@ -441,7 +441,7 @@ Estado inicial:
 
 ## 10. Próxima ação
 
-Iniciar o Lote 1 na branch `work/windows-desktop` de Moku-Next e Tsunagu-Next. A aprovação de escopo já foi dada; não voltar a pedir confirmação geral. Começar conferindo o estado real do código e completar o lote sem builds intermediárias por subfuncionalidade.
+Concluir a validação técnica do Lote 1, fechar os gates de CI/Setup, verificar o Setup isolado com manifesto/checksum e entregar um checklist integrado. Aguardar o review do usuário e corrigir no mesmo lote antes de avançar.
 
 
 ## Regra especial — preservar integrações e enriquecimento de metadados existentes

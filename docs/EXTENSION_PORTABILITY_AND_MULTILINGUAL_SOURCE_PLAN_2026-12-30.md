@@ -37,13 +37,19 @@ Limites atuais:
 
 O .tachibk é o backup Mihon/Suwayomi da biblioteca. Ele não contém a identidade do repositório nem o package name da extensão em cada obra; a relação legada usa um Source ID numérico.
 
-O importador já:
-- consulta extensões e variantes de idioma com Source ID;
-- associa um Source ID somente quando há um candidato único;
-- remove candidatos ambíguos do mapa, preservando a obra como origem não atribuída;
-- conserva o legacy_source_id para possível reassociação futura, sem escolher repositório apenas pelo título ou nome de extensão.
+**Diferença confirmada no baseline Tsunagu 0.10.0:** o importador inicial consultava somente extensões instaladas e incrementava MangaSkipped quando a Source não existia; a obra e seus capítulos eram descartados.
 
-O exportador atual de .tachibk cria capítulos com read/bookmark, número, ordem e data de upload; porém ainda não preenche last_page_read nem date_fetch e não exporta BackupHistory da obra. Esse round-trip precisa ser concluído antes de uma migração limpa que dependa de preservar exatamente página lida e histórico.
+**Correção implementada em mYagoSec/Tsunagu-Next, branch work/windows-desktop:**
+- a consulta inclui extensões conhecidas com Source ID mesmo quando não instaladas, sem instalar ou baixar binário para isso;
+- se houver exatamente uma extensão correspondente, associa a MediaSource exata; se não houver extensão ou o Source ID for ambíguo, preserva a obra como MediaSource não atribuída com legacy_source_id;
+- uma Source ambígua nunca é escolhida pelo título, nome, idioma preferido ou primeira linha; se o mesmo par Source ID/External ID tiver mais de um registro persistido, a importação falha explicitamente;
+- triggers após INSERT/UPDATE de source_id reassociam apenas quando o Source ID identifica uma extensão única. A migration preserva a proveniência durante remoções e reinstalações repetidas;
+- a descrição do backup fica na MediaSource correspondente, sem sobrescrever media.description, que pode conter enriquecimento por provedores herdados (AniList/MangaBaka etc.);
+- o importador preserva DataAdded, gêneros, categorias/pastas por BackupCategory.Order, capítulos, bookmarks, read, LastPageRead (Mihon 0-based para Moku 1-based), DateFetch, histórico e tracking legado quando já existe conta, com reimportação idempotente.
+
+Migrations novas: 0045_mihon_unavailable_sources.sql e 0046_imported_chapter_fetch_date.sql. Os testes adicionados cobrem Source ausente, extensão conhecida mas não instalada, Source ID ambíguo, reimportação, reassociação, nova remoção/reinstalação, página, data de fetch, histórico e preservação de descrição enriquecida.
+
+**Limitação de exportação ainda aberta:** o exportador de .tachibk do Moku não preenche last_page_read nem date_fetch e não exporta BackupHistory. Portanto, a importação foi ampliada, mas o round-trip completo de exportação ainda não está concluído. Não declarar migração integral validada até testar os dois sentidos.
 
 O pacote completo .mokubackup é outro formato: agrega biblioteca, capas, repositórios, extensões, variantes/proveniência de fonte e configurações. Não confundir esse formato com o pacote somente de extensões ou com .tachibk.
 
@@ -167,7 +173,7 @@ Somente depois das fases anteriores:
 
 ## 6. Estado nesta data
 
-Este arquivo é um plano de execução, não uma declaração de conclusão. A portabilidade .mokuext já está implementada em parte e tem teste de round-trip do formato/manifesto; ainda exige validação integrada da restauração. A importação .tachibk já consulta Source IDs de variantes e falha fechada para IDs ambíguos; o round-trip de página lida/data de fetch/histórico permanece incompleto. A seleção de origem exata já foi implementada em partes do Moku/Tsunagu, mas os casos reais multilíngues/obras antigas ainda precisam de reprodução e validação end-to-end. Nenhuma alteração funcional é autorizada apenas por este plano.
+Este arquivo é um plano de execução, não uma declaração de aceite. Na branch work/windows-desktop há código e testes para preservar Sources ausentes, Source IDs históricos, capítulos e progresso. CI/Setup e validação manual continuam gates abertos. A seleção de origem e os filtros de idioma ainda precisam de validação end-to-end com extensões reais. O reuso imediato da capa na ficha/prévia foi implementado usando a linha exata já carregada na Biblioteca, mas aguarda CI e teste manual. O exportador .tachibk ainda não escreve last_page_read, date_fetch ou BackupHistory.
 
 
 ## Retificação crítica de escopo — falha somente na leitura real do capítulo (30/12/2026)

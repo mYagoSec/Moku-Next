@@ -196,3 +196,12 @@ O usuário não pediu para remover AniList, MyAnimeList ou provedores de metadad
 - “Fora do escopo de desenvolvimento” não significa apagar ou desabilitar algo que já funciona no upstream.
 
 Tratar essas integrações como comportamento herdado e congelado para não regressão, salvo pedido explícito posterior do usuário.
+
+## Retificação posterior — filtros de idioma sem preferência global (01/01/2027)
+
+A seção 2.2 registra a proposta inicial de preferência global ordenada. O usuário esclareceu posteriormente que não deseja preferência global nem fallback de idioma para escolher, priorizar ou ocultar Sources. Esta retificação tem precedência sobre a proposta histórica:
+- ALL agrega todas as variantes que a Source realmente retorna, inclusive quando duas variantes têm o mesmo nome visível; não deduplicar por nome.
+- PT-BR e EN mostram somente o idioma correspondente, após normalização do código (por exemplo, pt_BR e pt-BR são equivalentes).
+- O sistema não escolhe PT-BR como prioridade sobre EN nem usa um idioma preferido para substituir outra variante.
+- Ao navegar explicitamente para uma Source específica, o filtro pode acompanhar o idioma do destino para não esconder a Source selecionada; isso é navegação contextual, não preferência global.
+- Source ID permanece a identidade efetiva da variante, independentemente do rótulo apresentado.

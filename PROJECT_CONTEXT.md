@@ -36,7 +36,7 @@ Entregáveis de teste: somente Setup Windows x64 (.exe). Não tocar em main/upst
 
 A direção vigente é uma nova linhagem baseada nos snapshots oficiais fixos Moku 0.17.0 (6f758488e7a35f3d4c73833fbff3936e0e3f180b) e Tsunagu 0.10.0 (d96c6b3d7870b5c2ce3eb73903a866d5794f537c). Os forks antigos permanecem intactos como referência, não como base para copiar commits em massa.
 
-Primeiro validar a base oficial sem adaptações, principalmente o rollback relatado na linhagem antiga. Só depois corrigir problemas reproduzidos e reconstruir recursos próprios do catálogo. Preferências globais iniciais PT-BR → EN e o filtro ALL devem obedecer ao contrato registrado em USER_FEEDBACK_AND_REMEDIATION_PLAN.md.
+Primeiro validar a base oficial sem adaptações, principalmente o rollback relatado na linhagem antiga. Só depois corrigir problemas reproduzidos e reconstruir recursos próprios do catálogo. Clarificação mais recente (01/01/2027): não existe preferência global/fallback de idioma para escolher, priorizar ou ocultar Sources. ALL agrega todas as variantes retornadas, sem deduplicar pelo nome visível; PT-BR/EN filtram os respectivos códigos normalizados. Navegação explícita para uma Source pode alinhar o filtro ao destino, sem criar preferência global.
 
 
 ## Política de preservação de provedores de metadados (01/01/2027)

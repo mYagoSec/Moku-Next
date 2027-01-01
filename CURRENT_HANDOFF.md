@@ -1,20 +1,20 @@
 # Moku + Tsunagu — handoff atual
 
 **Atualizado:** 01/01/2027  
-**Estado:** novos forks e branches verificados; documentação migrada; Lote 1 liberado para início.
+**Estado:** Lote 1 em implementação e validação técnica nas duas branches ativas; Setup consolidado e aceite do usuário ainda pendentes.
 
 ## Base fixa
 
 - Moku upstream 0.17.0: 6f758488e7a35f3d4c73833fbff3936e0e3f180b.
 - Tsunagu upstream 0.10.0: d96c6b3d7870b5c2ce3eb73903a866d5794f537c.
 - Branch ativa: `work/windows-desktop` nos dois novos repositórios.
-- Nenhum código funcional do Lote 1 foi alterado e nenhum Setup foi gerado nesta preparação. Os branches de trabalho e a documentação já estão preparados.
+- O Lote 1 já recebeu alterações funcionais nas branches de trabalho. O Setup integrado ainda está em CI; não há artefato validado/entregue nem aceite manual. A correção de reuso imediato da capa foi commitada e aguarda CI.
 
 Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsunagu. São referências de leitura apenas; nunca fazer push/commit/workflow neles. Suas implementações continuam sendo referência obrigatória e podem ser superiores ao upstream.
 
 ## Decisões recentes do usuário
 
-1. Primeira prioridade: inglês e PT-BR como idiomas de primeira classe, com identidade da variante preservada de pesquisa até leitura/progresso.
+1. PT-BR, EN e demais variantes são idiomas de primeira classe. A clarificação mais recente elimina preferência global/fallback: ALL mostra todas as variantes retornadas; PT-BR/EN filtram apenas o código de idioma normalizado.
 2. Primeira prioridade: importação Suwayomi completa, sem descartar obras porque a Source não está instalada e preservando metadados, pastas, capítulos, lido/não lido, bookmarks, página e histórico disponíveis.
 3. Esses dois fundamentos compõem juntos o Lote 1.
 4. Sobre capas: não criar cache persistente, CoverWarmup, workers ou pré-carga adicional. A única melhoria desejada é reutilizar imediatamente a capa já disponível ao abrir página da obra ou prévia flutuante.
@@ -43,13 +43,33 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 
 | Ordem | Lote | Estado |
 |---|---|---|
-| 1 | Idiomas/variantes + importação Suwayomi + capa imediata | PRONTO PARA INICIAR |
+| 1 | Idiomas/variantes + importação Suwayomi + capa imediata | EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA |
 | 2–6 | Ficha/capítulos; extensões/repositórios/credenciais; Biblioteca; descoberta (inclui recuperação de Popular e Pesquisa Global próprios); migração | PLANEJADOS |
 | 7–11 | Home; leitor/novels; Preparação/upscale; tradução; diagnósticos/portabilidade | PLANEJADOS |
 
+## Execução técnica confirmada nesta sessão — 01/01/2027
+
+### Moku-Next
+- HEAD de work/windows-desktop: 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d.
+- Correção de Language=ALL, filtro PT-BR/EN, Sources fixadas/ativas e navegação explícita: commits 433f07a3b0f8829a3fcdfc4c5dbce2115933cdfa, cf23a0a14c5d777129c5089af4291d71ccc34963 e c46457b69da301ab1334f489077cf6dda4d61ee1.
+- Reuso imediato da capa: commit fd5efcb1466ca1dabd2b0bf4773076d29b7fbc04; a ficha reutiliza a linha de Biblioteca somente quando media ID, extension ID e sourceEntryId coincidem. Não há associação por título nem novo cache.
+- Moku Desktop Validation no SHA f7268dc1d1fe766817fad7cadb178ec84ff30917 concluiu success (run 53139660694); Windows Rust Validation no mesmo SHA também concluiu success (run 53139660732).
+- O novo HEAD 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d tem Moku Desktop Validation run 53140151192, Windows Rust Validation run 53140151180 e Windows Test Installer run 53140151222 em queued/pending na última consulta. Aguardam confirmação no SHA exato.
+
+### Tsunagu-Next
+- HEAD de work/windows-desktop: 7e6315c5ca4ae0db4f0a7b415874364c66b213d6.
+- Importação .tachibk preserva Sources ausentes, Source ID legado, capítulos, progresso, bookmarks, página, datas, histórico e reimportação idempotente; IDs ambíguos não recebem associação arbitrária.
+- Migrations 0045_mihon_unavailable_sources.sql e 0046_imported_chapter_fetch_date.sql. A descrição do backup fica na MediaSource e não substitui media.description enriquecida pelos provedores herdados.
+- O GitHub ainda não expôs workflow run/check remoto para o HEAD Tsunagu; o Setup valida Go build/vet/test, seis cross-compilações e Gradle test no checkout fixado se não houver run remoto. Isso não deve ser descrito como CI remoto verde.
+
+### Gates ainda abertos
+- Setup Windows x64 .exe consolidado ainda não foi gerado/baixado/entregue.
+- O exportador .tachibk continua sem last_page_read, date_fetch e BackupHistory; importação melhorada não equivale ao round-trip completo.
+- Nenhuma instalação normal, AppData, banco real, backup Suwayomi original ou perfil do usuário foi alterado; migrations não foram executadas em banco real.
+
 ## Próxima ação
 
-Iniciar a auditoria precisa e o trabalho do Lote 1 nos novos forks, após conferir SHAs, branch e documentação. Não pedir nova aprovação de escopo já decidido; interromper apenas por bloqueio ou decisão indispensável. Se o usuário trouxer uma ideia nova, verificar se já existe e adicioná-la ao lote correto antes de decidir quando implementar.
+Concluir os workflows no SHA 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d, corrigir falhas no próprio Lote 1, verificar o conteúdo/checksum do Setup isolado e entregar o único Setup Windows x64 com checklist integrado. Aguardar o teste manual e corrigir no mesmo lote antes de avançar.
 
 ## Restrições
 

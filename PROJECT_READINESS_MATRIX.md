@@ -11,15 +11,17 @@
 - Popular Right Now e Pesquisa Global do 0.17 são inferiores às implementações próprias aprovadas; recuperação prevista no Lote 5.
 - Ambiência da Home: equivalência com os modos aprovados ainda não verificada; comparar no Lote 7.
 - Discord Rich Presence está no código, porém runtime/ciclo de reconexão ainda precisa ser testado.
-- O importador .tachibk já existe, mas a inspeção confirmou que pula obras cuja Source não está instalada; isso precisa ser corrigido no Lote 1.
-- Não criar novo cache/preload de capas. Preservar o comportamento de capa da base e corrigir somente o reuso imediato no detalhe/prévia.
-- Nenhuma implementação funcional dos lotes foi iniciada por esta atualização. Apenas documentação e planejamento foram alterados.
+- O importador .tachibk do baseline 0.10 pulava obras cuja Source não estava instalada. A branch ativa agora preserva essas entradas como MediaSource com Source ID legado; Source IDs ambíguos não são associados automaticamente.
+- Moku: ALL não deduplica variantes por nome; PT-BR/EN filtram códigos normalizados; navegação explícita respeita a Source alvo. A capa já disponível na Biblioteca é reaproveitada na ficha por identidade exata, sem cache ou preload novo.
+- Moku Desktop Validation run 53139660694 e Windows Rust Validation run 53139660732 passaram no SHA f7268dc1d1fe766817fad7cadb178ec84ff30917. O novo HEAD 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d tem Desktop run 53140151192, Rust run 53140151180 e Setup run 53140151222 em queued/pending na última consulta.
+- Tsunagu HEAD 7e6315c5ca4ae0db4f0a7b415874364c66b213d6 não apresentou check-run remoto. A pipeline Setup executa validação local Go/Gradle no SHA fixado quando não encontra Actions remota; não declarar CI remoto como success.
+- Nenhum Setup entregue; nenhum banco real, AppData, instalação normal ou backup original foi alterado.
 
 ## Estado dos lotes
 
 | Ordem | Lote | Prioridade | Estado |
 |---|---|---|---|
-| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 | PRONTO PARA INICIAR |
+| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 | EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA |
 | 2 | Ficha, Sources associadas, capítulos e progresso | P1 | PLANEJADO |
 | 3 | Extensões, Sources, repositórios, credenciais e saúde | P1 | PLANEJADO |
 | 4 | Biblioteca e gerenciamento de coleção | P1 | PLANEJADO |

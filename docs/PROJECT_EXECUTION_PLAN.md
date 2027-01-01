@@ -2,7 +2,7 @@
 
 **Revisão:** 01/01/2027  
 **Base escolhida:** Moku 0.17.0 + Tsunagu 0.10.0, SHAs fixados abaixo.  
-**Estado geral:** planejamento por lotes preparado; pronto para iniciar o Lote 1. Nenhuma implementação funcional dos novos lotes foi iniciada por esta atualização documental.
+**Estado geral:** Lote 1 em implementação/validação técnica nas branches work/windows-desktop; ainda não há Setup consolidado nem aceite manual.
 
 ## 1. Fonte de verdade
 
@@ -52,7 +52,7 @@ A lista de 217 funcionalidades é o escopo do produto, não uma ordem automátic
 
 | Ordem | Lote | Prioridade | Estado inicial |
 |---|---|---|---|
-| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 — essencial para usar | PRONTO PARA INICIAR |
+| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 — essencial para usar | EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA |
 | 2 | Ficha, Sources associadas, capítulos e progresso | P1 | PLANEJADO |
 | 3 | Extensões, Sources, repositórios, credenciais e saúde | P1 | PLANEJADO |
 | 4 | Biblioteca e gerenciamento de coleção | P1 | PLANEJADO |
@@ -108,7 +108,7 @@ Quando o usuário trouxer ideia, correção ou nova funcionalidade:
 
 ## 9. Próxima ação
 
-Aguardar o usuário revisar a divisão e a abrangência dos lotes, sobretudo o Lote 1. Após o parecer, começar o Lote 1 como uma única entrega integrada. Não iniciar os lotes 2–11 antes do aceite do anterior.
+Concluir a validação automatizada nos SHAs ativos, confirmar o reuso imediato da capa na ficha/prévia e gerar um único Setup Windows x64 .exe isolado com manifesto/SHA-256. Aguardar o teste integrado do usuário; corrigir defeitos no mesmo Lote 1 e só avançar após aceite explícito.
 
 
 ## Política obrigatória — provedores de metadados herdados (01/01/2027)
