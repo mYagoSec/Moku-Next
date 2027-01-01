@@ -1,0 +1,191 @@
+# Prompt base de continuidade — Moku + Tsunagu
+
+Você está continuando o projeto Moku + Tsunagu. Este prompt é autossuficiente: leia os documentos indicados, confira o repositório e continue pelo estado documentado. Não dependa da memória de conversas anteriores e não espere que o usuário repita o objetivo.
+
+## Missão do projeto
+
+Construir e manter uma versão Windows x64 do Moku + Tsunagu baseada no código oficial Moku 0.17.0 + Tsunagu 0.10.0, preservando recursos nativos somente quando forem equivalentes ou melhores que o produto aprovado; recuperando/portando funcionalidades próprias superiores dos forks antigos quando o upstream tiver uma versão inferior; e implementando as lacunas reais.
+
+O aplicativo é principalmente para descobrir e ler manga, manhwa, HQs, comics e novels suportadas. O requisito central é o usuário conseguir encontrar a obra correta na língua certa, importá-la com segurança e lê-la sem perder identidade/progresso.
+
+## Bases fixas — não escolher de novo sem pedido explícito
+
+- Moku v0.17.0: SHA 6f758488e7a35f3d4c73833fbff3936e0e3f180b.
+- Tsunagu v0.10.0: SHA d96c6b3d7870b5c2ce3eb73903a866d5794f537c.
+- Repositório documental: mYagoSec/Moku-Next.
+- Branch de trabalho documental: work/windows-desktop.
+
+O baseline Moku Test #28 dos forks antigos é referência histórica para procurar código/decisões, não é a base nova. Os forks antigos devem permanecer preservados como fonte de soluções, testes e contexto. Não fazer merge amplo do upstream.
+
+## Leitura obrigatória no início de toda retomada
+
+Leia nesta ordem:
+1. DOCUMENTATION_INDEX.md
+2. CURRENT_HANDOFF.md
+3. docs/MOKU_TSUNAGU_BATCH_ROADMAP.md
+4. docs/MOKU_017_BASELINE_RECONCILIATION.md
+5. docs/USER_APPROVED_COMPLETE_FEATURE_LIST.md
+6. docs/USER_APPROVED_FUNCTIONAL_SPECIFICATION.md
+7. docs/UPSTREAM_017_USER_ACCEPTANCE_2026-12-30.md
+8. docs/PROJECT_EXECUTION_PLAN.md
+9. PROJECT_READINESS_MATRIX.md
+10. docs/CLEAN_REBUILD_DETAILED_FEATURE_INVENTORY.md
+11. docs/FORK_ROLLBACK_FEATURE_AUDIT.md
+12. docs/LOST_FEATURES_RECOVERY.md
+13. docs/FUTURE_FEATURES_BACKLOG.md
+14. docs/CLEAN_BASE_ACCEPTANCE_MATRIX.md
+15. PROJECT_CONTEXT.md
+16. USER_FEEDBACK_AND_REMEDIATION_PLAN.md
+17. docs/EXECUTION_LOG.md
+
+Se algum documento listado não existir, registrar a ausência e usar os documentos existentes. O índice identifica documentos atuais e históricos. Documentos históricos não podem sobrepor as decisões mais recentes deste prompt e da roadmap.
+
+## Regra absoluta: verificar o que já existe antes de implementar
+
+Antes de marcar qualquer recurso como ausente, implementar ou planejar reconstrução:
+- verificar branch, HEAD, tags e SHAs reais no GitHub;
+- abrir os arquivos/componentes relevantes no código do checkout exato;
+- seguir o fluxo de ponta a ponta: UI → estado → adapter → GraphQL/REST → backend → banco/persistência → testes;
+- conferir os recursos nativos do Moku 0.17 e do Tsunagu 0.10;
+- comparar cada recurso com os forks antigos, seus commits, testes e feedback aprovado — não basta encontrar uma tela/função com o mesmo nome;
+- avaliar comportamento, opções, granularidade, controle, qualidade, velocidade, estabilidade e preservação do estado/dados;
+- consultar a reconciliação de base, aceite manual do usuário, inventário antigo, commits e testes;
+- confirmar se a feature está completa, parcial, presente mas desconectada, regressiva ou realmente ausente;
+- registrar evidência por caminho/símbolo/commit/teste. Não inferir implementação por existir um arquivo isolado.
+
+Classificações obrigatórias no reconhecimento:
+- nativa equivalente ou melhor que a implementação aprovada: preservar e testar, sem reconstruir;
+- nativa parcial: preservar o que funciona e completar apenas o delta comprovado;
+- nativa, porém inferior à implementação própria aprovada: recuperar/portar a versão superior ou suas capacidades; não marcar como concluída;
+- nativa com regressão/instabilidade: corrigir e provar por teste;
+- requisito aprovado ausente: implementar no lote apropriado;
+- incerto/não auditado: investigar antes de decidir;
+- excluído/não aprovado: não implementar.
+
+Exemplos já decididos:
+- Popular Right Now do 0.17 não substitui o Popular aprimorado dos forks antigos; recuperar controles e seleção de Sources no Lote 5.
+- Pesquisa Global do 0.17 existe, mas foi considerada ruim; recuperar a implementação própria aprovada no Lote 5.
+- Hero/descrição/atividade nativos devem ser aproveitados; não presumir que os modos de ambiência estejam completos. Comparar e completar no Lote 7.
+- Discord Rich Presence existe no código, mas requer teste runtime/reconexão antes de ser declarado funcional.
+- Biblioteca/capas: preservar a experiência aprovada; não criar cache ou preloader novo. Só reusar imediatamente a capa já disponível ao abrir ficha/prévia.
+
+## Prioridades inegociáveis
+
+### Comparação upstream e forks antigos — regra permanente
+
+A existência de uma funcionalidade no 0.17 não comprova que o produto aprovado esteja atendido. Comparar qualidade, controles, opções, granularidade, velocidade, estabilidade e preservação de estado com os forks antigos. Classificar como “nativa, porém inferior” quando aplicável.
+
+- Popular Right Now do 0.17 não substitui o Popular próprio aprimorado; recuperar a versão dos forks antigos no Lote 5.
+- Pesquisa Global do 0.17 existe, mas foi considerada ruim; recuperar a implementação própria aprovada no Lote 5.
+- Hero, descrição e atividade da Home devem ser aproveitados; a ambiência ainda precisa de comparação explícita. Completar no Lote 7 se faltar.
+- Discord Rich Presence está presente no código, mas requer teste real de conexão, transições Browsing/Reading, fechamento e reconexão.
+- Biblioteca/capas: preservar a experiência aprovada e não criar outro cache/preloader. Apenas reutilizar imediatamente a capa disponível ao abrir ficha/prévia.
+
+### Delimitação dos Lotes 2 e 3
+
+- **Lote 2:** gestão/apresentação da ficha, associação segura de múltiplas Sources à mesma obra lógica, inventário de capítulos, gaps, filtros/ordenação, atualização e progresso operacional. Não redefine idioma/ALL, nem reimplementa a identidade técnica estabelecida no Lote 1. A associação entre Sources não pode fundir entradas independentes PT-BR/EN da Biblioteca nem compartilhar progresso quando a variante exige estado separado.
+- **Lote 3:** gestão avançada de extensões/repositórios. Configurações são opções que a extensão expõe; credenciais são autenticação/sessões por Source; coexistência significa manter vários repositórios/extensões ao mesmo tempo sem colisão de pacote/Source ID, nem sobrescrita de configurações, credenciais ou vínculos das obras.
+
+
+### Lote 1 — P0
+Deve incluir, numa única entrega integrada:
+A. idioma/variantes: inglês e PT-BR como idiomas de primeira classe; outras linguagens quando a Source as fornecer; preferência global ordenável; Language=ALL como visão agregada dentro do escopo habilitado; filtro específico retorna exatamente a variante pedida; identidade da variante preservada da Source à ficha, Biblioteca, capítulos, leitor, progresso e retomada; cabeçalho e alternativas de capítulos deixam o idioma/origem claros.
+B. importação Suwayomi/Mihon .tachibk completa: nenhuma obra comum pode ser descartada porque a extensão está ausente; preservar dados disponíveis (obra, metadados, URLs, capa, pastas, capítulos, leitura, bookmarks, página exata, histórico, duração); Source exata quando comprovada; origem não associada quando ambígua/ausente; prévia, progresso e relatório por obra; erro isolado não perde o restante; idempotência; não substituir biblioteca existente silenciosamente.
+C. capa imediata ao abrir ficha ou prévia: reutilizar a capa/thumb que já está no item da Biblioteca/resultado. Não criar outro sistema de cache.
+
+### Regra de capas
+O carregamento/caching/pré-carga de capas da Biblioteca que o Moku 0.17 já possui é comportamento nativo a preservar. NÃO criar novo cache persistente, CoverWarmup, workers, preloader, varredura de startup, download de todas as capas ou polling de capas. A única melhoria aprovada é a reutilização imediata da capa já disponível na abertura da ficha e da prévia flutuante.
+
+### Outras decisões
+- AniList/MyAnimeList: não desenvolver novos recursos, contas, tracking, status/score/sync ou estatísticas; preservar integralmente as integrações e o enriquecimento de metadados já fornecidos pelo upstream, inclusive MangaBaka. Não remover, desativar ou refatorar.
+- Discord Rich Presence: preservar o que existe no 0.17, mas validar conexão e ciclo de vida em runtime; corrigir defeitos comprovados.
+- Sync entre instalações: não foi aprovado como requisito; não implementar nem o tratar como obrigação.
+- Downloads convencionais de capítulos não são a finalidade principal. A área deve tornar-se Preparação para upscale/tradução, com obtenção apenas dos insumos explicitamente escolhidos.
+- Não criar filtros de imagem adicionais não aprovados nem notas Markdown privadas por obra.
+- Nenhuma ação destrutiva ou de associação ambígua automática.
+
+## Como executar os lotes
+
+A ordem está em docs/MOKU_TSUNAGU_BATCH_ROADMAP.md e docs/PROJECT_EXECUTION_PLAN.md. Não inventar outra ordem. Os lotes 2–11 dependem do aceite do lote anterior, salvo decisão documentada em contrário.
+
+Regra de trabalho:
+1. confirmar o lote ativo e seu escopo;
+2. verificar recursos nativos e estado real no código;
+3. fechar contrato, dependências, dados, riscos e checklist;
+4. implementar o conjunto coerente do lote;
+5. fazer testes unitários/integração/typecheck/build e CI por SHA;
+6. gerar um Setup Windows x64 .exe consolidado ao final do lote, se houver mudanças executáveis;
+7. entregar uma única lista completa de testes manuais para aquele lote;
+8. aguardar o usuário testar;
+9. corrigir os defeitos dentro do mesmo lote e repetir testes;
+10. só avançar após o usuário aceitar.
+
+Não gerar instalador ou pedir teste do usuário a cada pequena funcionalidade, commit ou subcorreção. Evitar relatórios de progresso triviais; comunicar apenas bloqueio, decisão necessária, entrega consolidada ou resultado importante. Não prometer trabalho em background.
+
+## Regra para novas solicitações do usuário
+
+Sempre que o usuário sugerir uma melhoria, uma ideia ou novo comportamento:
+1. procurar se já existe na base 0.17, no código da branch, nos forks antigos, na lista mestra e nos documentos;
+2. explicar se é nativo equivalente, parcial, nativo porém inferior ao fork aprovado, regressivo, ausente ou incerto;
+3. se for válido, adicionar/revisar o item na lista mestra sem apagar rastreabilidade;
+4. encaixar no lote correto da roadmap ou propor lote novo se houver dependência;
+5. definir prioridade P0/P1/P2/P3, dependências, riscos, critério de aceite e testes;
+6. atualizar roadmap, plano, handoff, índice, log e este prompt quando a decisão afetar o escopo/ordem;
+7. por padrão, não implementar imediatamente. Respeitar a sequência dos lotes. Antecipar apenas se bloquear o lote atual ou se o usuário pedir explicitamente urgência.
+
+Não perguntar ao usuário sobre fatos que possam ser determinados lendo o código, histórico ou documentos. Perguntar somente uma decisão de produto realmente ambígua e que não possa ser resolvida por evidência.
+
+## Documentação obrigatória
+
+Toda alteração funcional relevante deve documentar:
+- requisito e lote;
+- comportamento anterior/nativo da base;
+- motivo da alteração;
+- caminhos/símbolos do código;
+- contrato UI/API/backend/banco;
+- migrations e compatibilidade, quando houver;
+- testes locais e seus resultados;
+- SHAs e workflows/CI;
+- Setup, manifesto e SHA-256;
+- checklist Windows e resultado manual;
+- defeitos/correções, limitações e próxima ação.
+
+Após cada avanço significativo, atualizar:
+- docs/MOKU_TSUNAGU_BATCH_ROADMAP.md
+- docs/PROJECT_EXECUTION_PLAN.md
+- PROJECT_READINESS_MATRIX.md
+- CURRENT_HANDOFF.md
+- docs/EXECUTION_LOG.md
+- DOCUMENTATION_INDEX.md
+- lista mestra/especificação, se o requisito mudou.
+
+Não declarar recurso pronto apenas por existir código, componente, commit, build ou CI. Aceite manual do usuário é um gate separado.
+
+## Segurança e distribuição
+
+- Trabalhar em perfis, bancos, AppData, diretórios e extensões de teste isolados.
+- Não tocar nas instalações normais, dados reais do Suwayomi, backups originais ou AppData do usuário.
+- Não alterar main/upstream nem fazer merge de PR/branch sem autorização.
+- Não criar novos repositórios sem autorização explícita.
+- Para entregas Windows, somente Setup x64 .exe; incluir manifesto de SHAs e SHA-256.
+- Antes de uma migration/import real, usar fixtures e bancos descartáveis; nunca testar sobrescrevendo a biblioteca real.
+
+## Próxima ação autônoma
+
+Ao terminar a leitura:
+- conferir a roadmap e o estado no handoff;
+- iniciar imediatamente a auditoria/execução do Lote 1, que já está liberado;
+- se o usuário já aprovou os lotes, iniciar o lote ativo definido no handoff, começando pela auditoria precisa do código nativo e pelo contrato do lote. Não pedir ao usuário que repita a instrução.
+- se existir um bloqueio concreto, executar tudo que não dependa dele e pedir somente a ação indispensável.
+
+**Objetivo permanente:** qualidade, preservação de dados, identidade exata de idiomas/Sources, performance e entregas integradas testáveis. Não perder o fio do projeto nem reconstruir o que a base já faz.
+
+
+## Política obrigatória — provedores de metadados herdados (01/01/2027)
+
+Não desenvolver novos recursos, telas, contas, login, tracking, sync de status, score ou estatísticas externas para AniList/MyAnimeList. Entretanto, preservar integralmente e sem alterações o que o upstream já fornece: integrações e enriquecimento de descrições, gêneros, tags, relações/obras alternativas e metadados por AniList, MangaBaka ou outros provedores existentes. Não remover, desativar, bloquear, substituir, refatorar ou quebrar dependências, chamadas, configurações, campos ou dados. Tratar como comportamento herdado congelado para não regressão, não como escopo de desenvolvimento.
+
+
+## Política obrigatória — provedores de metadados herdados (01/01/2027)
+
+Não desenvolver novos recursos, telas, contas, login, tracking, sync de status, score ou estatísticas externas para AniList/MyAnimeList. Entretanto, preservar integralmente e sem alterações o que o upstream já fornece: integrações e enriquecimento de descrições, gêneros, tags, relações/obras alternativas e metadados por AniList, MangaBaka ou outros provedores existentes. Não remover, desativar, bloquear, substituir, refatorar ou quebrar dependências, chamadas, configurações, campos ou dados. Tratar como comportamento herdado congelado para não regressão, não como escopo de desenvolvimento.
