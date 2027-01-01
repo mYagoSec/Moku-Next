@@ -30,7 +30,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: moku-next-windows-test-${{ github.ref }}
+  group: moku-next-windows-test-v2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
