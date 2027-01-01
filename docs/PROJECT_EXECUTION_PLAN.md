@@ -52,7 +52,7 @@ A lista de 217 funcionalidades é o escopo do produto, não uma ordem automátic
 
 | Ordem | Lote | Prioridade | Estado inicial |
 |---|---|---|---|
-| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 — essencial para usar | AGUARDANDO PARECER DO USUÁRIO |
+| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 — essencial para usar | PRONTO PARA INICIAR |
 | 2 | Ficha, Sources associadas, capítulos e progresso | P1 | PLANEJADO |
 | 3 | Extensões, Sources, repositórios, credenciais e saúde | P1 | PLANEJADO |
 | 4 | Biblioteca e gerenciamento de coleção | P1 | PLANEJADO |
