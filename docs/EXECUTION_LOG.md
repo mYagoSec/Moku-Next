@@ -1,0 +1,905 @@
+# Registro cronológico de execução — Moku + Tsunagu
+
+**Finalidade:** manter um histórico verificável das investigações, decisões, alterações, comandos, testes, falhas, commits e artefatos produzidos durante o desenvolvimento dos forks.
+
+**Regra:** este arquivo é append-only. Adicione novas entradas em ordem cronológica; não apague nem reescreva registros antigos. Para corrigir um registro, adicione uma retificação com data e referência à entrada original. A cópia deste arquivo em Moku e Tsunagu deve permanecer byte a byte idêntica.
+
+## Como registrar o trabalho
+
+Cada atividade relevante deve ter um identificador e registrar, conforme aplicável:
+
+1. **Objetivo e origem:** solicitação do usuário, requisito/feedback relacionado e o que se pretende verificar ou alterar.
+2. **Estado inicial:** data, repositório, branch, SHA inicial, PR/workflow relacionado e arquivos/documentos consultados. Não presumir que um estado antigo ainda está vigente.
+3. **Decisões e autorização:** decisões do usuário, opções consideradas, escolha adotada, justificativa, limites aprovados e itens que continuam sem autorização. Distinguir decisão do usuário de recomendação técnica.
+4. **Investigação:** caminhos, símbolos/funções, commits, logs e evidências examinados; registrar achados confirmados, hipóteses e pontos desconhecidos separadamente.
+5. **Execução:** cada alteração por arquivo/caminho, motivo e resultado. Registrar comandos/scripts completos, diretório de trabalho, parâmetros importantes, entradas/saídas e código de saída. Para extrações, cópias ou arquivos gerados, anotar origem e destino exatos.
+6. **Verificação:** testes e cenários exatos, SHA testado, resultado por etapa, avisos, falhas e testes que não foram executados. Para CI, incluir workflow, run ID/link, jobs e SHA do commit testado.
+7. **Artefatos:** nome/caminho, versão, workflow/run, SHAs dos repositórios de origem e SHA-256. A política de versão do Setup continua em `docs/BUILD_VERSIONING_POLICY.md`.
+8. **Fechamento:** estado real (investigado, implementado, compilado, testado, validado visual/funcionalmente ou aceito pelo usuário), limitações, riscos, bloqueios e próxima ação concreta.
+
+Registre também tentativas malsucedidas, erros e rollbacks relevantes. Não transforme CI verde em aceite visual/funcional. Não afirme que algo foi corrigido sem evidência correspondente. Não registre tokens, senhas, chaves privadas, cookies ou outros segredos; remova-os dos comandos e logs.
+
+## Qual documento deve receber cada informação
+
+- **Este registro:** sequência cronológica do que aconteceu, quando, em qual SHA e com quais evidências.
+- **`CURRENT_HANDOFF.md`:** fotografia atual do trabalho ativo, bloqueios e próximos passos. Não precisa repetir o diário completo.
+- **`PROJECT_CONTEXT.md`:** regras e contexto técnico duradouros.
+- **`USER_FEEDBACK_AND_REMEDIATION_PLAN.md`:** solicitações, requisitos, preferências, problemas relatados e critérios de aceite do usuário.
+- **`PROJECT_READINESS_MATRIX.md`:** situação por área, gates, prioridade e evidência de prontidão.
+- **ADRs:** decisões arquiteturais duradouras e suas consequências.
+- **`docs/BUILD_VERSIONING_POLICY.md`:** identificação e histórico dos Setups.
+
+Quando o usuário tomar uma decisão relacionada ao projeto, registre-a com data, sentido fiel e efeito prático tanto neste histórico quanto no documento especializado correspondente. Não trate silêncio como aprovação nem hipótese como decisão.
+
+Não crie automaticamente um arquivo separado `ACTIVE_WORK.md` ou `TODO_NOW.md` para repetir o handoff. Um plano técnico próprio só deve virar documento separado quando tiver escopo duradouro, critérios específicos e responsabilidade que não caibam nos documentos existentes; nesse caso, atualize o índice canônico.
+
+---
+
+## Entradas
+
+### DOC-2026-12-30-001 — Política de documentação e rastreabilidade
+
+**Data:** 30/12/2026  
+**Tipo:** decisão de organização documental e atualização do prompt de continuidade  
+**Solicitação:** o usuário pediu que o prompt mestre deixasse explícito que toda atividade e toda decisão do usuário devem ser documentadas; pediu também que perguntas futuras sejam respondidas primeiro pela documentação e, se ela não bastar, pela inspeção do código e das evidências. Perguntou se deveria existir um Markdown separado para tarefas imediatas.
+
+**Estado inicial conferido**
+- Moku, branch `work/windows-desktop`: `0ff48dde4023e4262ab6d8fbc8fbea5f020234c9`.
+- Tsunagu, branch `work/windows-desktop`: `1393070b6ea3a9e914ff572f48f3dbd6f49cbdf7`.
+- Branches `experiment/upstream-0.17` foram localizadas nos dois forks; esta atividade não as alterou.
+- `DOCUMENTATION_INDEX.md` Moku consultado (blob inicial `98277d9fddc2d490ccdfc79b1ee3961b12cbf113`).
+- Prompt mestre consultado (blob inicial `78f5775c4248f8f2b3445239f29a61d011fdc3fe`).
+- `CURRENT_HANDOFF.md` consultado para confirmar sua função de resumo de estado e próximos passos.
+
+**Decisão de organização adotada nesta atualização**
+- Não criar `ACTIVE_WORK.md` nem `TODO_NOW.md`: o handoff já é o lugar do bloco ativo, bloqueios e próximos passos; a matriz mantém prioridades e critérios. Um segundo arquivo com a mesma função criaria fontes concorrentes.
+- Criar este `docs/EXECUTION_LOG.md` como histórico cronológico append-only, que registra ações e decisões sem substituir os documentos especializados.
+- Manter este arquivo byte a byte idêntico em Moku e Tsunagu.
+
+**Alterações documentais**
+- Atualizado `docs/MASTER_CONTINUITY_PROMPT_MOKU_TSUNAGU.md` para exigir registro de investigações, comandos, alterações, decisões, testes, falhas, rollbacks, SHAs, workflows e artefatos; explicitar o papel de cada documento; orientar perguntas futuras a começarem pela documentação e avançarem ao código/testes quando necessário; e impedir arquivos paralelos de tarefas imediatas sem necessidade.
+  - Commit resultante da atualização do prompt em Moku: `ba8ea3deb6f8986cb567ffbc4f531e7c2dc4919b`.
+- Atualizado `DOCUMENTATION_INDEX.md` Moku para catalogar o registro de execução nos dois repositórios, explicar sua função e atualizar as contagens esperadas.
+  - Commit resultante da atualização do índice em Moku: `52a09c17e783cbbfed5f6c1afb8f9a2abf4f0058`.
+- Criado este arquivo nos dois forks. Os SHAs dos commits de criação são informados no retorno desta atividade e podem ser conferidos no histórico GitHub; este arquivo não tenta conter o SHA do próprio commit que o cria.
+
+**Escopo e segurança**
+- Atividade somente documental.
+- Nenhum código funcional, branch upstream, `main`, PR, banco de dados, backup, AppData, extensão de terceiros ou Setup foi alterado ou gerado.
+- Nenhum teste de runtime ou build foi executado; a validação desta tarefa é documental e de consistência entre as cópias.
+
+**Próxima ação**
+- Confirmar que as duas cópias de `docs/EXECUTION_LOG.md` são byte a byte idênticas, que o índice lista o novo arquivo e que os heads das branches estáveis apontam para os commits documentais esperados.
+
+### DOC-2026-12-30-002 — Aceitação manual seletiva do Moku upstream 0.17
+
+**Data:** 30/12/2026  
+**Tipo:** feedback de teste manual do usuário e direção de integração seletiva.
+
+**Origem e evidência**
+- O usuário testou a versão original/upstream do Moku 0.17: fontes e filtro Language, idiomas de extensões, Biblioteca, adição da mesma obra por outra variante, capítulos alternativos, progresso, página de detalhes e Popular Right Now.
+- O usuário confirmou explicitamente que a mesma obra da mesma extensão, salva por outra variante de idioma, aparece como uma entrada separada na Biblioteca.
+- O registro integral, limites da evidência e critérios de aceite estão em docs/UPSTREAM_017_USER_ACCEPTANCE_2026-12-30.md, criado em ambos os forks com conteúdo idêntico.
+- Esta é uma observação manual relatada pelo usuário. Não foi feita auditoria independente do código upstream nesta entrada e não se afirma que todas as extensões tenham o mesmo comportamento.
+
+**Decisões/requisitos registrados**
+- Estudar e portar seletivamente a semântica upstream que mantém obras/estado de Biblioteca independentes por variante.
+- Expor preferências globais ordenadas de idioma e filtro Language por Source; EN é idioma explícito, ALL agrega variantes dentro do escopo habilitado e respeita a ordem global.
+- Portar agrupamento/expansão de versões alternativas de capítulos, com idioma/origem e abertura da versão exata.
+- Estudar navegação de extensões instaladas com obras e menu de contexto por botão direito.
+- Estudar as melhorias aprovadas da Biblioteca, cache/prefetch de capas, capa imediata na ficha, Popular Right Now e progresso de obra/capítulo.
+- Não portar Pesquisa Global como melhoria: o usuário a considerou ruim e lenta.
+- Não assumir correção de seleção de página/Long Strip; manter aceitação específica.
+- Não fazer merge total nem copiar funções que não foram elogiadas. Não considerar esses itens implementados no fork antes de port, testes e aceite Windows.
+
+**Estado inicial e branches**
+- Moku work/windows-desktop antes do registro: 235f45200c96bc64a82452f8a527932dd8a92bb7.
+- Tsunagu work/windows-desktop antes do registro: aa94a932c58cef03aa37fd14db1f5032b773bf87.
+- Branches isoladas experiment/chapter-pages-observability criadas para futura instrumentação P0 a partir desses heads. Nenhum arquivo de código foi alterado ao criá-las.
+- O experimento anterior experiment/upstream-0.17 permanece separado e não foi promovido.
+
+**Alterações documentais**
+- Criado docs/UPSTREAM_017_USER_ACCEPTANCE_2026-12-30.md nos dois forks, com conteúdo idêntico.
+- Este registro e os resumos correspondentes foram adicionados ao handoff, à matriz, ao plano de feedback e à revisão da integração upstream.
+- DOCUMENTATION_INDEX.md do Moku atualizado para localizar o novo registro e refletir as contagens.
+
+**Verificação**
+- Nenhum build ou teste foi executado porque esta etapa não alterou código funcional.
+- Nenhum Setup foi gerado.
+- Nenhum banco, AppData, backup, extensão de terceiros, instalação local, Suwayomi, main, upstream ou PR foi alterado.
+
+
+## Integração experimental do leitor upstream 0.17 — primeira fatia (30/12/2026)
+
+**Tipo:** início autorizado de port seletivo do leitor, em branches isoladas. A atividade não representa aceite funcional nem autorização para mesclar.
+
+**Referências exatas**
+- Moku upstream v0.17.0: `6f758488e7a35f3d4c73833fbff3936e0e3f180b`.
+- Base Moku `work/windows-desktop`: `986db9536f0320a7607a74112d44a56511a82cec`.
+- Base Tsunagu `work/windows-desktop`: `296015172b9d55404c51c20244ed03c43e743aa2`.
+- Branch isolada Moku: `work/windows-desktop`.
+- Branch isolada Tsunagu (documentação/paridade; sem alteração funcional): `work/windows-desktop`.
+
+**Alterações funcionais no Moku**
+- `src/lib/components/media/manga/viewer/LongstripViewer.svelte`: renderer adaptado a partir do upstream 0.17.0. O estado de carregamento/resolução passa a ser keyed por `chapterId + localIndex`, evitando que a identidade visual da página dependa apenas do índice mutável da lista concatenada. Foi removida a captura/restauração automática de âncora disparada após cada resolução de imagem; a implementação usa o comportamento de renderização upstream para essa parte.
+- Preservados do fork a janela limitada de carregamento e prioridades, a opção `normalizePageSize`, a integração com os retries/cache existentes e uma proteção por epoch para seeks pendentes. Foram mantidos métodos de compatibilidade com o `PageView` atual; os hooks antigos de captura/restauração de âncora são no-op porque o renderer portado não executa esse ciclo por imagem.
+- Handlers de pointer down/move/up foram adaptados ao contrato `StripGestureTarget` do fork para preservar drag e gestos.
+- Adicionado `src/lib/components/media/manga/viewer/PanelSkeleton.svelte` do upstream para placeholders do renderer.
+
+**Commits e validação**
+- Moku: `74ddf95b68f591b4562f2ede658db4577f1ef672` — primeiro port do renderer.
+- Moku: `127d864a71d8373a797b145c5a391c5578fb1723` — skeleton upstream.
+- Moku: `9cde72be50a477059f7a53e025f10d10ef73211a` — compatibilidade dos handlers pointer.
+- PR Moku #2 criada em rascunho: https://github.com/mYagoSec/Moku-Next/pull/2, base `work/windows-desktop`, head `work/windows-desktop`; não mesclada.
+- Moku Desktop Validation run `52881525351` e Windows Rust Validation run `52881525270` foram observados em execução. Nenhum resultado final foi declarado neste registro; verificar novamente o estado e associar a validação ao SHA exato do head atualizado.
+- Nenhum Setup foi gerado.
+
+**Escopo que permanece pendente**
+- Esta é somente a primeira fatia focada em Long Strip; não substitui ainda o conjunto completo de `MangaReader`, `PageView`, Single/Double e fluxo de progresso.
+- O retorno/rollback de páginas não está declarado corrigido. Exige CI verde no head final e teste manual no Windows perto do fim do capítulo, durante append/transição automática, além de scroll manual, retorno, retomada e carregamento tardio.
+- O código Tsunagu não foi alterado: as rotas e o contrato de conteúdo/páginas ainda não foram modificados.
+
+**Proteções**
+- Nenhuma alteração foi feita em `work/windows-desktop`, `main`, upstream, banco, AppData, backups, dados do Suwayomi, extensões de terceiros ou PRs existentes.
+- A branch experimental antiga `experiment/upstream-0.17` foi preservada sem alteração.
+- Nenhum rollback destrutivo, migration ou alteração de schema foi executado.
+
+
+## Continuação — rastreamento Long Strip alinhado ao upstream e correção dos contratos de gestos (30/12/2026)
+
+**Alterações adicionais na branch isolada**
+- Moku commit `9cde72be50a477059f7a53e025f10d10ef73211a`: handlers pointer adicionados/adaptados no `LongstripViewer.svelte`.
+- A primeira validação do frontend encontrou incompatibilidades de integração: identificador duplicado `onPointerDown`, assinatura de `onPointerMove` divergente e ausência do método de mouse-up exigido por `StripGestureTarget`. Esses foram erros introduzidos pelo port, não foram apresentados como defeitos prévios do projeto.
+- Moku commit `e51cb2eb6cde7cc2f0941c925ff501dabb2a523c`: removido o identificador duplicado e ajustada a assinatura de pointer move; a validação subsequente ainda apontou ausência de `onMouseUp` na interface do Long Strip.
+- Moku commit `81482074fde3254df3f203a148d1c8fca6e19d6e`: adicionado `onMouseUp` para completar a interface de gestos e preservar os caminhos de drag.
+- Moku commit `4487b85b425ac2bb6220d33204042317438e3ed1`: `PageView.measureScroll()` passa a determinar a página ativa com a mesma busca binária e regra de centro mais próximo usada pelo upstream 0.17. Foi removida dessa chamada a histerese de `findReadLineSlotIndex` do fork, que podia reter o índice anterior durante a passagem da linha de leitura entre slots. O helper permanece no módulo `scrollHandler.ts`, mas não é mais utilizado nesse rastreamento.
+- PR #2 atualizada para descrever essa mudança e seus limites; permanece draft, aberta e não mesclada: https://github.com/mYagoSec/Moku-Next/pull/2.
+
+**Histórico real de CI**
+- Run Moku Desktop Validation `52881525351` / Windows Rust Validation `52881525270`: cancelados quando a branch recebeu commits posteriores.
+- Moku Desktop Validation `52881629018` falhou no commit `f7f3ef9613f14f4394805380976dc89fc1c43d4d`; diagnóstico Svelte/TypeScript encontrou handlers de pointer duplicados e incompatibilidade com a interface `StripGestureTarget`.
+- Moku Desktop Validation `52881769145` falhou após o primeiro ajuste, pois ainda faltava `onMouseUp` na interface de gestos. O restante do workflow foi pulado por causa dessa falha de check.
+- Novas validações no HEAD que incluiu o ajuste de gestos e a seleção de página: Moku Desktop Validation `52881959216` e Windows Rust Validation `52881959605`. Estavam pendentes/na fila ao registrar esta entrada; consultar novamente antes de declarar qualquer resultado.
+
+**Estado técnico após esta continuação**
+- A mudança em `PageView.measureScroll()` alinha explicitamente a seleção da página ativa ao upstream 0.17; é uma hipótese técnica razoável para a divergência visual, não prova de que o rollback foi resolvido.
+- O port ainda é parcial. Os caminhos Single/Double, page panning, page turn e o ciclo integral de navegação/progresso upstream não foram substituídos. Tsunagu não recebeu alteração funcional.
+- Não foi gerado Setup nem feito teste manual Windows. O aceite visual e o comportamento próximo à transição automática de capítulo continuam pendentes.
+
+
+## Integração adicional do page panner upstream 0.17 (30/12/2026)
+
+**Arquivos e commits Moku nesta continuação**
+- `src/lib/components/media/manga/lib/pagePan.ts` adicionado do upstream v0.17.0: `f298fea07279b60789e307a9f878e106d9284c9a`.
+- `src/lib/components/media/manga/lib/pagePan.test.ts` adicionado do upstream v0.17.0: `252fce6836cd0aa822b3b3c409a4b2048a8c2745`.
+- `src/lib/components/media/manga/lib/pagePanner.svelte.ts` adicionado do upstream v0.17.0: `b8cc8d75a1de69445d6b23a362eddd044ca2b2a9`.
+- `src/lib/components/media/manga/lib/inspectGestures.ts` recebeu a geometria `inspectPanRange` do upstream e o clamp passou a respeitar a transformação/retângulo realmente desenhado: `fcc0d472e777a86ccc13f0a7b0474c205e6a18e2`.
+- `src/lib/components/media/manga/PageView.svelte` integra o panner, panReading/panVertical, entrada na página, wheel, scrollend e animação de glide; `restoreOffset` marca a chave capítulo/página para não sobrescrever o offset de retomada: `59a5e61cba1d95e15196a5f9869913c2c1a0655f` e `26bda676419dbed066b792e9fc28c7683fe4189d`.
+- `src/lib/components/media/manga/MangaReader.svelte` tenta pan antes de virar páginas, roteia o wheel que chega à borda e define o canto de entrada ao avançar/voltar: `f036ec2b68c0cc5e2bcd28715cab2ef4abb7d1cb`.
+
+**Comportamentos que precisam ser testados**
+- Single/Double com páginas maiores do que o viewport: pan horizontal/vertical antes da virada, scroll wheel no sentido correto, RTL e LTR, zoom e pinch.
+- Avanço e retorno de página: a página nova entra pela borda/canto apropriado; retomar uma página salva preserva o offset em vez de resetar.
+- Long Strip continua usando o renderer upstream adaptado, com seleção de slot alinhada ao algoritmo upstream 0.17 e sem a histerese anterior do fork.
+- Os testes unitários upstream `pagePan.test.ts` foram adicionados, mas ainda não foram validados pelo CI no HEAD final desta continuação.
+
+**CI / HEAD**
+- Após os commits de código, Moku Desktop Validation `52882212701` e Windows Rust Validation `52882212643` foram observados em execução no HEAD `26bda676419dbed066b792e9fc28c7683fe4189d`. Status final ainda pendente neste registro.
+- PR #2 continua draft e não mesclada. Não foi criado Setup nem efetuado teste manual no Windows.
+- Esta etapa não alterou código Tsunagu; a branch Tsunagu recebeu somente o espelho documental deste registro.
+
+
+## Correção de duplicação em inspectGestures após integração do panner (30/12/2026)
+
+- O Moku Desktop Validation run `52882389906`, no HEAD `7beebf2e002ba436e461d7f3d76c00df9ed1e739`, falhou em Svelte/TypeScript. O erro apontado foi a duplicação de duas declarações idênticas de `clampInspectPan` em `src/lib/components/media/manga/lib/inspectGestures.ts`, causada ao incorporar o bloco upstream de `inspectPanRange` e também adicionar manualmente a função de clamp.
+- Removida a segunda declaração duplicada e mantida uma única versão baseada em `inspectPanRange`.
+- Moku fix commit: `c0a071900719ad824cf088d122b15ffcf4f3581c`.
+- Após a correção, a branch Moku PR #2 reportou HEAD `c0a071900719ad824cf088d122b15ffcf4f3581c`, draft/open/not merged/mergeable. No momento desta entrada, ainda não havia um run CI retornado para este SHA; não declarar os checks verdes até consultar os runs do HEAD exato.
+- O código Tsunagu permanece sem alterações funcionais. Nenhum Setup ou teste manual Windows foi feito.
+
+
+## Resultado da primeira validação completa do frontend e testes nativos (30/12/2026)
+
+- HEAD funcional/documental avaliado: Moku `147748ad7cc90fa05aed3fb130cac4aec478a6e2`; upstream de referência permanece `6f758488e7a35f3d4c73833fbff3936e0e3f180b`.
+- Moku Desktop Validation run `52882624970`: **success**. Svelte/TypeScript diagnostics, interface translation checks, unit tests e production frontend build concluíram todos com sucesso.
+- Windows Rust Validation run `52882624926`: a etapa **Run Windows Rust unit tests** concluiu com **success**. No instante desta consulta, o job/workflow ainda aparecia `in_progress` somente em etapas posteriores de limpeza/cache; por precisão, não registrar o workflow inteiro como concluído até confirmar o status final.
+- O sucesso do frontend elimina os erros de compilação que ocorreram nos heads anteriores e valida a compilação, testes unitários e build estático no SHA de código atual.
+- Não houve Setup, teste visual no Windows, nem aceite manual do Long Strip. O rollback de páginas continua sem declaração de correção/aceite.
+- A PR #2 segue draft, aberta, não mesclada. Nenhum código funcional foi alterado depois do SHA testado; este registro é documental.
+
+
+## Continuação do port — retenção Long Strip e ProgressSaver (30/12/2026)
+
+**Retenção de capítulos no Long Strip**
+- Moku commit `61dbb338d52faaff62dd111c78770d9fbcfdab50`: portado o mecanismo upstream de retenção limitada no `PageView.svelte`, mantendo o capítulo ativo e dois anteriores; capítulos anteriores são removidos somente quando há um slot-âncora disponível.
+- Moku commit `9513ca906049e77cc457a18a3bcfffa434e6b19c`: após a mudança de `stripChunks`, a correção preserva o mesmo índice de leitura depois da reconciliação do DOM e atualiza a janela de carregamento do filho. A posição de progresso deixa de depender de um índice antigo durante o corte do DOM.
+- A remoção usa `LongstripViewer.holdInPlace()` para compensar a alteração do layout sem saltar a posição visual. Não remove os dois capítulos imediatamente anteriores ao ativo.
+
+**ProgressSaver**
+- Moku commits `4a3deb640f8f88921da8584e96f1b622cd8c27f2` e `6f819043287b91c3067878e0d49050cf523f344a`: adicionado `progressSaver.ts` e testes unitários do mecanismo de fila.
+- Moku commit `ac542d8cf6c2cad649ebb248b49601b39b35bbd3`: `MangaReader.svelte` passa a usar ProgressSaver e faz flush quando a identidade capítulo/obra muda.
+- Moku commit `aaacf803519367fa94edd4881292f799abea93e2`: removido o import direto não mais utilizado do adaptador Tsunagu no componente.
+- O módulo preserva o payload do fork, inclusive `completed`; a fila envia posição pendente antes de substituir por posição de outro capítulo/obra, coalesce atualizações do mesmo capítulo, e descarta posição antiga quando a leitura já foi marcada como concluída.
+- Testes cobrem troca de capítulo, coalescência, progresso completo e descarte após conclusão.
+
+**CI / limites**
+- O CI do commit `9513ca906049e77cc457a18a3bcfffa434e6b19c` foi iniciado (Desktop run `52883405741`, Windows Rust run `52883405681`); consultar os resultados, pois o HEAD depois recebeu a integração do ProgressSaver.
+- HEAD de código/documentação atual: `aaacf803519367fa94edd4881292f799abea93e2`; ainda requer nova validação completa no HEAD exato.
+- PR #2 continua draft, aberta e não mesclada. Não foi gerado Setup, nem feito teste visual no Windows. O rollback continua sem aceite funcional.
+- Tsunagu recebeu somente espelho documental; nenhuma alteração funcional/backend foi feita.
+
+
+## Continuação — retenção, ProgressSaver e compatibilidade CSS zoom (30/12/2026)
+
+**Retenção Long Strip**
+- Commit Moku `61dbb338d52faaff62dd111c78770d9fbcfdab50`: portado o mecanismo upstream de manter o capítulo atual e dois anteriores no DOM.
+- Commit Moku `9513ca906049e77cc457a18a3bcfffa434e6b19c`: após a reconciliação do DOM, o índice ativo de leitura é preservado e a janela de carregamento do filho é atualizada. O corte usa `LongstripViewer.holdInPlace()` e um slot-âncora ainda visível para não deslocar a leitura.
+
+**ProgressSaver**
+- Commits Moku `4a3deb640f8f88921da8584e96f1b622cd8c27f2` e `6f819043287b91c3067878e0d49050cf523f344a`: módulo de fila de progresso e testes unitários.
+- Commit Moku `ac542d8cf6c2cad649ebb248b49601b39b35bbd3`: MangaReader usa ProgressSaver, faz flush na mudança de capítulo/obra, mantém o flag `completed` e descarta a posição de retomada quando o capítulo já foi marcado como concluído.
+- Commit Moku `aaacf803519367fa94edd4881292f799abea93e2`: removido import direto do adaptador que deixou de ser usado.
+
+**Correção do modelo de zoom para pan**
+- Commit Moku `cced095d1f671ef5f7cd84d92acbe245d19e83ff`: `readerZoomLayout.ts` agora inclui um helper puro para compor transform e CSS zoom.
+- Commit Moku `b654dd8604f61d8ef916bc97f7870ca49cece7fe`: o cálculo de geometria do pan em `inspectGestures.ts` passa a considerar `getComputedStyle(.inspect-wrap).zoom`, compondo escala e translação com o transform efetivamente desenhado. Isso é necessário porque Single/Double do fork usam CSS `zoom`, ao contrário do `transform: scale()` do upstream.
+- Commit Moku `706dd3d05f22d8511f46ec12d1154cd8b5f77381`: testes unitários da composição CSS zoom/transform.
+- CI Desktop run `52883718957` no SHA `9ba0f941d3f2047b1a9d8c2632cf7ec4b09b7edb` falhou em Svelte/TypeScript somente nos mocks do ProgressSaver: os testes retornavam `Promise<void>`, enquanto o callback de produção estava tipado com `Promise<ReadingProgress>`. O tipo de injeção do módulo foi corrigido para `Promise<unknown>` sem relaxar o tipo do payload.
+- Commit Moku `760da68fcb9f949cce0260034e95dc3fdd42d42f`: correção do tipo de retorno do adaptador de teste.
+
+**Histórico de CI nesta continuação**
+- Desktop run `52883405741` no SHA `9513ca906049e77cc457a18a3bcfffa434e6b19c`: success (código de retenção Long Strip; anterior ao ProgressSaver).
+- Windows Rust run `52883405681` no mesmo SHA: cancelled após novo commit.
+- Desktop run `52883718957` no SHA `9ba0f941d3f2047b1a9d8c2632cf7ec4b09b7edb`: failure pelos cinco erros de retorno do mock descritos acima.
+- Windows Rust run `52883718946` nesse SHA: cancelled.
+- HEAD atual com correção do ProgressSaver e CSS zoom: `760da68fcb9f949cce0260034e95dc3fdd42d42f`. CI completo nesse SHA ainda pendente; consultar antes de declarar verde.
+- Nenhum Setup ou teste manual no Windows foi feito. PR #2 continua draft e não mesclada. Tsunagu recebeu somente este espelho documental; código backend não foi alterado.
+
+
+## Validação da revisão consolidada do leitor — resultado (30/12/2026)
+
+**HEAD de código avaliado:** Moku `690b3dfb7ecd9c6ec2fcbe0332d96965f6230b8d`; PR #2 permanece draft, aberta e não mesclada.
+
+**Moku Desktop Validation**
+- Run `52884412005` no HEAD exato `690b3dfb7ecd9c6ec2fcbe0332d96965f6230b8d`: workflow **success**.
+- Svelte/TypeScript diagnostics: success; Interface translation checks: success; Unit tests: success; Production frontend build: success.
+- Logs do passo de testes registram **618 testes, 618 pass, 0 fail**. Os novos testes de ProgressSaver cobrem flush antes da troca de capítulo, coalescência no mesmo capítulo, capítulo completo e limpeza da retomada; testes de pan cobrem CSS zoom e transform.
+
+**Windows Rust Validation**
+- Run `52884412020` no mesmo HEAD: o passo `Run Windows Rust unit tests` terminou com **success**.
+- Na última consulta do job, as etapas pós-teste (limpeza do cache/checkout) ainda apareciam em execução; não declarar o workflow inteiro encerrado até uma consulta final confirmar status/conclusion do run.
+
+**Correções integradas depois da validação intermediária**
+- ProgressSaver passou a receber a função de envio por injeção, evitando importar o adaptador Tsunagu no executor Node dos testes (commits `2f526b93bc64ca5d3e91fe156bf0c1db5ac7236e`, `998d30291f61305a87966794125f48e2dc9febd4`). O MangaReader mantém a chamada real ao Tsunagu.
+- `PageView` preserva o índice ativo quando apenas anexa o capítulo seguinte ao Long Strip; só troca capítulo-base reseta. Trim atualiza a raiz e recalcula índice após DOM tick (commit `b55667dc60edab1cbd8f2412ff25a1681e02ee96`).
+- O efeito de troca de capítulo rastreia também `activeManga.id`, garantindo flush quando a identidade da obra muda (commit `690b3dfb7ecd9c6ec2fcbe0332d96965f6230b8d`).
+
+**Aceite ainda pendente**
+- Nenhum Setup foi gerado e nenhum teste visual foi realizado no Windows do usuário.
+- O rollback de páginas não está declarado corrigido. Exigir validação manual do Long Strip atravessando 4+ capítulos, append automático no final, scroll para trás, trim/remoção, progresso e retomada; Single/Double com pan/zoom/wheel/RTL/LTR.
+- PR #2 continua draft. Tsunagu recebeu somente este espelho documental; código backend não foi alterado.
+
+
+## Candidato Moku Test 0.17.1 — artefato gerado e verificado (31/12/2026)
+
+Branch/PR:
+- Moku branch: work/windows-desktop.
+- Código do leitor previamente validado: 690b3dfb7ecd9c6ec2fcbe0332d96965f6230b8d.
+- Moku HEAD no build: 0aea6bb254629ce4c2cdee75e861f5921fa2deaa. O delta após o SHA funcional validado contém alterações de versão, workflow e documentação, sem alteração funcional do leitor.
+- PR #2: aberta, draft, não mesclada. Base work/windows-desktop.
+- Tsunagu: SHA 296015172b9d55404c51c20244ed03c43e743aa2, sem mudanças de backend nesta rodada.
+
+CI:
+- Moku Desktop Validation run 52897316109: success; Svelte/TypeScript, traduções, testes unitários e build de produção.
+- Unit tests: 618 pass, 0 fail.
+- Windows Rust Validation run 52897316069: success, incluindo Run Windows Rust unit tests.
+- Tsunagu CI run 52856369118 no SHA exato acima: success.
+
+Build Windows Test Installer:
+- Workflow run 52897308471 (#200): success.
+- Etapas aprovadas: validações exatas Moku/Tsunagu, checkout dos dois forks, Go, Rust, pnpm, Node, dependências, compilação backend Tsunagu, Java 21, Gradle, sandbox JAR, runtime Java reduzido, validação dos componentes, build desktop, validação do arquivo Setup e upload.
+- Tauri foi invocado com target x86_64-pc-windows-msvc e config src-tauri/tauri.windows.conf.json.
+- Produto/identificador: Moku Test / io.github.MokuProject.Moku.Test. Hooks usados: src-tauri/installer-hooks-test.nsh, macros vazias, sem encerramento global de processos ou alterações de firewall.
+
+Artefato verificado:
+- GitHub Actions artifact ID: 18303002278; retenção anunciada até 14/01/2027.
+- ZIP: Moku-Test-Windows-x64-0aea6bb254629ce4c2cdee75e861f5921fa2deaa.
+- Conteúdo exato (3 arquivos): BUILD-MANIFEST.txt, Moku-Test_0.17.1_x64-setup.exe, Moku-Test_0.17.1_x64-setup.exe.sha256.
+- Setup: 125.082.370 bytes.
+- SHA-256 recalculado: 9ea125dcae2c3d8014a763bdd7681016c9e0521473d0f61506ad26c50fe9b831; idêntico ao sidecar e ao manifesto.
+- O manifesto registra Moku SHA/CI runs e Tsunagu SHA/CI run.
+
+Observação de arquitetura:
+A inspeção estática do envelope NSIS mostra PE32/i386 (launcher). O workflow construiu explicitamente com target x86_64-pc-windows-msvc; o executável interno instalado não foi extraído/inspecionado separadamente nesta etapa. A validação definitiva da arquitetura do aplicativo e do comportamento real será feita no Windows.
+
+Aceite ainda pendente:
+O Setup existir e a CI estar verde não prova que a regressão de retorno/repetição de páginas foi resolvida. Próximo passo é o teste manual do usuário: Long Strip com 4+ capítulos, auto-append, fim/transição, scroll para trás, trim, progresso e retomada; Single/Double com página maior que viewport, pan/zoom/wheel, RTL/LTR, seek e retomada. A regra aprovada permanece: capítulo diferente começa na página 1; reabrir o mesmo capítulo retoma a posição. Não mesclar PR #2 antes do aceite.
+
+
+## Rejeição funcional do Moku Test 0.17.1 e correção inicial do leitor — 31/12/2026
+
+### Solicitação, decisão e baseline
+
+- Solicitação do usuário: corrigir primeiro o leitor Moku upstream 0.17 integrado ao fork, pois o Setup 0.17.1 mantém/piorou o retorno de páginas no Long Strip e a barra inferior fica cortada em janela não maximizada; só depois avançar para os recursos de extensões aceitos no teste do upstream 0.17.
+- Decisão explícita: prioridade reader-first substitui a prioridade extension-first de 29/12/2026; não fazer merge amplo, não atualizar `main`, upstream, branches estáveis, PRs ou dados locais; PR experimental permanece draft e sem merge. Pesquisa Global segue fora do escopo aprovado.
+- Repositórios: `mYagoSec/Moku-Next` e `mYagoSec/Tsunagu-Next`.
+- Branch de trabalho isolada: `work/windows-desktop`.
+- Moku HEAD inicial deste bloco: `3d24b1db2e5f91545a83916d8ff5d0bb0392ccb0`; Moku base estável então registrada: `work/windows-desktop` `986db9536f0320a7607a74112d44a56511a82cec`.
+- Tsunagu HEAD inicial: `df7f75bb86ed5965e2c0fcbaac77fe514e22b1d7`; não houve alteração funcional do backend nesta atividade.
+- Upstream Moku 0.17.0 consultado no SHA `6f758488e7a35f3d4c73833fbff3936e0e3f180b`.
+- PR Moku #2: aberta, draft, base `work/windows-desktop`, sem merge.
+
+### Documentação consultada
+
+- `DOCUMENTATION_INDEX.md` do Moku, blob `9dca5f6ebe8fb6a62692860a75bce29dd7e32f55`; índice canônico do conjunto Moku/Tsunagu. Não existe índice paralelo no Tsunagu e não foi criado.
+- Handoffs/contexto/matriz/feedback/ADR-0001 em ambos os forks; READMEs do Moku e Tsunagu e CONTRIBUTING do Moku.
+- Auditorias Moku: `docs/audits/1 SUWAYOMI_FULL_ARCHITECTURE_AUDIT.md` blob `153d76c752d054679eaf2c87f8aadd8215dc04d4`; `docs/audits/2 MOKU_TSUNAGU_FULL_ARCHITECTURE_AUDIT.md` blob `165208d0266d8a92ba1d1f71f545b17802274213`; `docs/audits/3 SUWAYOMI_MOKU_TSUNAGU_CORRELATION.md` blob `23e80a8a54b045b0fe17d03de18957c10bfa8ce5`.
+- Também consultados: `docs/MOKU_TEST_DIAGNOSTICS_2026-12-30.md`, `docs/EXTENSION_PORTABILITY_AND_MULTILINGUAL_SOURCE_PLAN_2026-12-30.md`, `docs/READER_NAVIGATION_REGRESSION_2026-12-30.md` blob `d92786bd6eb603bc49a3b52125a7eb4fb43cb7c4`, `docs/READER_RELIABILITY_CONTINUITY_2026-12-29.md`, `docs/BUILD_VERSIONING_POLICY.md`, `docs/UPSTREAM_017_INTEGRATION_REVIEW_2026-12-30.md` blob `d488680a5b8d1524cf8dfd2bb2cc004886d38813` e `docs/UPSTREAM_017_USER_ACCEPTANCE_2026-12-30.md` blob `0745e2ee3d393c718412728becf543ee6bf6f236`.
+- Estado compartilhado antes da atualização: `CURRENT_HANDOFF.md`, `PROJECT_CONTEXT.md`, `PROJECT_READINESS_MATRIX.md`, `USER_FEEDBACK_AND_REMEDIATION_PLAN.md`, `docs/EXECUTION_LOG.md`, `docs/READER_NAVIGATION_REGRESSION_2026-12-30.md` e documentos de aceitação/revisão foram comparados entre os forks. As cópias de continuidade compartilhadas citadas foram idênticas. ADR-0001 mantém divergência histórica entre cópias e não foi alterado porque esta tarefa não toma nova decisão sobre identidade de extensões.
+
+### Verificação do Setup 0.17.1 reprovado funcionalmente
+
+- Moku Desktop Validation run `52897316109`, SHA `0aea6bb254629ce4c2cdee75e861f5921fa2deaa`: success; 618 testes passaram.
+- Windows Rust Validation run `52897316069`: success.
+- Tsunagu CI run `52856369118`, SHA `296015172b9d55404c51c20244ed03c43e743aa2`: success.
+- Windows Test Installer run `52897308471`, artifact `18303002278`: Setup `Moku-Test_0.17.1_x64-setup.exe`, 125.082.370 bytes, SHA-256 `9ea125dcae2c3d8014a763bdd7681016c9e0521473d0f61506ad26c50fe9b831`.
+- O usuário testou este Setup e reprovou a aceitação funcional: rollback/repetição de páginas continua e foi percebido com mais frequência; barra inferior é cortada com janela não maximizada. CI/build/artefato válido não constituem aceite do leitor.
+
+### Investigação e evidências no código
+
+- Comparado o leitor do Moku upstream SHA `6f758488e7a35f3d4c73833fbff3936e0e3f180b` com o Moku fork na branch experimental SHA `3d24b1db2e5f91545a83916d8ff5d0bb0392ccb0` e a base `work/windows-desktop` SHA `986db9536f0320a7607a74112d44a56511a82cec`.
+- `src/lib/components/media/manga/viewer/LongstripViewer.svelte`: na build 0.17.1, `captureAnchor()`, `restoreAnchor()` e `cancelPendingAnchorRestore()` eram no-op. `loadPage` inseria a imagem após resolver URL, sem decode prévio das dimensões; a proporção real era atualizada no `onload`. A base anterior do fork executava `Image.decode()`, reservava a proporção real antes de inserir a imagem e preservava a página sob a read-line.
+- `src/lib/components/media/manga/PageView.svelte`: o índice ativo usava regra inline de lower-bound/nearest-center. Reutilizar exatamente a mesma regra para selecionar a âncora evita preservar uma página diferente daquela que controla o progresso.
+- `src/lib/components/media/manga/ReaderProgressBar.svelte`: a barra inferior usava `width: min(1320px, calc(100vw - var(--sp-8)))`; a raiz do leitor pode estabelecer containing block por transform, portanto a largura global do viewport não representa necessariamente a janela/contêiner efetivo.
+- Hipótese, não conclusão: a alteração tardia de altura das páginas pode mover a página que cruza a linha de leitura e produzir saltos/retorno visual. Só teste integrado e reprodução real podem confirmar causalidade.
+
+### Alterações funcionais no Moku
+
+Commit `7932af56fbad07a370e79477aaa4c6a40bc74ce7` — [Fix: Restore Long Strip Layout Anchoring and Responsive Progress Bar](https://github.com/mYagoSec/Moku-Next/commit/7932af56fbad07a370e79477aaa4c6a40bc74ce7). Atualização da branch realizada como fast-forward com expected parent SHA `3d24b1db2e5f91545a83916d8ff5d0bb0392ccb0`; não foi usado force.
+
+Arquivos:
+- `src/lib/components/media/manga/viewer/LongstripViewer.svelte`: restaura pré-decode das imagens e aplica a proporção antes de mostrar; reintroduz `ScrollAnchorCoordinator`/captura/restauração pela página sob read-line; usa a mesma regra sem histerese do PageView; cancela âncora pendente em navegação/scroll manual, troca de capítulo e cleanup; mantém keys estáveis `chapterId + localIndex`, janela limitada, retries e guards da integração.
+- `src/lib/components/media/manga/PageView.svelte`: usa `findReadLineSlotIndex` para compartilhar exatamente a regra de página ativa com a âncora.
+- `src/lib/components/media/manga/ReaderProgressBar.svelte`: barra inferior passa a limitar left/right ao containing block/contêiner do leitor, com margens e máximo 1320px, eliminando o cálculo baseado em `100vw`.
+
+GitHub API operações executadas sem shell local: criar blobs, criar tree baseado no tree `0f9b31c35c50bb914438e0da482063807ca9b34c`, criar commit com parent `3d24b1db2e5f91545a83916d8ff5d0bb0392ccb0` e atualizar somente a branch experimental com expected SHA. Tree do commit `07646f647e476bd68c906388add65a48fb1a8fe3`. Blobs funcionais: LongstripViewer `6e417da124ec5b5edfb4ea3a9a18ee996d35dd69`; PageView `036e288f5e7f482d047b5654febbb37bb2093541`; ReaderProgressBar `4cd5a60b0051531e28ad57db4670a4094c8e08b8`.
+
+### Testes, CI e limitações
+
+- Validação estrutural dos três blobs recém-criados pelo GitHub: confirmou remoção dos stubs no-op, presença de pré-decode, captura/restauração de âncora, cancelamento em scroll manual, função compartilhada de seleção e ausência do cálculo de largura `100vw` na barra inferior.
+- Moku Desktop Validation run `52920742286`: queued no commit `7932af56fbad07a370e79477aaa4c6a40bc74ce7` no momento desta entrada.
+- Moku Windows Rust Validation run `52920742289`: queued no mesmo SHA.
+- Testes locais `pnpm check`, `pnpm test`, build frontend/Tauri: não executados nesta sessão; nenhum checkout local disponível nesta execução.
+- Teste visual Windows, sessão de 4+ capítulos, auto-append, scroll reverso, trim, troca de capítulo, retomada e redimensionamento de janela: pendentes.
+- Nenhum Setup novo foi produzido, nenhum artefato novo foi publicado e nenhum dado/backup local, banco, extensão de terceiros, `main`, upstream, branch estável ou PR foi modificado/mesclado.
+- Tsunagu recebeu apenas a cópia documental compartilhada; não houve commit de código no backend.
+- Próxima ação: aguardar/consultar os dois runs no SHA exato; corrigir eventuais falhas; depois executar os testes visuais/funcionais Windows antes de declarar resolução e antes de iniciar o port das melhorias de extensões.
+
+
+## Resultado dos workflows no SHA 7932af5 — 31/12/2026
+
+- Moku Desktop Validation run `52920742286`, commit `7932af56fbad07a370e79477aaa4c6a40bc74ce7`: workflow success. Job `Frontend check, tests and static build` (`163839942055`) passou Svelte/TypeScript diagnostics, interface translation checks, unit tests e production frontend build. Log de teste: `tests 618`, `pass 618`; sem falhas reportadas.
+- Windows Rust Validation run `52920742289`, mesmo commit: workflow success. Job `Windows Tauri library tests` (`163839942518`) terminou `13 passed; 0 failed`.
+- Os workflows foram consultados novamente após o estado queued inicial; ambos agora estão `completed/success`.
+- Não foi executado teste visual/funcional do aplicativo no Windows do usuário. Não foram testados Long Strip 4+ capítulos, late image decode em sessão real, auto-append, retorno manual, trim, retomada, nem layout da barra em janela redimensionada. Nenhum Setup novo foi gerado. Portanto, o patch passou CI, mas o bug ainda não pode ser declarado corrigido.
+
+
+## Commits de sincronização documental e conferência das cópias — 31/12/2026
+
+- Moku documentação inicial: commit `9f2600a3ee5f0c04083bcf7182010ece66e6e6a2` (fast-forward de parent `7932af56fbad07a370e79477aaa4c6a40bc74ce7`), atualizou `CURRENT_HANDOFF.md`, `PROJECT_CONTEXT.md`, `PROJECT_READINESS_MATRIX.md`, `USER_FEEDBACK_AND_REMEDIATION_PLAN.md`, `docs/EXECUTION_LOG.md`, `docs/READER_NAVIGATION_REGRESSION_2026-12-30.md`, `docs/UPSTREAM_017_INTEGRATION_REVIEW_2026-12-30.md` e o índice canônico `DOCUMENTATION_INDEX.md`.
+- Tsunagu espelho documental: commit `6caa7b2cb904b76624ce5822e2e0577b55f84ac1` (parent `df7f75bb86ed5965e2c0fcbaac77fe514e22b1d7`), atualizou as sete cópias compartilhadas; sem alterações funcionais do backend.
+- Após confirmação dos workflows, Moku commit `f8e15dd8fe298ddf7d66367cfad8633536526f3b` e Tsunagu commit `2dd59f6134964c09816eb33866452d093edec078` registraram o resultado 618/618 frontend e 13/13 Rust nos documentos compartilhados. Ambos foram fast-forward com expected parent SHA.
+- Comparação pós-commit dos blobs confirmou igualdade byte a byte entre os forks para `CURRENT_HANDOFF.md`, `PROJECT_CONTEXT.md`, `PROJECT_READINESS_MATRIX.md`, `USER_FEEDBACK_AND_REMEDIATION_PLAN.md`, `docs/EXECUTION_LOG.md`, `docs/READER_NAVIGATION_REGRESSION_2026-12-30.md`, `docs/UPSTREAM_017_INTEGRATION_REVIEW_2026-12-30.md` e `docs/UPSTREAM_017_USER_ACCEPTANCE_2026-12-30.md`.
+- `DOCUMENTATION_INDEX.md` permanece somente no Moku como índice canônico único; atualizado no commit `9f2600a3ee5f0c04083bcf7182010ece66e6e6a2`. Não houve criação/remoção/renomeação de Markdown; contagens catalogadas mantidas.
+- ADR-0001 tem divergência histórica entre Moku e Tsunagu (os snapshots não são cópias byte a byte idênticas). Não foi reescrito nesta etapa de leitor, pois nenhuma decisão sobre identidade/migração de extensões foi tomada; o index já identifica a diferença para revisão quando esse assunto voltar a ser trabalhado.
+
+
+## Comparação estrutural adicional do reader tree — 31/12/2026
+
+- Consultados recursivamente os Git trees do Moku upstream `6f758488e7a35f3d4c73833fbff3936e0e3f180b` e do fork (tree da correção `07646f647e476bd68c906388add65a48fb1a8fe3`), filtrando `src/lib/components/media/manga/` e reader state.
+- Resultado: 33 entradas upstream e 51 no fork, incluindo diretórios. Único arquivo-fonte do upstream sem caminho equivalente no fork: `lib/pageTurn.svelte.ts`. Inspecionada a função correspondente no fork `PageView.svelte`: `runPeelAnim` e `runSpreadPeelAnim` executam animação single/spread diretamente, usando `peelGeometry`, `easeOutCubic`, `PEEL_MS` e `FLIP_MS`; por isso não se adicionou o helper como arquivo duplicado.
+- O fork tem 19 helpers/testes adicionais sem caminho correspondente no upstream: chapterStartPolicy, pageGroups, pageNormalization, progressSaver tests, readerTransitionGuard, readerZoomLayout, scrollHandler, seekActivation, stripAppendGuard, stripLoadWindow e zoomHelpers. Existem 22 caminhos compartilhados com hashes/content diferente, incluindo componentes e lógica de reader. Diferenças requerem revisão funcional; não são automaticamente ausências.
+- Esta inspeção é estrutural e direcionada, não é uma auditoria completa de paridade funcional. Nenhum código funcional foi alterado por este passo; continua pendente validação real do leitor no Windows.
+
+
+## Segunda correção experimental de rollback: ordem síncrona do trim — 31/12/2026
+
+### Investigação e evidência
+
+- Consultado upstream Moku `PageView.svelte` no SHA `6f758488e7a35f3d4c73833fbff3936e0e3f180b`, linhas 145–180. Upstream remove chunks e chama `strip.notifyScrollCenter(rebasedIndex)` dentro do callback síncrono de `holdInPlace`; o helper depois aguarda `tick()` e ajusta o scroll físico.
+- Consultado fork Moku `PageView.svelte` antes do patch, blob `036e288f5e7f482d047b5654febbb37bb2093541`, linhas 201–234. A remoção ocorria no callback, mas rebase de `lastCenterIdx`, atualização de `lastTrackedPage/Chapter` e `notifyScrollCenter` eram adiados para `.then()` pós-`tick()`.
+- Histórico dos commits que introduziram a adaptação: `61dbb338d52faaff62dd111c78770d9fbcfdab50` (port bounded trim), `9513ca906049e77cc457a18a3bcfffa434e6b19c` (rebase pós-tick), `b55667dc60edab1cbd8f2412ff25a1681e02ee96` (identidade de raiz ao append/trim).
+- A diferença temporal poderia reaplicar um índice calculado antes da remoção depois que a lista/DOM já mudou. Plausível para rollback perto de auto-append/trim; não é causa raiz confirmada.
+
+### Alteração
+
+Moku commit `ccfcffd8e99c02c3f78c305769f20bf19fd1aa51` — [Fix: Rebase Long Strip trim index before layout restoration](https://github.com/mYagoSec/Moku-Next/commit/ccfcffd8e99c02c3f78c305769f20bf19fd1aa51). Parent `dda3251efe0750bc01d8af49782dfa290361027d`; branch `work/windows-desktop`; force não utilizado; expected parent verificado.
+
+Arquivo alterado:
+- `src/lib/components/media/manga/PageView.svelte`: captura a página lógica atual antes do trim; dentro do callback síncrono atualiza raiz/chunks, índice rebaseado, tracking local por capítulo/página e notifica o novo centro. Removida a mutação lógica adiada no `.then()`; `LongstripViewer.holdInPlace` continua compensando somente a posição física depois do DOM tick.
+
+Blob novo `378aded12094bde1bebb578644525edd370bef53`; tree `f893f0a29199ffb3ac82f3c0ceee9edbcd772326`.
+
+### Testes e limites
+
+- Inspeção estrutural do patch confirmou um único arquivo funcional alterado e a mudança de ordenação descrita.
+- Nenhum teste local ou teste funcional de aplicativo foi executado nesta etapa.
+- CI ainda não tinha criado runs para o novo SHA no momento do commit; consultar Actions depois.
+- O patch depende de CI e de teste manual no Windows: 4+ capítulos, auto-append, trim repetido, scroll para trás/frente durante mudanças, capítulo atual/progresso, retomada e barra inferior em janela redimensionada.
+- Nenhum Setup novo foi produzido; nenhum merge, alteração upstream, main, branch estável, banco, backup ou dado local.
+
+
+## Resultado da CI da correção de ordem do trim — 31/12/2026
+
+- Moku Desktop Validation run `52922514808`, commit `ccfcffd8e99c02c3f78c305769f20bf19fd1aa51`, job `163845786383`: success. Svelte/TypeScript: 0 erros e 41 warnings; checks de tradução passaram; unit tests `618` / `618` passaram; production frontend build passou.
+- Windows Rust Validation run `52922514773`, mesmo SHA, job `163845786647`: success; `13 passed; 0 failed`.
+- O patch de trim foi submetido a CI por PR; os dois workflows completaram com sucesso no SHA exato. Não houve novo teste local, visual ou funcional do usuário.
+- Nenhum Setup novo foi gerado; o rollback permanece aberto até teste Windows no Long Strip com append/trim, navegação manual e retomada. A responsividade da barra inferior também depende de validação visual.
+
+
+## Identificação final dos commits de sincronização documental — 31/12/2026
+
+- Moku: commit documental `6bb6025f7f35574ae954d94d3923decec5cb5eb9` — registra a segunda diferença temporal de trim e a CI concluída no SHA de código `ccfcffd8e99c02c3f78c305769f20bf19fd1aa51`.
+- Tsunagu: espelho documental `b85d8e5fe7400149331f82cd2d7057dc6a9f3147`; nenhuma alteração funcional no backend.
+- Ambos são commits encadeados por fast-forward sobre os respectivos heads anteriores. O commit de código do leitor está na ancestralidade Moku; a PR #2 continua draft, sem merge.
+- Conferência após a sincronização: os documentos compartilhados recebem os mesmos blobs Git nos dois forks. O índice canônico continua apenas no Moku e não foi necessário mudar seus caminhos/totais.
+
+
+## Reserva e preparação do candidato Moku Test 0.17.2 — 31/12/2026
+
+### Estado inicial e decisão de versionamento
+- Branch Moku: `work/windows-desktop`, SHA inicial `bb59c3c98650aa377724afb535de22fac7e7b93a`.
+- Branch Tsunagu usada pelo instalador: `work/windows-desktop`, SHA `296015172b9d55404c51c20244ed03c43e743aa2`; CI aprovado em run `52856369118`.
+- Moku Desktop Validation run `52924244436`, SHA `bb59c3c98650aa377724afb535de22fac7e7b93a`: success; 622/622 testes, 0 erros Svelte/TypeScript (41 warnings), traduções e build de produção passaram.
+- Windows Rust Validation run `52924244350`, mesmo SHA: success; 13/13 testes Rust passaram.
+- Versão anterior `0.17.1` foi entregue e reprovada funcionalmente; versão consumida conforme `docs/BUILD_VERSIONING_POLICY.md`. Reservado PATCH exclusivo `0.17.2`.
+
+### Arquivos versionados
+- `package.json`: 0.17.1 → 0.17.2.
+- `src-tauri/tauri.conf.json`: 0.17.1 → 0.17.2.
+- `src-tauri/Cargo.toml` e a entrada do pacote Moku em `src-tauri/Cargo.lock`: 0.17.1 → 0.17.2.
+- `nix/versions.nix` e `packaging/moku/PKGBUILD`: versão Moku 0.17.2.
+- `.github/workflows/windows-test-build.yml`: comentário/identificação do candidato 0.17.2 alterado deliberadamente para disparar somente o instalador Setup no branch experimental; o workflow continua exigindo CI no SHA Moku exato e CI no SHA Tsunagu exato.
+- `src/lib/components/settings/sections/AboutSettings.svelte` já usa `platformService.getVersion()`; não foi inserida versão hardcoded no About.
+
+### Artefato
+No momento desta entrada, a mudança de versão/workflow está sendo preparada para o commit de candidato; ainda não existe Setup 0.17.2 nem SHA-256. A versão só ficará definitivamente consumida se o workflow produzir o Setup. Após o run, registrar Moku SHA, Tsunagu SHA, workflow/run, artefato, tamanho e SHA-256 na política antes de entregar.
+
+
+## Setup Moku Test 0.17.2 gerado e verificado — 31/12/2026
+
+### Objetivo e estado inicial
+
+- Objetivo: produzir somente um Setup Windows x64 para retestar os ajustes do leitor, depois do CI do código no SHA exato.
+- Moku branch `work/windows-desktop`: SHA inicial `bb59c3c98650aa377724afb535de22fac7e7b93a`; versão anterior `0.17.1` consumida/reprovada pelo usuário.
+- Tsunagu branch `work/windows-desktop` pinada para o empacotamento: `296015172b9d55404c51c20244ed03c43e743aa2`, CI run `52856369118` success.
+- Versão exclusiva reservada: `0.17.2`. Arquivos de versão Moku atualizados: `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, entrada do pacote Moku em `src-tauri/Cargo.lock`, `nix/versions.nix`, `packaging/moku/PKGBUILD`. O About usa `platformService.getVersion()`; sem versão hardcoded.
+- Moku commit de preparação: `ec582d6fda1347aca4c7f9a31cb616e6e88227d7`, parent `bb59c3c98650aa377724afb535de22fac7e7b93a`. Tsunagu commit documental de sincronização: `724a732cf1d997df7213d1885c3ebcc4d03efd24`, parent `e9d35a4854f91589231f5af02ee9722105c2401e`; sem mudanças funcionais do backend.
+- A versão `0.17.2` foi consumida porque um Setup foi efetivamente criado. Qualquer rebuild exige novo PATCH; próximo candidato `0.17.3`.
+
+### CI e workflow de empacotamento
+
+- Moku Desktop Validation run `52924748717`, SHA `ec582d6fda1347aca4c7f9a31cb616e6e88227d7`, job `163853064825`: success; Svelte/TypeScript sem erros (41 warnings em 14 arquivos), i18n passou, testes `622` / `622` passaram, build frontend de produção passou.
+- Windows Rust Validation run `52924748716`, mesmo SHA, job `163853064503`: success; `13 passed; 0 failed`.
+- Tsunagu CI run `52856369118`, SHA `296015172b9d55404c51c20244ed03c43e743aa2`: success (evento pull_request).
+- Windows Test Installer run `52924743080`, SHA `ec582d6fda1347aca4c7f9a31cb616e6e88227d7`: success. Etapas passaram: pinagem/checkout de Moku e Tsunagu; CI exato Moku/Tsunagu; instalação de toolchains; `pnpm install --frozen-lockfile`; build Go do backend Tsunagu; Gradle `shadowJar -x test`; `jlink` e verificação do runtime Java; validação dos componentes staged; Tauri Windows x64 NSIS build; conferência de versões, manifesto e SHA-256; validação do payload; upload do artefato.
+
+### Artefato e verificação independente
+
+- Artifact id `18314685385`, nome `Moku-Test-Windows-x64-ec582d6fda1347aca4c7f9a31cb616e6e88227d7`, ZIP `124824872` bytes, SHA-256 `ebdae4a47bed5b476cb930c35cccf27fb2e43a68143af3455833fc8f4cdeefb9`; retenção até 14/01/2027 07:55 UTC.
+- Conteúdo do ZIP validado: exatamente `BUILD-MANIFEST.txt`, `Moku-Test_0.17.2_x64-setup.exe`, `Moku-Test_0.17.2_x64-setup.exe.sha256`.
+- Setup: `Moku-Test_0.17.2_x64-setup.exe`, `125088147` bytes.
+- SHA-256 no manifesto e sidecar: `b0e4f4dc3847c39abdb3bab6753992f5d7a9ea5edb76b788fd6ac816a7f995c3`. Recalculado independentemente após extração para `/mnt/data/Moku-Test_0.17.2_x64-setup.exe`; resultado idêntico.
+- SHA-256 independente do ZIP materializado em `/mnt/data/Moku-Test-Windows-x64-ec582d6fda1347aca4c7f9a31cb616e6e88227d7.zip`: `ebdae4a47bed5b476cb930c35cccf27fb2e43a68143af3455833fc8f4cdeefb9`, coincide com o digest do artifact informado pelo GitHub.
+- Comandos de inspeção executados:
+  - `unzip -l /mnt/data/Moku-Test-Windows-x64-ec582d6fda1347aca4c7f9a31cb616e6e88227d7.zip` — confirmou os três arquivos esperados.
+  - `unzip -p /mnt/data/Moku-Test-Windows-x64-ec582d6fda1347aca4c7f9a31cb616e6e88227d7.zip BUILD-MANIFEST.txt` — manifesto confere versão, SHAs, runs, nome e hash.
+  - `unzip -p /mnt/data/Moku-Test-Windows-x64-ec582d6fda1347aca4c7f9a31cb616e6e88227d7.zip Moku-Test_0.17.2_x64-setup.exe.sha256` — sidecar contém o hash esperado.
+  - `unzip -p /mnt/data/Moku-Test-Windows-x64-ec582d6fda1347aca4c7f9a31cb616e6e88227d7.zip Moku-Test_0.17.2_x64-setup.exe > /mnt/data/Moku-Test_0.17.2_x64-setup.exe` — extraiu o Setup.
+  - `sha256sum /mnt/data/Moku-Test-Windows-x64-ec582d6fda1347aca4c7f9a31cb616e6e88227d7.zip` e `sha256sum /mnt/data/Moku-Test_0.17.2_x64-setup.exe` — hashes independentes iguais ao artifact digest e sidecar.
+  - `stat -c '%n %s bytes' /mnt/data/Moku-Test_0.17.2_x64-setup.exe` — `125088147` bytes.
+- Não foram executados testes locais `pnpm check`, `pnpm test`, `cargo test` nem testes visuais no computador do usuário nesta etapa; as validações automatizadas ocorreram nos workflows citados.
+- Nenhuma release/tag foi publicada; nenhum dado local, banco, backup, extensão de terceiros, upstream, `main` ou branch estável foi alterado. PR #2 permanece draft e sem merge.
+
+### Estado final e próximo passo
+
+- Artefato: gerado; manifesto validado; conteúdo do ZIP confirmado; SHA-256 independentemente verificado.
+- Leitor: **não declarado corrigido**. O Setup precisa de validação manual: Long Strip com 4+ capítulos, auto-append, trim repetido, rolagem reversa durante carregamento/trim, sequência sem páginas repetidas, capítulo diferente começa na página 1, retomada do mesmo capítulo e rodapé em janela redimensionada/restaurada com `readerContainerized`.
+- Somente depois do aceite funcional do leitor iniciar as melhorias de extensões aprovadas em `docs/UPSTREAM_017_USER_ACCEPTANCE_2026-12-30.md`. Pesquisa Global continua fora do escopo.
+
+
+## Commits que registram o candidato 0.17.2 e a conferência documental — 31/12/2026
+
+- Moku commit de documentação do candidato/artefato: `7783f5aa731882481ecb31d6b3468418b08bbf25`, parent `ec582d6fda1347aca4c7f9a31cb616e6e88227d7`.
+- Tsunagu espelho documental correspondente: `149d77ac2b0b7fc9ffa9fa55cd9d96cb5fe22952`, parent `724a732cf1d997df7213d1885c3ebcc4d03efd24`.
+- Os dois commits atualizaram as mesmas seis cópias compartilhadas: `CURRENT_HANDOFF.md`, `PROJECT_READINESS_MATRIX.md`, `USER_FEEDBACK_AND_REMEDIATION_PLAN.md`, `docs/READER_NAVIGATION_REGRESSION_2026-12-30.md`, `docs/UPSTREAM_017_INTEGRATION_REVIEW_2026-12-30.md` e `docs/EXECUTION_LOG.md`. Os blobs Git foram conferidos iguais após o push.
+- `docs/BUILD_VERSIONING_POLICY.md` permanece canônico somente no Moku e foi atualizado no commit Moku `7783f5aa731882481ecb31d6b3468418b08bbf25` com a linha do Setup 0.17.2, SHA e situação consumida/aguardando aceite. `DOCUMENTATION_INDEX.md` não precisou de atualização: nenhum Markdown foi criado, renomeado ou removido.
+
+
+## 31/12/2026 — consolidação da documentação compartilhada
+
+- Solicitação do usuário: autorizar limpeza documental após confirmar o download dos snapshots completos dos dois repositórios.
+- Branches trabalhadas: Moku e Tsunagu, work/windows-desktop. Nenhum código funcional foi alterado.
+- Centralizada a documentação comum no repositório Moku; o Tsunagu passou a manter encaminhamentos curtos, README e NOTICE locais.
+- Reduzidos handoff, contexto permanente, readiness matrix e plano de feedback; criado plano staged do upstream 0.17, inventário investigativo de possíveis perdas e backlog futuro.
+- As versões integrais anteriores e a variante histórica do ADR do Tsunagu foram preservadas em docs/archive/2026-12-31. Um export de conversa foi preservado; a cópia idêntica exceto pelo horário de exportação foi removida.
+- Nenhum Setup foi gerado, nenhum dado local foi acessado e nenhuma mudança de código, main, upstream, PR ou branch estável foi feita nesta limpeza.
+
+
+## 31/12/2026 — verificação final da centralização documental
+
+- Commit de limpeza Moku: c65841e1cd29f36c2f1476fbcd84a472d0be2f34.
+- Commit de limpeza Tsunagu: 8122dcb3981fb39921c6fdca00e929cc17c45450.
+- Validação GitHub após os commits: Moku contém 37 arquivos Markdown, incluindo os arquivos históricos preservados; Tsunagu contém 4 arquivos Markdown: README.md, NOTICE.md, DOCUMENTATION_INDEX.md e CURRENT_HANDOFF.md.
+- A documentação extensa compartilhada está centralizada no Moku; no Tsunagu restam somente os encaminhamentos para a fonte canônica. Nenhuma referência relevante no README do Tsunagu apontava para os documentos removidos.
+- Os 12 documentos comuns que eram byte a byte idênticos deixaram de ser duplicados no Tsunagu. O ADR-0001 dos dois repositórios era diferente; a versão específica do Tsunagu foi preservada no arquivo histórico do Moku.
+- Os dois exports de conversa eram iguais em todo o conteúdo exceto o horário de exportação na linha 6; um foi preservado em docs/archive/2026-12-31/CHAT_EXPORT_CONVERSA_1.md e os dois arquivos da raiz foram removidos.
+- As versões completas anteriores do handoff, contexto, readiness, feedback e prompts foram arquivadas antes de substituição. Nenhum código funcional foi alterado.
+
+
+## 31/12/2026 — port do controlador oficial PageTurn (Moku 0.17)
+
+### Escopo e referência
+- Etapa ativa: substituição staged do leitor pelo Moku oficial 0.17. Nenhuma alteração foi feita na branch estável.
+- Upstream consultado: `moku-project/Moku`, release SHA `6f758488e7a35f3d4c73833fbff3936e0e3f180b`.
+- Moku branch: `work/windows-desktop`. Tsunagu branch: mesma nomeação; nenhum arquivo funcional do Tsunagu foi alterado nesta fatia.
+
+### Alterações
+- Adicionado `src/lib/components/media/manga/lib/pageTurn.svelte.ts` com o conteúdo funcional do arquivo oficial upstream; blob `ceda2a213bf1aa8aadcd54bd6ccbcfa220d5f1e8`.
+- Atualizado `src/lib/components/media/manga/PageView.svelte`: o estado de animação passou a ser propriedade da classe oficial `PageTurn`; Single chama `peelTo`, Double/boundary chamam `flip`; remoção dos loops RAF inline duplicados; cleanup por capítulo chama `turn.reset()`.
+- Preservados: cálculo/ordem de spreads, URLs resolvidas do servidor, cache/decode, chave `pageGroupSourceKey` com identidade da obra/capítulo, guards de transição, e contratos do Tsunagu. Não foi feita troca de identidade de source/chapter nem alteração da API GraphQL.
+- Arquivos de código: apenas `PageView.svelte` e o novo `pageTurn.svelte.ts`.
+
+### Commits
+- Moku port funcional: `475977f8d67fef446eac529a7cf3a1948f3d583e` (parent `93f18ea8db7b74210559a1a3ea8bafccb1c25ac0`).
+- Moku limpeza de resets duplicados: `708ef8da0ff245aee0ff196a1644934a2cc5ca5c` (parent `475977f8d67fef446eac529a7cf3a1948f3d583e`). HEAD atual da fatia.
+- PR Moku #2 permanece open/draft, base `work/windows-desktop`; sem merge.
+
+### Validação automatizada no SHA exato `708ef8da0ff245aee0ff196a1644934a2cc5ca5c`
+- Moku Desktop Validation run `52945154449` (#1568): completed/success. Diagnósticos Svelte/TypeScript, traduções, testes unitários e build frontend de produção passaram.
+- Windows Rust Validation run `52945154458` (#467): completed/success. Testes Rust: `13 passed; 0 failed`.
+- Os logs dos jobs foram consultados. Não foram executados testes locais, visuais ou runtime no computador do usuário nesta fatia.
+- Falha intermediária: a primeira tentativa de gerar o diff via script não encontrou um bloco de import por diferença de indentação; nenhum blob/ref foi alterado por essa tentativa. Uma segunda validação do script também detectou variáveis de animação remanescentes; nenhum commit foi feito por essa tentativa. A terceira execução realizou o port; revisão do diff encontrou resets adjacentes redundantes, removidos no commit de limpeza. CI final passou após a limpeza.
+
+### Resultado e limites
+- Estado: **fatia PageTurn implementada e CI aprovada**, não leitor completo.
+- Sem Setup 0.17.3 nesta etapa; versão não foi consumida por build. Sem teste manual ou aceite do usuário.
+- Próximo trabalho: continuar comparação funcional do restante do reader tree (MangaReader, PageView, viewers, chapter/page loading, settings/controls, state, novels) e seus contratos de fonte/capítulo/progresso/retomada; preservar as adaptações source-scoped e guards do fork. Etapa 2 Biblioteca bloqueada até aceite manual do leitor.
+- Nenhuma alteração em `main`, upstream, branch estável, banco real, backup, instalação normal, extensão de terceiros, nem merge de PR.
+
+
+## 31/12/2026 — port de novels e alinhamento de progresso/proveniência do leitor
+
+### Implementação do leitor de novels
+- Moku commit `1972a74f2ee6b8f0866868ec899364b143d5fb66` (parent `836a82344cdc7d351da45f33f5781d5ba17c9120)): portou `src/lib/components/media/novel/lib/novelPages.svelte.ts` do upstream e integrou a API na `NovelReader.svelte`; substituiu os cálculos inline de página/coluna. Também adicionou retenção de segmentos até dois capítulos antes/depois do capítulo visível e compensação da posição visual durante trim.
+- A primeira Desktop Validation run `52945786231` do SHA `1972a74f...` falhou em um erro TS: uma referência inline remanescente a `along()` ao calcular o fim da seção. O erro foi corrigido no commit `d3cf7fe0017cd1ce4b3057b6f749cb7af89da6d0` (parent `1972a74f...`), chamando `pages.along()`.
+- Moku Desktop run `52945915806` e Windows Rust run `52945915846`, SHA `d3cf7fe...`: ambos success; diagnostics, traduções, testes, build e 13/13 Rust.
+ 
+### Progresso e identidade exata
+- Commit `9b9652aa09f47be6a57e2265df9800f6a33014c2`: acrescentou `readingProgress` ao modelo interno de Chapter e fez `series.mapChapter` preservar o progresso fornecido pelo DataLoader por capítulo. `NovelReader.loadInitial()` agora encontra o progresso pelo ID persistido exato do capítulo, removendo a consulta media-wide `tsunagu.readingProgress(mediaId)`.
+- Commit `b77a47bf21bfddc6a801ef746bc99eb7b09e4932`: ao concluir a gravação shared de progresso, atualiza a cache source-scoped do capítulo correspondente.
+- Commit `bfe81748dc5ff9fe52a856ed819fab2984c52982`: corrige a identificação de source/lang no overlay de erro do PageView; a seleção passa pelo `selectReaderMediaSource` e pelo `Chapter.sourceId` exato, em vez de assumir active/first source.
+- Commit `6d2558c300ae863c0e923c92fc15da5ad405cd9a`: aplica a mesma atualização de cache no ProgressSaver do MangaReader.
+- Commit `741cdcb4fa5fc1d697373cadd94524b84c4b0284`: adiciona source name/lang no header de NovelReader com resolver source-aware.
+- Commit `e73832641f43f4521701d3c4deafca0c616896b0`: centraliza update exato em `applySavedChapterProgress`, chamado por manga e novel. Dois testes asseguram que só o mesmo ID de capítulo é alterado, inclusive quando duas variantes compartilham número, e que marcar read não interfere na outra variante.
+
+### CI no HEAD exato `e73832641f43f4521701d3c4deafca0c616896b0`
+- Moku Desktop Validation run `52949106575` (#1577): success. Diagnósticos Svelte/TypeScript: 0 erros, 41 warnings em 14 arquivos; traduções passaram; unit tests `624 passed; 0 failed`; build frontend de produção passou.
+- Windows Rust Validation run `52949106795` (#476): success; `13 passed; 0 failed`.
+- Foram consultados os logs dos dois jobs; os logs identificam os dois testes novos `applies a saved update only to the exact chapter ID` e `marks only the exact completed chapter as read`.
+
+### Estado e limites
+- HEAD Moku `e73832641f43f4521701d3c4deafca0c616896b0`; PR #2 continua open/draft, base `work/windows-desktop`, sem merge. Nenhuma alteração funcional em Tsunagu nesta fatia.
+- O port de PageTurn e NovelPages está feito; a integração de progresso/source labels acima é uma camada de compatibilidade do fork, não troca de identidade ou API backend.
+- A implementação do Long Strip continua mantendo chaves por `chapterId:localIndex`, decode antes de inserir, guards de geração/seek, anchor restore e rebase síncrono de trim. Não substituí-la por viewer upstream sem comprovação de equivalência; regressão de rollback segue gate separado.
+- A revisão do page selector identificou que Double mode mapeia a página física para o início do spread; a reclamação sobre página vizinha no upstream ainda não tem modo/caminho suficientemente identificado. Nenhuma alteração de semântica foi feita por suposição.
+- Sem Setup 0.17.3, sem teste visual/funcional do usuário, sem aceite de Etapa 1. Próximo PATCH permanece `0.17.3` (não consumido).
+- Nenhuma alteração em `main`, upstream, stable, DB/backups reais, instalação normal ou extensões de terceiros.
+
+
+## 31/12/2026 — correção do seek numérico em Double (páginas 18/40)
+
+### Diagnóstico
+- A comparação do fluxo do seletor mostrou que `ReaderControls.commitPage()` passa o número físico pedido para `MangaReader.primedJump()`, que chama `navigation.jumpToPage()` e `resolvePagedSeekTarget()`.
+- Para Double com offset spreads, a função anterior encontrava o grupo da página, mas devolvia `group[0]`. Assim, page 18 no grupo `[17,18]` era alterada para 17, e page 40 no grupo `[39,40]` para 39. O viewer localiza o grupo por `includes(readerState.pageNumber)`, portanto era possível preservar o número físico solicitado sem alterar qual spread é exibido.
+- A navegação normal e a barra inferior operam em grupos/spread slots; seu comportamento não foi mudado.
+
+### Alteração
+- Moku commit funcional `9ef9970c64c16f5af4acff09edd86a5f21965a62`: `resolvePagedSeekTarget()` passou a clamar o alvo ao inventário físico e, em Double, retornar o próprio alvo somente quando um grupo atual o contém. Removida a conversão para `group[0]` e o fallback para o último grupo anterior.
+- Moku commit de teste `584356444f21452001d97ab0c631b835db163f8d`: atualizou a asserção antiga de URL/physical page para exigir que o número preservado seja exatamente o número solicitado e que o grupo visual contenha esse número.
+- Arquivos de código/teste: `src/lib/components/media/manga/lib/seekActivation.ts` e `src/lib/components/media/manga/lib/seekActivation.test.ts`.
+
+### Testes e CI no SHA exato `584356444f21452001d97ab0c631b835db163f8d`
+- Novo teste cobre offset Double com 60 páginas e seleciona explicitamente 18 e 40; ambos permanecem o alvo numérico e pertencem ao spread correto.
+- Moku Desktop Validation run `52949944103` (#1580): success. Svelte/TypeScript: 0 erros e 41 warnings em 14 arquivos; tradução passou; unit tests `625 passed; 0 failed`; build frontend de produção passou.
+- Windows Rust Validation run `52949944183` (#479): success; `13 passed; 0 failed`.
+- Log frontend confirmou os testes `page picker preserves the requested physical page inside its Double spread` e `offset Double spreads keep even page selections 18 and 40 instead of reverting to 17 and 39`.
+
+### Resultado e limites
+- A correção de código do page picker está CI-aprovada. Ainda não houve teste visual/manual no aplicativo Windows, logo não se declara aceite funcional.
+- A barra inferior continua representando spreads, enquanto o campo numérico e seek por número mantêm a página física exata. O mapeamento Long Strip/source-aware não foi alterado.
+- HEAD de código registrado: `584356444f21452001d97ab0c631b835db163f8d`; PR #2 continua open/draft, base `work/windows-desktop`, sem merge. Nenhum Setup 0.17.3 foi produzido; PATCH 0.17.3 permanece reservado e não consumido.
+- A Etapa 1 continua aberta: resta completar a comparação funcional do reader/viewers/controls/loading/lifecycle e realizar teste manual antes de avançar à Biblioteca.
+
+
+## 31/12/2026 — restauração das posições de início na navegação entre capítulos
+
+### Diagnóstico
+- Comparação com upstream 0.17 confirmou que navigation.goBack usa intenção last para Single/Long Strip e boundaryBack para Double. A transição Double também precisa tratar o último spread singleton do capítulo anterior, pois o spread correto pode incluir a página anterior.
+- O upstream goForward Double usa boundaryForward quando o último grupo do capítulo atual é uma página singleton: o novo capítulo começa em page 2 se tiver mais de uma página, evitando uma página vazia na borda. Viradas animadas usam onCrossBoundary(dir,targetPage) para transmitir o alvo exato já calculado pelo viewer.
+- O fork tinha reduzido StartPos a first/chapterFirst, ignorava targetPage em crossBoundary e abria capítulo anterior no início. A seleção manual e a navegação física estavam usando o mesmo default.
+
+### Alteração
+- Moku commit 4a9e831be97571f8553667944e3bb91a25e46963, parent 73c751cdfe08e460a2b0187074e3074e702f84f4.
+- chapterStartPolicy.ts: adicionou ChapterNavigationStart e resolver puro para last, boundaryForward, boundaryBack e exact, mantendo first/chapterFirst.
+- chapterLoader.ts: calcula grupos Double com o mesmo buildPageGroups do viewer e resolve a posição física inicial depois de receber a lista completa de páginas; o preloader usa o target resolvido.
+- navigation.ts: Single/Long Strip backward chama last; Double backward sinaliza boundaryBack; Double forward sinaliza boundaryForward quando a última página/grupo é singleton; o fallback das animações mantém a mesma intenção.
+- MangaReader.svelte: transmite os callbacks de início; crossBoundary preserva targetPage em exact; callback físico apaga apenas o marcador automático chapterFirst do novo capítulo. ChapterPicker e navegação manual permanecem first. As chamadas de loadChapter passam estilo e offset; o Long Strip monta na página física resolvida em readerState.pageNumber.
+- A alteração não mexeu na API GraphQL, no backend Tsunagu nem no contrato de identidade de capítulo/source.
+
+### Testes e CI no SHA exato 4a9e831be97571f8553667944e3bb91a25e46963
+- Moku Desktop Validation run 52951181030 (#1582): success. Svelte/TypeScript: 0 erros, 41 warnings em 14 arquivos; traduções passaram; unit tests 629 passed; 0 failed; build de produção passou.
+- Windows Rust Validation run 52951180999 (#481): success; 13 passed; 0 failed.
+- Quatro testes novos confirmam last page para Single/Long Strip, boundaryForward Double, boundaryBack Double com offset e exact target clamp.
+
+### Resultado e limites
+- Código e CI aprovados; não houve Setup 0.17.3 nem teste manual/visual no Windows. Não declarar aceite.
+- O leitor oficial 0.17 continua sendo Etapa 1 parcial até concluir a paridade de viewers/controles/loading/lifecycle e receber confirmação manual. PR #2 continua open/draft, base work/windows-desktop, sem merge.
+- PATCH 0.17.3 permanece reservado/não consumido. Nenhum dado local, instalação normal, banco real, backup, branch estável, main, upstream ou extensão de terceiros foi alterado.
+
+
+## 31/12/2026 — progresso atual de novel prevalece sobre snapshot antigo
+
+### Diagnóstico
+- O primeiro ajuste de novels escolhia chaptersFor(mediaId).find(chapterId)?.readingProgress ?? activeChapter.readingProgress. Esse fallback nullish era ambíguo: se a linha atual existia e dizia null, um activeChapter antigo podia recuperar um valor obsoleto.
+- A cache source-scoped de chaptersFor(mediaId) é o estado atual quando há uma linha com o mesmo ID. Seu null explícito significa que não há progresso atual.
+
+### Alteração
+- Moku commit 8582b32f233442347651f5d21c4b5ecc1780d778, parent a9c85a7f9f938cce93be59af96f5dc8f98905f0c.
+- chapterProgress.ts: novo helper readingProgressForChapter(chapters, activeChapter). Encontra o ID exato; se a linha existe retorna readingProgress ou null, e só recorre ao activeChapter quando a linha está ausente.
+- NovelReader.svelte: loadInitial usa o helper em vez do nullish fallback direto.
+- chapterProgress.test.ts: três testes cobrem cache null autoritativo, variantes com o mesmo número/IDs diferentes e fallback sem linha cacheada.
+
+### CI no SHA exato 8582b32f233442347651f5d21c4b5ecc1780d778
+- Moku Desktop Validation run 52951799153 (#1583): success. Svelte/TypeScript: 0 erros e 41 warnings em 14 arquivos; traduções passaram; unit tests 632 passed; 0 failed; build de produção passou.
+- Windows Rust Validation run 52951799167 (#482): success; 13 passed; 0 failed.
+
+### Resultado e limites
+- A consistência de retomada/cache do novel está coberta por código e testes; ainda não houve Setup 0.17.3 nem teste manual/visual no Windows.
+- Etapa 1 continua em andamento; PR #2 open/draft, base work/windows-desktop, sem merge. Sem alterações funcionais no Tsunagu ou dados locais.
+
+
+## 31/12/2026 — restauração dos modos independentes Fit Width e Fit Height no DoubleViewer
+
+### Diagnóstico
+- Comparação com Moku upstream 0.17 mostrou que o helper spreadHeight upstream diferencia Width, Height e Screen. No fork, o cálculo antigo aplicava min(effectiveHeight, effectiveWidth / spreadAspect) a todos os modos, colapsando Width e Height no comportamento Screen.
+- O container interno também usava justify-content:center; em overflow horizontal isso podia distribuir o excedente para os dois lados e esconder a borda inicial. O upstream usa safe center.
+- Fit Original do fork é uma decisão própria, com sizing nativo por página e redução apenas quando excede limites. Foi preservado e não recebeu o cálculo upstream de alturas naturais por spread.
+
+### Alteração
+- Moku commit de implementação fdb35af9bbf20c31ab542a01d24d6feb04dcc3ee (parent ae7396657f0e3cf48aa51f4272c323b5b0d8c21f): adiciona resolveDoubleSpreadFit em readerZoomLayout.ts, aplica a função no DoubleViewer, permite max-height:none no Fit Width e usa justify-content:safe center.
+- Moku commit de teste cdab6171e0a28a2eff4da8783a1a0c3906ea45b2 (parent fdb35af9bbf20c31ab542a01d24d6feb04dcc3ee): corrige expectativa Fill width-limited e acrescenta teste Fill limited by width.
+- Cinco novos testes para Width, Height, Screen/Fill, Original e falta de geometria mensurável.
+
+### CI no SHA exato cdab6171e0a28a2eff4da8783a1a0c3906ea45b2
+- Moku Desktop Validation run 52952538579 (#1587): success. Svelte/TypeScript: 0 erros e 41 warnings em 14 arquivos; traduções passaram; unit tests 637 passed; 0 failed; build frontend de produção passou.
+- Windows Rust Validation run 52952538660 (#486): success; 13 passed; 0 failed.
+
+### Resultado e limites
+- Fit Width/Height/Screen/Fill e alinhamento seguro foram corrigidos no código e CI. Fit Original do fork permaneceu intacto.
+- Não houve Setup 0.17.3 nem teste visual/manual no Windows. Não declarar aceite do leitor ou da Etapa 1.
+- Moku branch segue work/windows-desktop; PR #2 permanece open/draft, base work/windows-desktop, sem merge. PATCH 0.17.3 continua reservado/não consumido.
+- Nenhum backend Tsunagu, main, upstream, stable, dado local, banco, backup, instalação normal ou extensão de terceiros foi alterado.
+
+## 31/12/2026 — conclusão do candidato leitor 0.17.3 e verificação do Setup
+
+### Revisão final do port
+- Branch Moku: work/windows-desktop; SHA do candidato/Setup 2b4887617fafa06d715d9c2603bb64db6d939f99.
+- Último SHA funcional do leitor, antes dos metadados de versão: 4b98c55772c1a8b4938e3af406e36258009de1c3.
+- Portadas as dependências oficiais PageTurn e NovelPages; leitores manga/novel e viewers receberam mapeamentos explícitos para APIs oficiais.
+- O Long Strip mantém key source/chapter-aware, cache LRU do fork, pré-decode e correção de anchor, guards de seek/transição e rebase síncrono no trim. Esses extras foram preservados por protegerem a sequência física e os contratos do fork; não foram declarados como correção manual da regressão antiga.
+- Tree audit recursiva do reader: 36 arquivos upstream em src/lib/components/media/manga, src/lib/components/media/novel e estado compartilhado; nenhum path upstream ausente na branch de integração. Diferenças compartilhadas foram comparadas e classificadas; páginas extremas não são removidas no loader do fork para não mudar índices físicos.
+- Seek Double corrigido para manter páginas físicas pares selecionadas (exemplos 18/40) mesmo em spreads deslocados.
+- Navegação de borda, retomada por chapter ID exato, progresso cache-aware e Fit Width/Height/Screen foram integrados; Fit Original do fork foi preservado.
+- Fechamento nativo: TitleBar trocou win.listen('tauri://close-requested', ...) por win.onCloseRequested(event => { event.preventDefault(); void handleCloseRequested() }), garantindo que a janela espere o fluxo de confirmação/flush.
+
+### CI exata do candidato
+- Desktop Validation run 52954520607, SHA 2b4887617fafa06d715d9c2603bb64db6d939f99: success; Svelte/TypeScript 0 erros e 41 warnings em 14 arquivos; traduções passaram; unit tests 640/640; production frontend build passou.
+- Windows Rust Validation run 52954520609, mesmo SHA: success; 13 passed; 0 failed.
+- Tsunagu branch work/windows-desktop SHA 296015172b9d55404c51c20244ed03c43e743aa2; CI run 52856369118 success.
+
+### Versão e empacotamento
+- Moku commit de versão 2b4887617fafa06d715d9c2603bb64db6d939f99 (parent 4b98c55772c1a8b4938e3af406e36258009de1c3); alterou somente metadados de versão 0.17.2 → 0.17.3 nos sete arquivos de versão/workflow. Nenhuma lógica funcional foi alterada no commit de versão.
+- Windows Test Installer run 52954513964: completed/success.
+- Artifact id 18326740761, nome Moku-Test-Windows-x64-2b4887617fafa06d715d9c2603bb64db6d939f99, size 124820508 bytes, retenção até 2027-01-14T11:29:39Z.
+- Setup Moku-Test_0.17.3_x64-setup.exe, size 125083787 bytes.
+- Manifest/sidecar SHA-256 55e32271932c4ed8ac01837ac4d2e0ead2a7de8f683a6732fcf308565d6ae70e; extração independente e sha256sum deram o mesmo resultado.
+- ZIP artifact SHA-256 independente facc95f57018f097b8bf409f3219a12d7ce520dde9601b4fe64545084007ee29.
+- unzip -l e unzip -Z1 confirmaram exatamente três arquivos: Setup .exe, sidecar .sha256 e BUILD-MANIFEST.txt.
+- Versão 0.17.3 consumida porque o Setup foi produzido. Próximo PATCH: 0.17.4.
+
+### Limites e próximo gate
+- Setup entregue para teste manual; leitor não declarado funcionalmente aceito. Testar: seek 18/40 Single/Double offset; navegação next/previous/bordas/ChapterPicker page 1; Long Strip com mais de quatro capítulos, auto-append, trim, scroll reverso/frente durante carregamento, sequência sem replay; retomada do mesmo capítulo; novels em scroll/paginado; barra inferior com janela redimensionada/restaurada e readerContainerized; fechamento Alt+F4/fluxo normal com persistência de progresso/history.
+- Não limpar AppData, banco, backups ou extensões para testar. Nenhum teste manual foi realizado nesta execução.
+- PR #2 permanece open/draft com base work/windows-desktop; sem merge. Sem tag/release. Nenhuma alteração funcional em Tsunagu, main, upstream, instalações normais ou dados locais.
+
+
+## 31/12/2026 — decisão e planejamento da reconstrução limpa
+
+- O usuário decidiu preparar uma nova linhagem dos forks a partir dos snapshots oficiais Moku v0.17.0 e Tsunagu v0.10.0, preservando os forks antigos como referência. Esta direção substitui a prioridade anterior de continuar o port do leitor na linhagem antiga.
+- SHAs oficiais fixados e conferidos no GitHub: Moku 6f758488e7a35f3d4c73833fbff3936e0e3f180b; Tsunagu d96c6b3d7870b5c2ce3eb73903a866d5794f537c.
+- O usuário informou que o Setup Moku Test 0.17.3 ainda apresenta rollback. CI aprovada e checksum verificado não equivalem a aceite funcional; o leitor da linhagem antiga permanece não aceito.
+- Criados os documentos CLEAN_REBUILD_MASTER_PLAN.md, CLEAN_REBUILD_FEATURE_CATALOG.md e CLEAN_BASE_ACCEPTANCE_MATRIX.md. Eles organizam fases, recursos próprios, correções 0.17, perdas candidatas e futuro.
+- A preferência global de idiomas na aba Extensions e a semântica de filtro ALL (todas as linguagens disponíveis, não limitada à preferência global) foram registradas como requisito explícito.
+- Atualizados índice, handoff, matriz de prontidão, contexto, feedback ativo e prompt de continuidade. O antigo plano de port seletivo foi marcado como histórico/supersedido.
+- Arquivadas as versões imediatamente anteriores do handoff e da readiness matrix antes de substituí-las. Nenhuma alteração de código funcional, nenhum Setup novo e nenhum novo repositório foram criados nesta etapa.
+- Próximo passo: revisar a completude do catálogo e fechar a preparação da Fase 0 antes de decidir nomes e criar novos repositórios.
+
+
+## 01/01/2027 — correção do significado de funcionalidades perdidas e abertura da auditoria de rollback
+
+### Clarificação do usuário
+- "Funcionalidades perdidas" significa recursos implementados em versões posteriores do próprio fork e que desapareceram ao voltar para um baseline anterior aprovado.
+- "Funcionalidades futuras" significa recursos desejados que nunca chegaram a ser implementados em qualquer versão histórica do fork.
+- A comparação com o upstream oficial não define perdas do rollback; ela é uma checagem independente para evitar duplicar recursos na base de implementação.
+- O usuário explicou o ciclo como: desenvolver o fork, chegar a um estado mais avançado, voltar à versão anterior aprovada/mais estável e recuperar posteriormente parte do que foi adicionado depois.
+
+### Marcos Git preliminares encontrados
+- Baseline de código registrado como Moku Test #28: Moku `cf6d60f6fa3a2587f6b617ecace6433f65138837`; Tsunagu `2b49df858754d14a38e9929ca5cd04e9eaa09d40`.
+- Heads históricos disponíveis consultados: Moku `986db9536f0320a7607a74112d44a56511a82cec`; Tsunagu `296015172b9d55404c51c20244ed03c43e743aa2`.
+- Compare estrutural Moku: 910 commits posteriores e 193 paths/arquivos alterados.
+- Compare estrutural Tsunagu: 820 commits posteriores e 167 paths/arquivos alterados.
+- Esses números incluem código, testes, documentação, workflows, correções e refatorações; não representam funcionalidades nem perdas. O endpoint comparativo retornou até 250 commits por chamada; o intervalo inteiro ainda precisa ser paginado e analisado.
+- O arquivo CHAT_HISTORY_REVIEW registra #28 como baseline comportamental, mas não identifica com segurança o Setup exato que foi testado. Confirmar se os SHAs acima correspondem ao estado restaurado e escolher o snapshot avançado correto.
+
+### Documentação criada/revisada
+- Criado `docs/FORK_ROLLBACK_FEATURE_AUDIT.md` com os marcos Git, áreas candidatas, tarefas ROL-AUD-01…08 e critério de comprovação.
+- Reescrito `docs/LOST_FEATURES_RECOVERY.md` para perdas do rollback no próprio fork.
+- Reescrito `docs/FUTURE_FEATURES_BACKLOG.md` para itens nunca implementados, deixando os candidatos em aberto até busca completa de commits.
+- Atualizados o plano de execução, readiness, handoff, catálogo, inventário, plano mestre, matriz de aceite, índice e prompt curto de continuidade.
+- O plano agora bloqueia qualquer implementação até a Fase 0 estar concluída.
+- A escolha da base de código da nova linhagem permanece pendente de confirmação: os documentos anteriores registraram Moku 0.17.0/Tsunagu 0.10.0, enquanto a explicação atual menciona o baseline aprovado do próprio fork. Não criar repositórios nem começar código até resolver essa diferença.
+
+### Estado e limites
+- Apenas documentação foi alterada. Nenhum código funcional, dados, bancos, AppData, backups, instalação ou Setup foi alterado/gerado.
+- Nenhum novo repositório foi criado.
+- Fase 0: EM ANÁLISE. A auditoria não está completa; ainda não existe lista final comprovada de perdas ou de funcionalidades futuras.
+- Próxima ação: confirmar baseline restaurado e snapshot avançado; paginar todo o intervalo de commits Moku/Tsunagu e reconciliar funcionalidades individualmente.
+
+## 01/01/2027 — reconciliação do Moku 0.17 e roteiro de lotes
+
+### Solicitação e decisões do usuário
+- O usuário confirmou a base Moku 0.17 + Tsunagu 0.10 para a nova linhagem.
+- Recursos que já existem na base devem ser preservados, não reconstruídos como trabalho novo.
+- A prioridade máxima é idioma/variantes corretos (EN como idioma de primeira classe, PT-BR equivalente e ALL agregado conforme a preferência global) e importação integral do backup Suwayomi.
+- Essas duas frentes devem formar juntas o primeiro lote, com uma única entrega integrada e checklist manual completo.
+- O usuário não quer builds/testes intermediários por cada pequeno detalhe; lotes seguintes também devem ser entregues em grupos grandes.
+- A única melhoria de capa solicitada é reutilizar a capa/thumb já disponível ao abrir ficha ou prévia flutuante. Não criar novos caches, workers, CoverWarmup ou pré-carga de todas as capas.
+
+### Bases consultadas e confirmação
+- Moku upstream 0.17.0: `6f758488e7a35f3d4c73833fbff3936e0e3f180b`, confirmado por fetch_commit.
+- Tsunagu upstream 0.10.0: `d96c6b3d7870b5c2ce3eb73903a866d5794f537c`, confirmado por fetch_commit.
+- Os dois SHAs existem. O baseline próprio Moku Test #28 permanece uma referência histórica dos forks antigos, não a base escolhida.
+
+### Reconciliação nativa do 0.17
+- Foram inspecionados os registros de aceite manual do usuário e componentes reais da base: SeriesDetail, SeriesHeader, MediaPreview, Thumbnail, ChapterList, SourceTab, Home/Hero, BackupSection e adaptadores/serviços de backup.
+- Recursos nativos a preservar incluem variantes/entradas independentes na Biblioteca, navegação por Source e menu de contexto, agrupamento de versões de capítulos, Biblioteca e carregamento de capas, Popular básico, ficha/leitor/novels, Hero/descrição/atividade, Discord Rich Presence e backup/snapshot básico.
+- A lista mestra de 217 itens foi mantida para expressar o produto, mas agora avisa que itens nativos não são trabalho de reconstrução. Foi criada uma matriz por faixas de IDs e lotes no documento de reconciliação.
+- A semântica vigente de ALL foi harmonizada com a aceitação 0.17 de 30/12/2026: ALL é uma visão agregada dos idiomas dentro do escopo habilitado pela preferência global; PT-BR e EN são filtros específicos; EN é idioma de primeira classe. Essa aceitação mais recente prevalece sobre formulações internas antigas que descreviam ALL de modo diferente.
+
+### Defeito confirmado no importador Suwayomi
+- Arquivos examinados em Tsunagu 0.10: backend/internal/backup/mihonfile.go, backend/internal/backup/import.go, restore.go e snapshot.go.
+- O leitor .tachibk já decodifica protobuf/GZIP. Quando a Source está instalada e identificada, o importador já transfere vários dados: metadados, categorias/pastas, capítulos, estado lido, bookmark, última página e histórico/duração quando correspondidos.
+- Defeito confirmado: em import.go, se o Source ID da obra não existir no mapa de extensões instaladas, a obra incrementa MangaSkipped, registra warning e retorna sem criar uma entrada preservada. O requisito correto do usuário é não perder essa obra: importar como origem indisponível/não associada e permitir vínculo explícito futuro.
+- A UI nativa apresenta contagem agregada/warnings depois da operação; o lote deverá adicionar prévia antes, relatório individual, melhor isolamento de falhas e prova de idempotência. Não reescrever o importador do zero.
+
+### Documentos criados/atualizados
+- Criado docs/MOKU_017_BASELINE_RECONCILIATION.md e ampliado com uma tabela de reconciliação dos 217 itens.
+- Criado docs/MOKU_TSUNAGU_BATCH_ROADMAP.md com 11 lotes e mapa item→lote.
+- Atualizados docs/USER_APPROVED_COMPLETE_FEATURE_LIST.md (217 itens mantidos; idioma e capa corrigidos), docs/USER_APPROVED_FUNCTIONAL_SPECIFICATION.md, docs/USER_APPROVED_PRODUCT_SCOPE.md e docs/CLEAN_BASE_ACCEPTANCE_MATRIX.md.
+- Reescritos docs/PROJECT_EXECUTION_PLAN.md, CURRENT_HANDOFF.md e docs/MASTER_CONTINUITY_PROMPT_MOKU_TSUNAGU.md para retomada autossuficiente e entrega por lote.
+- Atualizado PROJECT_READINESS_MATRIX.md e DOCUMENTATION_INDEX.md.
+- Marcados docs/CLEAN_REBUILD_MASTER_PLAN.md e docs/CLEAN_REBUILD_FEATURE_CATALOG.md como documentos históricos supersedidos para impedir que a antiga ordem conflitante seja seguida.
+
+### SHAs dos commits documentais desta rodada
+- Reconciliação base / mapeamento de funcionalidades: `b5ee597d0a68d23175402cbdd8d91e774a443c9e`.
+- Roadmap por lotes: `3893fe91bb8ab88259929330450480949b3d79af2`.
+- Lista mestra: `0be7d988122f933e8b9548f680be9aae480e7715`.
+- Especificação funcional: `033778b7b3861a4e0766e10f426caab4f22dd452`.
+- Plano operacional: `4629d3ea38d9b6262653633f3556838eae6bb962`.
+- Handoff: `d791f745e124986a6a9322f78a1bd2bc602296b6`.
+- Prompt de continuidade: `cec5197d89487915f4f8be3d7c84afe9b46c3bcb`.
+- Índice: `b50a51937611769a16a95efc9237b31777c76284`.
+- Matriz de prontidão: `87de4eba77f263847e028651e3b9dba10dd6361c`.
+- Matriz de aceite da base: `01b34b14359ead1ae8e5885768913b7a255b2fe4`.
+- Escopo resumido: `c7df45a4d911c28e5931e7945adc9336d26c4674`.
+- Plano mestre antigo marcado como supersedido: `e2588d325b0cd78b5c10012cf5ef6531dfad7150`.
+- Catálogo antigo marcado como histórico: `d961fd152df970e1f00752f1d1a211b38f2c9548`.
+
+### Validação e limites
+- Todos os documentos alterados foram gravados no branch `work/windows-desktop`; a verificação final de links, contagens e coerência entre documentos ainda é necessária nesta rodada.
+- Nenhum código funcional foi alterado; nenhum Setup foi gerado; nenhum novo repositório foi criado; nenhum dado, banco, AppData ou backup real foi modificado.
+- O plano está **AGUARDANDO PARECER DO USUÁRIO**. O Lote 1 é P0 e reúne idioma/variantes, importação integral .tachibk e capa imediata na ficha/prévia. Os demais lotes só começam após o aceite do lote anterior.
+
+
+### Conferência final de documentos e ajustes posteriores — 01/01/2027
+
+- Revisão da semântica de idioma confirmada contra o aceite manual de 30/12/2026: preferência global ordena idiomas; Language=ALL agrega as variantes dentro do escopo habilitado; PT-BR/EN retornam somente a variante específica. EN é idioma de primeira classe. O produto resumido e a lista mestra foram harmonizados.
+- Revisão da capa: itens 71/72 da lista mestra foram convertidos em regra de preservação da capacidade nativa e proibição de nova pré-carga/cache. A roadmap declara explicitamente que não haverá CoverWarmup/worker/varredura de startup adicional.
+- A tabela de rastreabilidade da roadmap foi ajustada: o item 61 de descoberta por metadados ficou no Lote 5; itens 62–86 permanecem no Lote 2.
+- A matriz de aceite foi corrigida para remover suposições de integração/tracking AniList/MAL e Sync obrigatório. Metadados legados de tracking, se presentes no arquivo, são preservados passivamente.
+- O plano mestre e o catálogo antigos foram marcados como históricos/supersedidos; a ordem atual é somente a roadmap de 11 lotes.
+- A validação do branch confirmou 217 itens numerados na lista mestra, 11 lotes e links dos documentos ativos no índice. Nenhum código funcional foi modificado.
+
+
+### DOC-2027-01-01-003 — Correção da regra de equivalência upstream vs. forks antigos
+
+**Data:** 01/01/2027  
+**Tipo:** feedback do usuário; refinamento da classificação de funcionalidades e delimitação dos lotes 2 e 3.
+
+**Solicitação e esclarecimento do usuário**
+- A existência de uma funcionalidade no Moku 0.17 não significa que a solução seja equivalente à versão própria previamente desenvolvida/aprovada.
+- O Popular Right Now dos forks antigos é muito superior ao Popular simples do upstream; há controles e granularidade de escolha de Sources que não podem ser descartados.
+- A Pesquisa Global do upstream também é considerada inferior; a versão própria dos forks deve ser recuperada.
+- Hero, descrição e atividade da Home nativos podem ser mantidos, mas a ambiência só será considerada atendida depois de comparar os modos/efeitos reais do 0.17 com a especificação aprovada.
+- Discord Rich Presence permanece no escopo, mas a integração presente no código precisa de teste de runtime, ciclo de vida e reconexão.
+- O usuário pediu esclarecimento sobre os termos do Lote 3 e a finalidade do Lote 2.
+
+**Decisões documentais registradas**
+- A classificação por lote distingue: nativo equivalente/melhor; nativo parcial; nativo porém inferior ao fork aprovado; nativo com regressão; ausente; incerto/não auditado.
+- “Existe no upstream” não será usado como critério suficiente de conclusão. Comparar opções, controle/granularidade, comportamento, qualidade, velocidade, estabilidade e preservação de dados/estado com código e feedback dos forks antigos.
+- Lote 2 foi delimitado à gestão/apresentação da ficha, associação de múltiplas Sources, inventário de capítulos, gaps, filtros/ordenação, atualização e progresso operacional. O fundamento técnico de idioma/variante e importação permanece no Lote 1.
+- Lote 3 define configurações como opções expostas pelas extensões; credenciais como autenticação/sessões por Source; coexistência como múltiplos repositórios/extensões simultâneos sem colisão de pacote/Source ID, sobrescrita de configuração/credencial ou perda de associação de obras.
+- Lote 5 recuperará Popular Right Now e Pesquisa Global próprios, sem aceitar versões upstream inferiores como substitutas.
+- Lote 7 comparará e completará a ambiência se os modos aprovados não estiverem presentes no 0.17.
+- Discord terá smoke test antecipado e validação completa de ciclo de vida/reconexão no Lote 11.
+
+**Arquivos documentais modificados nesta atualização**
+- docs/MOKU_TSUNAGU_BATCH_ROADMAP.md
+- docs/MOKU_017_BASELINE_RECONCILIATION.md
+- docs/MASTER_CONTINUITY_PROMPT_MOKU_TSUNAGU.md
+- CURRENT_HANDOFF.md
+- docs/PROJECT_EXECUTION_PLAN.md
+- PROJECT_READINESS_MATRIX.md
+- DOCUMENTATION_INDEX.md
+- docs/EXECUTION_LOG.md
+
+**Estado funcional e segurança**
+- Alteração exclusivamente documental. Nenhum código funcional, branch upstream, instalação, AppData, banco real, backup, extensão ou Setup foi alterado/gerado.
+- Nenhum teste de runtime/build foi executado nesta atividade.
+- As versões do Popular e Pesquisa Global dos forks antigos ainda devem ser localizadas e comparadas no checkout real; a roadmap registra o requisito, não afirma que a implementação já foi portada.
+- A ambiência do 0.17 e o Discord Rich Presence continuam pendentes de verificação comportamental.
+
+**Próxima ação**
+- Aguardar o parecer do usuário sobre o roteiro refinado. Ao iniciar os lotes, comparar cada capacidade no código exato da base e dos forks antigos; não presumir equivalência apenas pela presença no 0.17.
+
+
+### DOC-2027-01-01-004 — Precisão da associação de Sources e retificação do aceite do Popular
+
+**Data:** 01/01/2027  
+**Tipo:** complemento documental à revisão anterior.
+
+- A associação de múltiplas Sources no Lote 2 é uma relação de gestão/apresentação e não pode fundir entradas independentes PT-BR/EN da Biblioteca nem compartilhar progresso quando a identidade de variante exige estado separado.
+- O documento UPSTREAM_017_USER_ACCEPTANCE_2026-12-30.md recebeu uma retificação: o carregamento inicial do Popular 0.17 foi elogiado como referência de velocidade, mas isso não aprova sua profundidade de controles; a implementação própria dos forks antigos é a referência funcional superior.
+- A retificação também deixa explícita a necessidade de comparar a ambiência da Home e validar Discord Rich Presence em runtime.
+
+**Arquivos complementares:** docs/UPSTREAM_017_USER_ACCEPTANCE_2026-12-30.md, docs/MOKU_TSUNAGU_BATCH_ROADMAP.md, docs/MOKU_017_BASELINE_RECONCILIATION.md, docs/MASTER_CONTINUITY_PROMPT_MOKU_TSUNAGU.md, CURRENT_HANDOFF.md e docs/PROJECT_EXECUTION_PLAN.md.
+
+**Estado:** documentação apenas; nenhum código funcional ou Setup produzido.
+
+
+### DOC-2027-01-01-005 — Nova linhagem Moku-Next/Tsunagu-Next e preservação de provedores existentes
+
+- Os antigos repositórios foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsunagu e permanecem como referência somente; não fazer push/commit/workflow neles.
+- Criados e verificados os novos forks oficiais: mYagoSec/Moku-Next (origem moku-project/Moku) e mYagoSec/Tsunagu-Next (origem moku-project/Tsunagu).
+- Criada a branch `work/windows-desktop` em ambos diretamente dos SHAs fixados: Moku `6f758488e7a35f3d4c73833fbff3936e0e3f180b`; Tsunagu `d96c6b3d7870b5c2ce3eb73903a866d5794f537c`. `main` não foi alterada.
+- O usuário esclareceu que não quer desenvolver novos recursos em cima de AniList/MyAnimeList, mas também não quer remover ou alterar o que o upstream já oferece. Enriquecimentos de metadados e provedores existentes (descrições, gêneros, tags, relações/alternativas, AniList/MangaBaka etc.) devem permanecer intactos como comportamento herdado e alvo de não regressão.
+- Documentação central migrada para Moku-Next; criado prompt curto de entrada em `docs/START_HERE_CONTINUATION_PROMPT.md`.
+- Nenhuma alteração funcional, migration, instalação ou Setup foi produzido nesta preparação.
+
+Próxima ação: auditar o código real nas duas branches novas e iniciar o Lote 1 conforme a roadmap.
+
+
+## Regra de preservação de provedores herdados (01/01/2027)
+
+Não desenvolver novos recursos, telas, contas, login, tracking, sincronização de status, score ou estatísticas externas para AniList/MyAnimeList. Preservar sem alteração tudo o que já vier do upstream, incluindo integrações e enriquecimento de descrições, gêneros, tags, relações/obras alternativas e metadados por AniList, MangaBaka ou outros provedores existentes. Não remover, desativar, bloquear, substituir, refatorar ou quebrar dependências, chamadas, configurações, campos ou dados. É comportamento herdado congelado para não regressão, não um objetivo de desenvolvimento.
