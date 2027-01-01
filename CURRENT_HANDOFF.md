@@ -138,3 +138,10 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - A mensagem foi `invalid operation: cannot take address of backupDescription (untyped string constant ...)` em `backend/internal/backup/importdb_test.go`. A variável foi corrigida de `const` para `var` no Tsunagu commit 0efb392aed4aee53a69014d6be85f557c45197e6.
 - `go test ./...` e cross-compilações não foram executados nesse run. Nenhum Setup válido foi produzido.
 - A pipeline seguinte deve resolver a branch após 0efb392; o gate continua sendo build + vet + testes + seis cross-compilações antes de Windows/Gradle/NSIS.
+
+
+### Resultado do teste completo Go — 01/01/2027
+
+- No Setup run `53152878922`, frontend e Rust Moku passaram, Go build/vet passaram, mas `go test ./...` falhou em duas novas asserções de tags. O vocabulário canoniza o alias `Food` como `Cooking`; as consultas de teste procuravam o rótulo não canônico.
+- Corrigido no Tsunagu commit `4f93a99f7e51e4d6aee64c37bf2f04bdbd06e25e`; as duas asserções agora verificam `Cooking`, sem alterar a entrada `Food` nem o comportamento do resolvedor.
+- O run falho não executou as seis cross-compilações, Windows backend ou Gradle e não produziu artefato. Nova execução necessária no branch pós-fix.

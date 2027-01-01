@@ -1034,3 +1034,12 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Tsunagu commit `0efb392aed4aee53a69014d6be85f557c45197e6` troca a constante por variável local. A correção afeta apenas o teste e mantém o cenário de metadados por Source/Provider.
 - `go test ./...` e seis cross-compilações foram skipped devido à falha anterior do vet; nenhum artefato Windows foi produzido.
 - O cache Nix opcional foi removido do workflow e Go build/vet/test foram separados em passos distintos. Grupo de concorrência v2 permite que o novo workflow não fique preso ao pós-job da execução antiga. Nova execução deve validar o SHA após 0efb392.
+
+
+### DOC-2027-01-01-015 — Asserções de tag com o vocabulário canônico
+
+- Moku Setup run `53152878922` no SHA `b0fb75be7148368058ed53e2de9cb797dcd3b081`: frontend success, Rust success, Go build success, Go vet success; a suíte Go falhou em dois testes do backup por consultas que buscavam o alias `Food`.
+- O módulo `tagvocab` mapeia `Food` para `Cooking` (Theme). O resolvedor produziu o nome canônico esperado; as asserções do fixture eram que estavam incorretas.
+- Tsunagu commit `4f93a99f7e51e4d6aee64c37bf2f04bdbd06e25e` altera as consultas de ambas as regressões para `Cooking`, preservando a entrada do provider como `Food`.
+- O run parou antes das seis cross-compilações; Windows backend/Gradle e NSIS não foram executados. Nenhum Setup válido/artifact produzido.
+- Nova rodada deve resolver o branch após `4f93a99`; o manifesto agora identifica explicitamente esse ajuste de vocabulário no fixture.

@@ -67,3 +67,6 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 
 
 - Tentativa Setup 53151850065: Go build passou; vet falhou somente no fixture por endereço de constante. Corrigido em Tsunagu 0efb392aed4aee53a69014d6be85f557c45197e6; testes/cross-compilações ainda não executados nesse SHA. Nova rodada obrigatória.
+
+
+- Setup run 53152878922: Moku frontend/Rust success; Go build/vet success; `go test ./...` falhou em 2 asserções do novo fixture porque `Food` é canonizado pelo vocabulário para `Cooking`. Corrigido em Tsunagu 4f93a99f7e51e4d6aee64c37bf2f04bdbd06e25e; cross-compilações ainda não executadas. Nova rodada obrigatória.
