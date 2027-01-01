@@ -31,9 +31,12 @@
 
   const pinnedIds     = $derived(settingsState.settings.pinnedSourceIds ?? []);
   const pinnedSources = $derived(
-    pinnedIds
-      .map((id: string) => allSources.find((s) => s.id === id))
-      .filter((s: Source | undefined): s is Source => !!s)
+    filterSourcesForLanguage(
+      pinnedIds
+        .map((id: string) => allSources.find((s) => s.id === id))
+        .filter((s: Source | undefined): s is Source => !!s),
+      S.selectedLang,
+    )
   );
 
   $effect(() => {
@@ -44,9 +47,15 @@
 
   $effect(() => {
     const active = S.activeSource;
-    if (active && active.id !== localSource?.id && allSources.length && !allSources.some((s) => s.id === active.id)) {
-      untrack(() => S.deselect());
-    }
+    const scopeChanged = active
+      && active.id !== localSource?.id
+      && S.selectedLang !== LANG_ALL
+      && filterSourcesForLanguage([active], S.selectedLang).length === 0;
+    const sourceRemoved = active
+      && active.id !== localSource?.id
+      && allSources.length > 0
+      && !allSources.some((s) => s.id === active.id);
+    if (scopeChanged || sourceRemoved) untrack(() => S.deselect());
   });
 
   $effect(() => {
