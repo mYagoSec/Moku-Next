@@ -33,6 +33,8 @@ on:
       - src/lib/core/seriesRouteCache.ts
       - src/lib/core/seriesRouteCache.test.ts
       - src/lib/components/settings/sections/GeneralSettings.svelte
+      - src/lib/components/settings/sections/BackupSection.svelte
+      - src/lib/server-adapters/types.ts
       - src/lib/types/settings.ts
       - src-tauri/**
       - package.json

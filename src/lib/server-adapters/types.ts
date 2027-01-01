@@ -282,6 +282,31 @@ export interface DatabaseBackup {
 	kind: string
 }
 
+export interface BackupImportPreviewItem {
+	index: number
+	title: string
+	sourceId: number
+	sourceName: string
+	externalId: string
+	status: 'new' | 'existing' | 'conflict' | 'invalid' | 'unassociable'
+	sourceStatus: 'local' | 'resolved' | 'unavailable' | 'ambiguous' | 'unassociable'
+	reason?: string
+}
+
+export interface BackupImportPreview {
+	totalEntries: number
+	newEntries: number
+	existingEntries: number
+	conflictEntries: number
+	invalidEntries: number
+	unassociableEntries: number
+	sourceResolvedEntries: number
+	sourceUnavailableEntries: number
+	sourceAmbiguousEntries: number
+	categoriesToCreate: number
+	items: BackupImportPreviewItem[]
+}
+
 export interface BackupImportResult {
 	mangaImported: number
 	mangaSkipped: number

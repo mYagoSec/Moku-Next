@@ -11,7 +11,7 @@
   import { serverFetch } from '#lib/core/net/serverFetch.ts'
   import { t, tSplit } from '#lib/i18n/index.svelte.ts'
   import { formatBytes, dateTime, errorMessage } from '#lib/core/util.ts'
-  import type { BackupImportResult, DatabaseBackup } from '#lib/server-adapters/types.ts'
+  import type { BackupImportPreview, BackupImportResult, DatabaseBackup } from '#lib/server-adapters/types.ts'
   import CloseButton from '#lib/components/shared/ui/CloseButton.svelte'
 
   const importPick = $derived(tSplit('settings.storage.importBackupPick', 'file'))
@@ -25,6 +25,11 @@
   let exportingMihon   = $state(false)
   let importingMihon   = $state<string | null>(null)
   let importingFile    = $state(false)
+  let previewingImport = $state(false)
+  let confirmingImport = $state(false)
+  let pendingMihonName = $state<string | null>(null)
+  let pendingMihonBytes = $state<Uint8Array | null>(null)
+  let importPreview = $state<BackupImportPreview | null>(null)
   let importWarnings   = $state<string[]>([])
 
   let autoBackupIntervalHours = $state<number | null>(null)
@@ -127,35 +132,76 @@
     await loadLibrary(true)
   }
 
-  async function importMihon(name: string) {
-    if (importingMihon) return
-    importingMihon = name
-    try {
-      await showImportResult(await tsunagu.importMihonBackup(name))
-    } catch (e) {
-      errorToast(t('settings.storage.importFailedToast'), e)
-    } finally { importingMihon = null }
+  function clearImportPreview() {
+    importPreview = null
+    pendingMihonName = null
+    pendingMihonBytes = null
   }
 
+  async function requestImportPreview(form: FormData) {
+    const res = await serverFetch('/api/backups/preview', { method: 'POST', body: form })
+    if (!res.ok) throw new Error(await res.text())
+    importPreview = await res.json() as BackupImportPreview
+  }
+
+  async function previewMihonBackup(name: string) {
+    if (previewingImport || confirmingImport) return
+    previewingImport = true
+    importingMihon = name
+    clearImportPreview()
+    try {
+      const form = new FormData()
+      form.set('name', name)
+      await requestImportPreview(form)
+      pendingMihonName = name
+    } catch (e) {
+      errorToast(t('settings.storage.importFailedToast'), e)
+    } finally {
+      importingMihon = null
+      previewingImport = false
+    }
+  }
 
   async function importBackupFile() {
-    if (importingFile) return
+    if (importingFile || previewingImport || confirmingImport) return
+    importingFile = true
+    clearImportPreview()
     try {
       const bytes = await platformService.importMihonBackupFile()
       if (!bytes) return
-      importingFile = true
       const form = new FormData()
       form.append('file', new Blob([bytes as Uint8Array<ArrayBuffer>]), 'backup.tachibk')
-      const res = await serverFetch('/api/backups/import-file', {
-        method:  'POST',
-        body:    form,
-      })
-      if (!res.ok) throw new Error(await res.text())
-      await loadDbBackups()
-      await showImportResult(await res.json())
+      await requestImportPreview(form)
+      pendingMihonBytes = bytes
     } catch (e) {
       errorToast(t('settings.storage.importFailedToast'), e)
-    } finally { importingFile = false }
+    } finally {
+      importingFile = false
+    }
+  }
+
+  async function confirmMihonImport() {
+    if (!importPreview || confirmingImport || (!pendingMihonName && !pendingMihonBytes)) return
+    confirmingImport = true
+    try {
+      let result: BackupImportResult
+      if (pendingMihonName) {
+        result = await tsunagu.importMihonBackup(pendingMihonName)
+      } else {
+        const form = new FormData()
+        form.append('file', new Blob([pendingMihonBytes as Uint8Array<ArrayBuffer>]), 'backup.tachibk')
+        const res = await serverFetch('/api/backups/import-file', { method: 'POST', body: form })
+        if (!res.ok) throw new Error(await res.text())
+        result = await res.json() as BackupImportResult
+        await loadDbBackups()
+      }
+      clearImportPreview()
+      await showImportResult(result)
+    } catch (e) {
+      errorToast(t('settings.storage.importFailedToast'), e)
+    } finally {
+      confirmingImport = false
+    }
   }
 
   let appDataExporting = $state(false)
@@ -209,7 +255,7 @@
           {restoringBk === b.name ? '…' : confirmRestore === b.name ? t('settings.storage.restoreConfirm') : t('settings.storage.restore')}
         </button>
       {:else}
-        <button class="s-btn s-btn-accent" disabled={importingMihon === b.name} onclick={() => importMihon(b.name)}>
+        <button class="s-btn s-btn-accent" disabled={!!importingMihon || previewingImport || confirmingImport} onclick={() => previewMihonBackup(b.name)}>
           {importingMihon === b.name ? t('settings.storage.importing') : t('settings.storage.import')}
         </button>
       {/if}
@@ -304,10 +350,52 @@
             <span class="s-label">{t('settings.storage.importBackup')}</span>
             <span class="s-desc">{importPick[0]}<span style="font-family:monospace">.tachibk</span>{importPick[1]}</span>
           </div>
-          <button class="s-btn s-btn-accent" disabled={importingFile} onclick={importBackupFile}>
+          <button class="s-btn s-btn-accent" disabled={importingFile || previewingImport || confirmingImport} onclick={importBackupFile}>
             {importingFile ? t('settings.storage.importing') : t('settings.storage.importFile')}
           </button>
         </div>
+
+        {#if importPreview}
+          <div class="import-preview">
+            <div class="import-preview-head">
+              <div class="import-preview-title">
+                <span class="s-label">Import preview · read-only</span>
+                <span class="s-desc">Nothing is added to the library until you confirm.</span>
+              </div>
+              <button class="s-btn" disabled={confirmingImport} onclick={clearImportPreview}>{t('common.cancel')}</button>
+            </div>
+            <div class="import-preview-summary">
+              <span><strong>{importPreview.totalEntries}</strong> total</span>
+              <span><strong>{importPreview.newEntries}</strong> new</span>
+              <span><strong>{importPreview.existingEntries}</strong> existing</span>
+              <span><strong>{importPreview.conflictEntries}</strong> conflicts</span>
+              <span><strong>{importPreview.invalidEntries + importPreview.unassociableEntries}</strong> invalid / unassociable</span>
+              <span><strong>{importPreview.sourceResolvedEntries}</strong> Sources resolved</span>
+              <span><strong>{importPreview.sourceUnavailableEntries}</strong> unavailable</span>
+              <span><strong>{importPreview.sourceAmbiguousEntries}</strong> ambiguous</span>
+              <span><strong>{importPreview.categoriesToCreate}</strong> folders to create</span>
+            </div>
+            <div class="import-preview-items">
+              {#each importPreview.items as item (item.index)}
+                <div class="import-preview-item">
+                  <div class="import-preview-item-title">
+                    <span class="import-preview-index">#{item.index}</span>
+                    <strong>{item.title || 'Untitled entry'}</strong>
+                    <span class="import-preview-status">{item.status}</span>
+                  </div>
+                  <div class="s-desc">Source: {item.sourceName} · ID {item.sourceId} · {item.sourceStatus}</div>
+                  {#if item.reason}<div class="import-preview-reason">{item.reason}</div>{/if}
+                </div>
+              {/each}
+            </div>
+            <div class="import-preview-actions">
+              <span class="s-desc">Conflicts and unassociable entries will not be auto-linked.</span>
+              <button class="s-btn s-btn-accent" disabled={confirmingImport || !pendingMihonName && !pendingMihonBytes} onclick={confirmMihonImport}>
+                {confirmingImport ? t('settings.storage.importing') : 'Confirm import'}
+              </button>
+            </div>
+          </div>
+        {/if}
 
         {#if importWarnings.length}
           <div class="import-report">
@@ -372,6 +460,19 @@
   </div>
 
 <style>
+  .import-preview { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--border-dim); border-radius: var(--radius-md); background: var(--bg-raised); }
+  .import-preview-head, .import-preview-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+  .import-preview-title { display: flex; flex-direction: column; gap: 2px; }
+  .import-preview-summary { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); font-size: var(--text-xs); color: var(--text-muted); }
+  .import-preview-summary strong { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+  .import-preview-items { max-height: 320px; overflow-y: auto; border-top: 1px solid var(--border-dim); }
+  .import-preview-item { display: flex; flex-direction: column; gap: 3px; padding: var(--sp-2) 0; border-bottom: 1px solid var(--border-dim); min-width: 0; }
+  .import-preview-item-title { display: flex; align-items: baseline; gap: var(--sp-2); min-width: 0; }
+  .import-preview-item-title strong { min-width: 0; overflow-wrap: anywhere; }
+  .import-preview-index, .import-preview-status { color: var(--text-faint); font: var(--text-xs) var(--font-ui); flex-shrink: 0; }
+  .import-preview-status { margin-left: auto; }
+  .import-preview-reason { color: var(--text-muted); font-size: var(--text-xs); overflow-wrap: anywhere; }
+  .import-preview-actions { flex-wrap: wrap; }
   .import-report { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3); border: 1px solid var(--border-dim); border-radius: var(--radius-md); background: var(--bg-raised); }
   .import-report-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
   .import-report-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; user-select: text; }
