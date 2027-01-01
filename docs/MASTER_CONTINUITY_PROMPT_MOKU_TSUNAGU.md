@@ -40,7 +40,7 @@ Leia nesta ordem:
 16. USER_FEEDBACK_AND_REMEDIATION_PLAN.md
 17. docs/EXECUTION_LOG.md
 
-Se algum documento listado não existir, registrar a ausência e usar os documentos existentes. O índice identifica documentos atuais e históricos. Documentos históricos não podem sobrepor as decisões mais recentes deste prompt e da roadmap.
+Se algum documento listado não existir, registrar a ausência e usar os documentos existentes. O índice identifica documentos atuais, técnicos complementares e históricos. Ler também os documentos técnicos relevantes ao lote ativo; abrir arquivos históricos quando for necessário recuperar uma implementação, decisão, diagnóstico ou teste. Documentos históricos não podem sobrepor as decisões mais recentes do handoff, da roadmap e da especificação ativa.
 
 ## Regra absoluta: verificar o que já existe antes de implementar
 
@@ -108,7 +108,7 @@ O carregamento/caching/pré-carga de capas da Biblioteca que o Moku 0.17 já pos
 
 ## Como executar os lotes
 
-A ordem está em docs/MOKU_TSUNAGU_BATCH_ROADMAP.md e docs/PROJECT_EXECUTION_PLAN.md. Não inventar outra ordem. Os lotes 2–11 dependem do aceite do lote anterior, salvo decisão documentada em contrário.
+A ordem está em docs/MOKU_TSUNAGU_BATCH_ROADMAP.md e docs/PROJECT_EXECUTION_PLAN.md. Não inventar outra ordem. Os lotes dependem do aceite do lote anterior, salvo decisão documentada em contrário. Esta instrução é global e vale do primeiro ao último lote: em cada retomada, descobrir qual lote e qual tarefa estão efetivamente ativos pelo handoff, roadmap, plano, log e código. Nunca fixar o prompt no Lote 1 nem repetir automaticamente uma etapa concluída.
 
 Regra de trabalho:
 1. confirmar o lote ativo e seu escopo;
