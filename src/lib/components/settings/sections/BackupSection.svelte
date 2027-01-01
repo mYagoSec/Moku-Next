@@ -81,7 +81,7 @@
   let restoreStaged  = $state(false)
 
   async function restoreDbBackup(name: string) {
-    if (restoringBk) return
+    if (restoringBk || previewingImport || importPreview || confirmingImport || importingFile) return
     if (confirmRestore !== name) { confirmRestore = name; return }
     confirmRestore = null
     restoringBk = name
@@ -100,7 +100,7 @@
   }
 
   async function deleteDbBackup(name: string) {
-    if (deletingBk) return
+    if (deletingBk || restoringBk || previewingImport || importPreview || confirmingImport) return
     deletingBk = name
     try {
       await tsunagu.deleteDatabaseBackup(name)
@@ -166,7 +166,7 @@
   }
 
   async function previewMihonBackup(name: string) {
-    if (importingFile || previewingImport || confirmingImport) return
+    if (restoringBk || deletingBk || importingFile || previewingImport || importPreview || confirmingImport) return
     previewingImport = true
     importingMihon = name
     clearImportPreview()
@@ -184,7 +184,7 @@
   }
 
   async function importBackupFile() {
-    if (importingFile || previewingImport || confirmingImport || !!importingMihon) return
+    if (restoringBk || deletingBk || importingFile || previewingImport || importPreview || confirmingImport || !!importingMihon) return
     importingFile = true
     previewingImport = true
     clearImportPreview()
@@ -204,7 +204,7 @@
   }
 
   async function confirmMihonImport() {
-    if (!importPreview || confirmingImport || (!pendingMihonName && !pendingMihonBytes)) return
+    if (!importPreview || restoringBk || deletingBk || confirmingImport || (!pendingMihonName && !pendingMihonBytes)) return
     confirmingImport = true
     try {
       let result: BackupImportResult
@@ -250,6 +250,7 @@
   }
 
   async function handleImportAppData() {
+    if (restoringBk || deletingBk || previewingImport || importPreview || confirmingImport || importingFile) return
     appDataImporting = true; appDataError = null; appDataMsg = null
     try {
       // On success Moku restarts, so the button stays busy until it does.
@@ -272,17 +273,17 @@
     <div class="s-btn-row">
       {#if supportsFilesystem}<button class="s-btn" onclick={() => revealFile(b.path)}>{t('settings.storage.reveal')}</button>{/if}
       {#if restorable}
-        <button class="s-btn" class:s-btn-danger={confirmRestore === b.name} disabled={!!restoringBk}
+        <button class="s-btn" class:s-btn-danger={confirmRestore === b.name} disabled={!!restoringBk || !!importPreview || previewingImport || confirmingImport || importingFile}
           title={t('settings.storage.restoreHint')}
           onclick={() => restoreDbBackup(b.name)} onblur={() => { if (confirmRestore === b.name) confirmRestore = null }}>
           {restoringBk === b.name ? '…' : confirmRestore === b.name ? t('settings.storage.restoreConfirm') : t('settings.storage.restore')}
         </button>
       {:else}
-        <button class="s-btn s-btn-accent" disabled={!!importingMihon || importingFile || previewingImport || confirmingImport} onclick={() => previewMihonBackup(b.name)}>
+        <button class="s-btn s-btn-accent" disabled={!!importingMihon || importingFile || previewingImport || !!importPreview || confirmingImport || !!restoringBk || !!deletingBk} onclick={() => previewMihonBackup(b.name)}>
           {importingMihon === b.name ? t('settings.storage.importing') : t('settings.storage.import')}
         </button>
       {/if}
-      <button class="s-btn s-btn-danger" disabled={deletingBk === b.name} onclick={() => deleteDbBackup(b.name)}>
+      <button class="s-btn s-btn-danger" disabled={deletingBk === b.name || !!restoringBk || previewingImport || !!importPreview || confirmingImport} onclick={() => deleteDbBackup(b.name)}>
         {deletingBk === b.name ? '…' : t('common.delete')}
       </button>
     </div>
@@ -373,7 +374,7 @@
             <span class="s-label">{t('settings.storage.importBackup')}</span>
             <span class="s-desc">{importPick[0]}<span style="font-family:monospace">.tachibk</span>{importPick[1]}</span>
           </div>
-          <button class="s-btn s-btn-accent" disabled={importingFile || previewingImport || confirmingImport} onclick={importBackupFile}>
+          <button class="s-btn s-btn-accent" disabled={importingFile || previewingImport || !!importPreview || confirmingImport || !!restoringBk || !!deletingBk} onclick={importBackupFile}>
             {importingFile ? t('settings.storage.importing') : t('settings.storage.importFile')}
           </button>
         </div>
@@ -453,7 +454,7 @@
             <span class="s-label">{t('settings.storage.importSettings')}</span>
             <span class="s-desc">{t('settings.storage.importSettingsDesc')}</span>
           </div>
-          <button class="s-btn" onclick={handleImportAppData} disabled={appDataImporting}>
+          <button class="s-btn" onclick={handleImportAppData} disabled={appDataImporting || previewingImport || !!importPreview || confirmingImport || !!restoringBk || !!deletingBk}>
             {appDataImporting ? t('settings.storage.importing') : t('settings.storage.import')}
           </button>
         </div>
