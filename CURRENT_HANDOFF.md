@@ -288,4 +288,11 @@ A investigação do frontend Moku e backend Tsunagu comprovou uma camada que nã
 3. **Preferências nativas de conteúdo da Source:** as configurações consultadas por Source podem oferecer LIST/MULTI_SELECT/SWITCH; os valores reais determinam o conteúdo que a Source retorna. Uma Source ALL pode oferecer PT-BR/EN conforme relatado.
 4. **Idioma individual de scan:** não está presente no tipo `Chapter`/campos atuais; só exibir se metadado de scan for fornecido.
 
-O relato do usuário de que “sem selecionar idioma, extensões não aparecem/carregam” não coincide com o estado inicial do filtro do catálogo (null = All), mas pode estar se referindo ao toggle das Sources adicionais. Não mudar sem reproduzir o caminho exato. Preservar as quatro camadas e não tratar ALL como agregador/fallback.
+O locale inglês do painel traz o hint “Switch on the languages you want to browse. Titles you already have work either way.” e label “Browse {{name}}”, confirmando a intenção dos toggles de Sources adicionais. Ainda não prova que essa é a tela do relato do usuário. Identificar e reproduzir a tela exata antes de alterar. Não mudar sem reproduzir o caminho exato. Preservar as quatro camadas e não tratar ALL como agregador/fallback.
+
+## DOC-2027-01-02-026 — Verificação documental adicional (02/01/2027)
+
+- Locale inglês: `extensions.sourceSettings.languagesHint` = “Switch on the languages you want to browse. Titles you already have work either way.”; `browseLanguage` = “Browse {{name}}”. Isso reforça que o switch disponibiliza Sources adicionais por idioma e que títulos já salvos continuam válidos ao desligar o browse.
+- Ainda não há prova de que esse seja exatamente o controle referido pelo usuário. Não alterar filtro ou toggle sem reproduzir a tela/caminho.
+- Run Setup antigo `53280665954`: Linux/Nix job concluído com success; build Windows ainda em andamento e sem artifact na última checagem. O run nasceu do gatilho automático antigo e continua sem release ID, portanto nunca distribuir.
+- Roadmap corrigida para não apresentar mais o Setup retirado como aguardando review: estado Lote 1.5 e próxima ação atualizados.

@@ -89,7 +89,7 @@ São conceitos diferentes:
 
 #### Sources adicionais por idioma oferecidas por uma extensão
 
-Uma extensão instalada pode expor várias entradas nativas em `ExtensionSources`: a Source principal e Sources adicionais identificadas por package names como `package#sourceId`. O backend mantém essas linhas separadas por Source ID e idioma. As Sources adicionais são criadas com `enabled=false` e começam ocultas da navegação; a tela `ExtensionSettingsPanel.svelte` apresenta um switch “browse language” para habilitar/desabilitar cada Source adicional. O resolver `ListInstalledExtensions` lista somente linhas `installed=true AND enabled=true`. A desativação oculta aquela Source de novas navegações; não deve apagar nem invalidar títulos já salvos nela.
+Uma extensão instalada pode expor várias entradas nativas em `ExtensionSources`: a Source principal e Sources adicionais identificadas por package names como `package#sourceId`. O backend mantém essas linhas separadas por Source ID e idioma. As Sources adicionais são criadas com `enabled=false` e começam ocultas da navegação; a tela `ExtensionSettingsPanel.svelte` apresenta um switch “browse language” para habilitar/desabilitar cada Source adicional. A tradução existente do hint diz: “Switch on the languages you want to browse. Titles you already have work either way.” O resolver `ListInstalledExtensions` lista somente linhas `installed=true AND enabled=true`. A desativação oculta aquela Source de novas navegações; não deve apagar nem invalidar títulos já salvos nela.
 
 Isso é um controle de disponibilidade de Sources individuais dentro da extensão. Não é o filtro do catálogo, não é uma preferência de idioma de conteúdo e não é a seleção central do Lote 3. Manter o package e Source ID de cada linha, sem colapsar as Sources por idioma ou nome.
 
@@ -102,8 +102,6 @@ A seleção central que aplica uma lista múltipla de idiomas aos controles nati
 ### 2.5 Idioma individual de variante/scan de capítulo
 
 Este é um quarto dado, independente da variante da extensão, da Source adicional habilitada e das configurações de conteúdo. Exibir/ordenar idioma por scan somente quando a extensão/backend fornecer metadado individual confiável. O contrato atual `CHAPTER_FIELDS` e o tipo frontend `Chapter` não expõem `lang`; não copiar `Source.lang=ALL` para todos os scans nem inferir pelo scanlator ou título. O expansor mantém o mecanismo nativo Moku 0.17 e permanece restrito à extensão/Source selecionada, sem agregar variantes de outras Sources.
-
-### 2.5 Catálogo de extensões e Sources
 
 ### 2.6 Catálogo de extensões e Sources
 **O que é:** a área para descobrir quais fontes de conteúdo existem e quais estão instaladas.

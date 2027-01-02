@@ -1312,3 +1312,14 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 4. Idioma individual de cada scan, somente se extensão/backend o fornecer; não existe no tipo Chapter/CHAPTER_FIELDS atual.
 
 **Interpretação ainda não resolvida:** o relato do usuário de que “sem escolher idioma, as extensões não aparecem/carregam” não corresponde ao filtro de catálogo que começa em null/All. Pode se referir às Sources adicionais e seus toggles. Antes de alterar, reproduzir a tela e a ação exatas para determinar o mecanismo pretendido. Nenhuma alteração de código de idioma foi feita nesta investigação.
+
+### DOC-2027-01-02-026 — Confirmação textual do controle de idiomas e correção de roadmap
+
+**Data:** 02/01/2027. **Ciclo:** Lote 1.5.
+
+- O locale inglês `src/lib/i18n/locales/en.json` define `extensions.sourceSettings.languagesHint` como “Switch on the languages you want to browse. Titles you already have work either way.” e `browseLanguage` como “Browse {{name}}”.
+- Isso confirma que a UI dos filhos `package#sourceId` pretende habilitar/desabilitar navegação por idioma e informa que títulos já salvos permanecem utilizáveis. Não prova, sozinho, que essa é a tela mencionada no relato “sem selecionar idioma, extensões não aparecem/carregam”.
+- Mantida a pendência de reproduzir a tela/controle exato antes de corrigir o comportamento. Sem alterações de código de idioma.
+- Corrigida duplicação do heading de catálogo na especificação (§2.6 único).
+- Roadmap §10 e estado inicial atualizados; removida instrução obsoleta de aguardar review do Setup `L1-v1.0.0`.
+- Workflow run antigo `53280665954`: Linux/Nix validou com success; build Windows ainda em andamento e sem artifacts na última checagem. Por ter sido disparado automaticamente sem release ID, não pode ser distribuído. O workflow de release atual é manual e verifica status `ready`.

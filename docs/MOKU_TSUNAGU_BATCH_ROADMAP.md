@@ -433,7 +433,7 @@ Usar estes estados por lote:
 
 Estado inicial:
 - Pré-flight de base: documentação/código parcialmente conferidos; build isolada e verificação completa ainda necessárias.
-- Lote 1: AGUARDANDO TESTE DO USUÁRIO. CI integrada aprovada e Setup isolado produzido/verificado; faltam instalação/teste manual, Source/reader e round-trip com cópia descartável do backup.
+- Lote 1: NÃO ACEITO; ciclo Lote 1.5 — CORREÇÕES NECESSÁRIAS. O Setup `L1-v1.0.0` foi retirado porque o backend usava `%APPDATA%\Tsunagu`; fix `af193b49a4bfad332a26427f6d50cb4a1f758624` passou Desktop/Rust CI, mas o runtime Windows ainda precisa validar o caminho app-specific. Próximo candidato `L1-v1.0.1`/app `0.17.1` permanece PLANNED.
 - Lotes 2–11: PLANEJADOS, condicionados ao aceite do lote anterior.
 - Nenhuma funcionalidade nova implementada por este roteiro.
 
@@ -448,7 +448,7 @@ Estado inicial:
 
 ## 10. Próxima ação
 
-Aguardar o review do Setup integrado do Lote 1. Validar boot/runtime, Sources PT-BR/EN/ALL, ficha/capítulos/leitores/progresso/retomada, prévia/cancel/confirm e round-trip somente com uma cópia descartável de .tachibk no perfil Moku Next Test. Corrigir no mesmo lote e só avançar após aceite explícito.
+Continuar o Lote 1.5: validar em runtime Windows o diretório Tsunagu abaixo do AppData específico do Moku Next Test, sem fallback para `%APPDATA%\Tsunagu`; reproduzir qual tela/controle corresponde ao relato de seleção de idioma (filtro de catálogo versus switch `browse language` de Sources adicionais); revalidar Source/progresso/retomada e reuso imediato de capa. O importador pode seguir sendo testado com fixtures/DBs descartáveis, mas a importação do backup pessoal Suwayomi está adiada para o início do Lote 2 depois do aceite do Lote 1. Não usar o Setup retirado `L1-v1.0.0`. Próximo candidato `L1-v1.0.1` permanece PLANNED; não gerar Setup até todos os gates estarem prontos. Não avançar ao Lote 2 sem aceite explícito.
 
 
 ## Regra especial — preservar integrações e enriquecimento de metadados existentes
@@ -526,3 +526,10 @@ A rodada Moku Setup `53204317968` foi acionada após as correções de portabili
 - Teste `backend/internal/sync/extension_languages_test.go::TestEveryLanguageOfAnExtensionBecomesASourceOfItsOwn` comprova: antes de habilitar uma língua adicional, a navegação só lista a Source principal; depois de habilitar a Source adicional, ela também aparece; desinstalar o package base desinstala seus filhos.
 - Moku `ExtensionSettingsPanel.svelte` exibe switch “browse language” para linhas com package `#` e atualiza o estado ao alternar. O filtro de idioma da tela `Extensions.svelte` é separado (null = All).
 - Não confundir o toggle de Source adicional com as preferências nativas de conteúdo na mesma Source ou com o idioma por capítulo. O fluxo visto pelo usuário precisa ser reproduzido antes de mudar implementação.
+
+### DOC-2027-01-02-026 — Evidência textual do toggle de idiomas e estado do workflow antigo
+
+- O locale inglês existente em `src/lib/i18n/locales/en.json` traz `extensions.sourceSettings.languagesHint`: “Switch on the languages you want to browse. Titles you already have work either way.” O label é `Browse {{name}}`. Isso confirma que o painel pede para ligar as línguas que a pessoa deseja navegar e informa que títulos já salvos continuam funcionando quando uma língua é desligada.
+- Esse texto é evidência de que o controle de Sources adicionais é intencional; ainda não comprova que seja a tela que você estava descrevendo. A tela/caminho exato precisa ser identificado antes de qualquer alteração.
+- A execução Setup antiga `53280665954` continua em progresso no job Windows no momento desta atualização; o job Linux/Nix passou, mas não há artifact ainda. Foi disparada automaticamente antes da remoção do trigger de push, não tem release ID e permanece proibida para distribuição.
+- Corrigida a duplicação de título na numeração da especificação §2 (catálogo agora aparece uma única vez como §2.6). Próxima ação da roadmap corrigida para Lote 1.5, sem indicar que o Setup anterior aguarda review.
