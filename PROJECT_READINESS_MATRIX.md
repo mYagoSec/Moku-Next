@@ -12,7 +12,8 @@
 - Ambiência da Home: equivalência com os modos aprovados ainda não verificada; comparar no Lote 7.
 - Discord Rich Presence está no código, porém runtime/ciclo de reconexão ainda precisa ser testado.
 - O importador .tachibk do baseline 0.10 pulava obras cuja Source não estava instalada. A branch ativa agora preserva essas entradas como MediaSource com Source ID legado; Source IDs ambíguos não são associados automaticamente.
-- Moku: ALL não deduplica variantes por nome; PT-BR/EN filtram códigos normalizados; navegação explícita respeita a Source alvo. O antigo seletor global de Source language foi removido; preferredExtensionLang permanece inerte como campo legado. A nova seleção central na aba Extensions (item 6 da lista mestra), para propagar idiomas a configurações nativas multilíngues compatíveis, está planejada para o Lote 3 e não existe no Setup atual. A capa da Biblioteca é reaproveitada na ficha por identidade exata, sem cache/preload novo.
+- Moku: ALL não deduplica variantes por nome; PT-BR/EN filtram códigos normalizados; navegação explícita respeita a Source alvo. A seleção central de idiomas na aba Extensions está planejada para o Lote 3 e não existe no Setup atual. A capa da Biblioteca é reaproveitada na ficha por identidade exata, sem cache/preload novo.
+- **Regra de variante de capítulo (ADR-0002, 02/01/2027):** as variantes são scans/edições oferecidos pela mesma extensão/Source selecionada; não agregam outras Sources/repositórios. As alternativas mostram idioma e scanlator/edição quando disponível, não repetem nome de Source/extensão e ficam agrupadas por idioma. A associação de várias Sources a uma obra no Lote 2 não altera esse escopo.
 - Exportador .tachibk agora preserva Source ID legado e DateFetch; LastPageRead e BackupHistory já eram exportados. Teste de round-trip fixture incluído. Comparação com um backup Suwayomi real ainda pendente.
 - Setup Lote 1 produzido/validado e aguarda teste do usuário; nenhum banco real, AppData normal, instalação Moku preexistente ou backup original foi alterado.
 
@@ -125,3 +126,8 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - O usuário confirmou que deseja uma opção na aba Extensions em que possa selecionar múltiplos idiomas (por exemplo, PT-BR e EN) e aplicar automaticamente essa seleção às configurações de idioma de todas as extensões/Sources que ofereçam controles nativos compatíveis com múltiplos valores.
 - A configuração não pode ser confundida com fallback/filtro global: não restringe Language=ALL, não oculta variantes e não troca a Source escolhida. Controles single-select, ausentes ou incompatíveis não recebem parâmetros inventados nem são sobrescritos.
 - Requisito registrado na lista mestra como item 6 e alocado ao Lote 3 junto do item 9. Não está no Setup entregue; o Lote 1 permanece aguardando teste/aceite do usuário.
+
+
+## Decisão de produto — variantes de scan do capítulo (02/01/2027)
+
+A definição oficial está em [ADR-0002](docs/adr/0002-chapter-scan-variant-scope.md). Não usar documentos históricos ambíguos para propor agregação entre Sources. A lista de variantes de um capítulo pertence exclusivamente à extensão/Source que o usuário abriu. Nenhuma implementação deve buscar scans em outras extensões.
