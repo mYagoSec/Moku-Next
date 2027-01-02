@@ -305,3 +305,11 @@ O locale inglês do painel traz o hint “Switch on the languages you want to br
 - Testes em `src/lib/core/extensionVariant.test.ts`: PT-BR sobre preferência ALL; EN sobre preferência PT-BR; All respeita preferência salva; All sem preferência mantém ALL; equivalência de aliases.
 - Desktop Validation `53283148561` e Windows Rust Validation `53283148585` iniciados no SHA exato; ainda em andamento na última checagem.
 - Não altera Sources adicionais `package#sourceId`, configurações nativas, agrupamento de scans nem leitor.
+
+
+## DOC-2027-01-02-028 — CI da variante principal e build interna antiga (02/01/2027)
+
+- Moku commit de código `a1acfe06fdedbddf6e16eeab324603204ea139ca`: Desktop Validation run `53283148561` success; Windows Rust Validation run `53283148585` success.
+- Setup run `53280665954` concluiu success e gerou artifact `18458753842` (ZIP SHA-256 `1a12b3531616df72f990825683e9649e1a5b22bebd6cf8bb113bb99bad8f4884`). Foi um build interno antigo de push, sem release ID, com app version `0.17.0`; é não distribuível e nunca deve ser usado como teste do usuário.
+- `BUILD-RELEASE.json` continua `L1-v1.0.1`/app `0.17.1` = PLANNED. Nenhum Setup versionado atual está pronto.
+- Moku HEAD de documentação após os registros DOC-027/028 deve ser consultado no branch; não confundir HEAD documental com o SHA de código validado acima.

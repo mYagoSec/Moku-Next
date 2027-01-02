@@ -1341,3 +1341,13 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 **Escopo preservado**
 - Não altera Sources adicionais `package#sourceId`, opções nativas de idioma, expansor/variantes de capítulo ou leitor.
 - Não altera dados pessoais nem importa o backup Suwayomi.
+
+
+### DOC-2027-01-02-028 — Fechamento CI e classificação do Setup automático (02/01/2027)
+
+- Moku Desktop Validation run `53283148561`: success no commit de código `a1acfe06fdedbddf6e16eeab324603204ea139ca`.
+- Moku Windows Rust Validation run `53283148585`: success no mesmo commit.
+- Setup workflow antigo `53280665954`: ambos jobs concluíram success (Linux/Nix backend + Windows installer), artifact `18458753842` produzido. Artifact: `Moku-Next-Test-Windows-x64-af193b49a4bfad332a26427f6d50cb4a1f758624`, SHA-256 ZIP `1a12b3531616df72f990825683e9649e1a5b22bebd6cf8bb113bb99bad8f4884`.
+- Esse artifact foi disparado pelo antigo evento push, não contém release ID/manifesto de release, e foi construído em versão técnica `0.17.0` já consumida pela release retirada `L1-v1.0.0`. Classificação: `built-non-release-non-distributable`. Não entregar, não solicitar teste e não reutilizar versão.
+- Release reservada `L1-v1.0.1`/app `0.17.1` permanece PLANNED; workflow atual de Setup é manual e exige estado `ready` + release ID.
+- Isso fecha os gates de CI do fix de seleção primária, mas não fecha o Lote 1.5: continua pendente validar em runtime Windows o caminho real do Tsunagu e concluir a reprodução/validação do fluxo ALL/EN/PT-BR, Source e capa.

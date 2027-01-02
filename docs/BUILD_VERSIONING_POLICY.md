@@ -92,3 +92,11 @@ A série abaixo pertence ao repositório/projeto anterior `FujiKrieg/Moku`; é a
 ## 7. Retomada de qualquer conversa
 
 Antes de build: ler esta política e `BUILD-RELEASE.json`; verificar branch/HEAD/SHAs; reservar as versões humana e técnica; atualizar os quatro arquivos de versão juntos; confirmar identidade/perfil estáveis; passar CI nos SHAs exatos; marcar release `ready`; acionar manualmente pelo release ID; verificar manifesto, About e hash; registrar teste/aceite. O usuário deve conseguir indicar uma release pelo nome e recuperar os SHAs e artefato exatos.
+
+
+### Build interna não distribuível — run 53280665954
+
+- O workflow antigo de Setup (acionado por push antes da migração para dispatch manual) concluiu success e produziu artifact `18458753842`, nome `Moku-Next-Test-Windows-x64-af193b49a4bfad332a26427f6d50cb4a1f758624`.
+- SHA-256 do ZIP do artifact: `1a12b3531616df72f990825683e9649e1a5b22bebd6cf8bb113bb99bad8f4884`.
+- O conteúdo foi construído com a versão técnica `0.17.0`, não tinha release ID nem manifesto versionado. Essa versão técnica pertence ao Setup `L1-v1.0.0`, já consumido/retirado.
+- Marcar como `built-non-release-non-distributable`; não entregar ao usuário, não pedir instalação/teste e não reutilizar a versão. A correção de perfil desse SHA já está incorporada ao código, mas a validação final do novo perfil precisa entrar numa release versionada `L1-v1.0.1`/0.17.1, após todos os gates.

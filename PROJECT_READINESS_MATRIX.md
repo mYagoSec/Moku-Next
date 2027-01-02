@@ -166,3 +166,10 @@ A definição oficial está em [ADR-0002](docs/adr/0002-chapter-scan-variant-sco
 - Moku `a1acfe06fdedbddf6e16eeab324603204ea139ca`: filtro explícito escolhe `primary`, comparação usa `sameLang`, preferência antiga só atua em All.
 - Testes novos em `extensionVariant.test.ts`. CI Desktop `53283148561` e Windows Rust `53283148585` ainda em execução na última checagem.
 - Lote 1 continua em correções/revalidação. Nenhuma alteração de leitor, Sources adicionais, preferências internas ou capítulo foi feita.
+
+
+## DOC-2027-01-02-028 — Resultados CI e descarte da build automática
+
+- Desktop Validation `53283148561`: success; Windows Rust Validation `53283148585`: success, ambos no Moku código `a1acfe06fdedbddf6e16eeab324603204ea139ca`.
+- Setup antigo `53280665954`: success, artifact `18458753842`, ZIP SHA-256 `1a12b3531616df72f990825683e9649e1a5b22bebd6cf8bb113bb99bad8f4884`, versão `0.17.0`, sem release ID. Registrar como build interna não distribuível; não entregar/testar.
+- A próxima release elegível continua `L1-v1.0.1`/app `0.17.1` PLANNED, bloqueada até fechar Lote 1.5.

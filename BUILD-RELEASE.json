@@ -37,5 +37,17 @@
     "Revalidar o reuso imediato da capa sem cache ou preloader.",
     "Concluir CI integrada nos SHAs exatos e checklist de regressão do Lote 1.",
     "Receber aceite explícito do usuário para o Lote 1."
+  ],
+  "nonReleaseValidationBuilds": [
+    {
+      "workflowRunId": 53280665954,
+      "artifactId": 18458753842,
+      "artifactName": "Moku-Next-Test-Windows-x64-af193b49a4bfad332a26427f6d50cb4a1f758624",
+      "artifactZipSha256": "1a12b3531616df72f990825683e9649e1a5b22bebd6cf8bb113bb99bad8f4884",
+      "applicationVersion": "0.17.0",
+      "releaseId": null,
+      "status": "built-non-release-non-distributable",
+      "reason": "Workflow antigo acionado por push antes de virar dispatch manual; foi produzido sem release ID e com versão técnica já consumida/retirada. Não entregar nem pedir teste do usuário."
+    }
   ]
 }

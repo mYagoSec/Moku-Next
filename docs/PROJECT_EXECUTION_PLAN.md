@@ -185,3 +185,8 @@ O relato do usuário “sem seleção não aparecem extensões” ainda precisa 
 ## DOC-2027-01-02-027 — Verificação de identidade da variante selecionada
 
 A seleção explícita no catálogo deve dirigir também o `primary` do grupo da UI: é esse package que o card usa para abrir biblioteca/configurações e instalar/remover. `preferredExtensionLang` só escolhe a variante padrão em All. Fix Moku `a1acfe06fdedbddf6e16eeab324603204ea139ca`; confirmar Desktop/Rust CI nos runs `53283148561` e `53283148585`. Testes cobrem selected PT-BR + preferred ALL, selected EN + preferred PT-BR e All preservando o default.
+
+
+## DOC-2027-01-02-028 — CI concluída para a correção de Extensions
+
+A correção `a1acfe06fdedbddf6e16eeab324603204ea139ca` passou Desktop Validation `53283148561` e Windows Rust Validation `53283148585`. O run antigo de Setup `53280665954` também concluiu e publicou artifact `18458753842`, mas foi disparado por push sem release ID e usou app version `0.17.0`; é não distribuível. Não solicitar teste desse artefato. `L1-v1.0.1`/0.17.1 continua PLANNED.

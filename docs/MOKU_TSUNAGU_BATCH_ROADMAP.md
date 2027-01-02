@@ -533,3 +533,10 @@ A rodada Moku Setup `53204317968` foi acionada após as correções de portabili
 - Esse texto é evidência de que o controle de Sources adicionais é intencional; ainda não comprova que seja a tela que você estava descrevendo. A tela/caminho exato precisa ser identificado antes de qualquer alteração.
 - A execução Setup antiga `53280665954` continua em progresso no job Windows no momento desta atualização; o job Linux/Nix passou, mas não há artifact ainda. Foi disparada automaticamente antes da remoção do trigger de push, não tem release ID e permanece proibida para distribuição.
 - Corrigida a duplicação de título na numeração da especificação §2 (catálogo agora aparece uma única vez como §2.6). Próxima ação da roadmap corrigida para Lote 1.5, sem indicar que o Setup anterior aguarda review.
+
+
+### DOC-2027-01-02-028 — Resultado das validações (02/01/2027)
+
+- Correção da variante primária Moku `a1acfe06fdedbddf6e16eeab324603204ea139ca`: Desktop CI `53283148561` e Windows Rust CI `53283148585` concluíram success.
+- Run de Setup antigo `53280665954` concluiu e gerou artifact `18458753842`, mas não tinha release ID e usou `0.17.0`; é build interna não distribuível, não solicitar teste.
+- O próximo candidato versionado segue `L1-v1.0.1`/0.17.1 PLANNED; gates Lote 1.5 continuam ativos.
