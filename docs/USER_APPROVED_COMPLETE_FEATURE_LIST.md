@@ -160,7 +160,7 @@
 
 78. **Lacunas visíveis no detalhe.** Mostrar resumo do total no topo e separadores/marcadores entre os capítulos que delimitam cada intervalo, quando a ordenação/filtro permitir posição correta. Não exibir marcadores com evidência insuficiente.
 
-79. **Alternativas do mesmo capítulo lógico.** Agrupar versões da mesma parte da história quando existirem em mais de uma Source, idioma ou scanlator. Mostrar quantidade, origem e idioma; permitir expandir e escolher a versão exata. Abrir a variante selecionada.
+79. **Variantes de scan do mesmo capítulo dentro da mesma Source.** Agrupar em um único capítulo lógico os scans/edições que a mesma extensão e a mesma Source selecionada oferecem para aquela parte da história. Nunca combinar alternativas de outras extensões, repositórios ou Sources associadas à obra. Mostrar idioma efetivo e, quando disponível, scanlator/grupo/edição; não repetir nome da Source, extensão ou repositório em cada alternativa. Permitir expandir e abrir o scan exato. Na visão ALL, agrupar variantes por idioma para não intercalar línguas; nos filtros PT-BR ou EN, manter as alternativas daquele idioma agrupadas.
 
 80. **Filtros de capítulos.** Filtrar lidos/não lidos, baixados/não baixados quando existir download real, bookmarks/favoritos, scanlator e demais estados fornecidos pela Source. Não inventar estados.
 
