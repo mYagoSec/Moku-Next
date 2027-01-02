@@ -1,14 +1,14 @@
 # Moku + Tsunagu — handoff atual
 
-**Atualizado:** 01/01/2027  
-**Estado:** Lote 1 em implementação/validação técnica. Moku preserva Source.lang até ficha/leitores e exige prévia read-only + confirmação explícita para importar .tachibk; enquanto a prévia estiver pendente, bloqueia restauração/exclusão/importação de AppData que invalidaria a reconciliação. Tsunagu isola falhas por obra, ignora conflitos/URLs vazias e protege arquivos existentes. A CI integrada ainda encontrou falha de compilação no Tsunagu anterior à correção; Setup isolado, comparação de backup protegido e aceite manual continuam pendentes.
+**Atualizado:** 02/01/2027  
+**Estado:** Lote 1 — AGUARDANDO TESTE DO USUÁRIO. A CI integrada aprovou os SHAs de código Moku `4e95e591a107602e042feaace5aa8b1287bcf5df` + Tsunagu `f332219eaee5ce0632db0f123bd339a5884b52b1`; Setup Windows x64 isolado produzido, extraído e SHA-256 verificado localmente. Falta instalar/testar o Moku Next Test, validar Source/reader e executar round-trip apenas com cópia descartável de backup. Não avançar ao Lote 2 antes do review/aceite.
 
 ## Base fixa
 
 - Moku upstream 0.17.0: 6f758488e7a35f3d4c73833fbff3936e0e3f180b.
 - Tsunagu upstream 0.10.0: d96c6b3d7870b5c2ce3eb73903a866d5794f537c.
 - Branch ativa: `work/windows-desktop` nos dois novos repositórios.
-- O Lote 1 já recebeu alterações funcionais nas branches de trabalho. O Setup integrado ainda está em CI; não há artefato validado/entregue nem aceite manual. A correção de reuso imediato da capa foi commitada e aguarda CI.
+- O Lote 1 recebeu as correções funcionais e o Setup integrado foi validado no CI. Artefato local: `Moku-Next-Test_0.17.0_x64-setup.exe`; SHA-256 `3e2c344e49de80f240b03f19efd8e596fc0467ded9e627a84e4bae9ee0aa5bff`. Reuso da capa foi coberto por auditoria estática/testes de chave, mas falta confirmação visual do usuário.
 
 Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsunagu. São referências de leitura apenas; nunca fazer push/commit/workflow neles. Suas implementações continuam sendo referência obrigatória e podem ser superiores ao upstream.
 
@@ -69,13 +69,13 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 - O selector global de Source language foi removido de General Settings. preferredExtensionLang permanece apenas como campo legado inerte no tipo/default, para preservar perfis existentes sem migração ou exclusão de dados.
 
 ### Gates ainda abertos
-- Setup Windows x64 .exe consolidado ainda não foi gerado/baixado/entregue.
+- Setup Windows x64 `.exe` foi gerado/baixado e verificado (CI + hash local); falta instalação e teste manual pelo usuário.
 - O exportador .tachibk já escrevia LastPageRead e BackupHistory; agora também exporta DateFetch e conserva Source ID legado/metadados da Source ativa mesmo com a extensão ausente. Teste fixture verifica esses campos; comparação com backup Suwayomi real ainda pendente.
 - Nenhuma instalação normal, AppData, banco real, backup Suwayomi original ou perfil do usuário foi alterado; migrations não foram executadas em banco real.
 
 ## Próxima ação
 
-Executar a cadeia integrada no Moku `cecc3bdc59685f5247fa2d7eb2fd14ca39f54d22` + Tsunagu `f332219eaee5ce0632db0f123bd339a5884b52b1` (código Tsunagu `c5ee3b9`). Confirmar o SHA efetivamente fixado no log. Se todos os gates Go/test/cross-compile/Windows/Gradle/jlink/Tauri/NSIS passarem, verificar Setup Windows x64 isolado, manifesto e SHA-256. Depois entregar um único Setup para teste e aguardar o review; comparação com backup real somente em cópia/perfil descartável. Não avançar ao Lote 2 antes do aceite.
+Aguardar o teste integrado do usuário com `Moku-Next-Test_0.17.0_x64-setup.exe`: validar instalação isolada, boot/backend/sandbox, Sources PT-BR/EN/ALL, ficha/capítulos/leitores/retomada e prévia/cancelamento/confirmação .tachibk. Qualquer import real deve usar somente uma cópia do backup e o perfil isolado Moku Next Test; não tocar no backup Suwayomi original nem no perfil Moku normal. Corrigir qualquer defeito no próprio Lote 1 e gerar novo Setup consolidado somente após a correção. Não avançar ao Lote 2 antes do review/aceite explícito.
 
 ## Restrições
 
@@ -225,3 +225,31 @@ Nenhuma instalação normal, AppData, DB ou backup real foi aberta/alterada. Ani
 - Moku Desktop `53209085365` e Rust Windows `53209085337` passaram em Moku `c6583a4`; ambos precisam ser repetidos após `cecc3bd`.
 - Auditoria do cover path: `SeriesDetail` consulta o cache já carregado da Biblioteca com identidade da Source e sem esperar o fetch da ficha; `SeriesHeader` consome a thumbnail existente. `seriesRouteCache.test.ts` protege a chave exata. Não foi criado novo cache ou preload; review visual manual continua pendente.
 - Próximo gate: nova CI integrada sobre os HEADs atuais, seguida da verificação do Setup isolado e teste manual. Nenhuma instalação, AppData, DB real ou backup real foi tocado.
+
+
+## DOC-2027-01-02-022 — Setup Lote 1 gerado e aguardando review (02/01/2027)
+
+**Código validado**
+- Moku-Next `work/windows-desktop`: `4e95e591a107602e042feaace5aa8b1287bcf5df`.
+- Tsunagu-Next `work/windows-desktop`: `f332219eaee5ce0632db0f123bd339a5884b52b1`.
+- O job Windows confirmou checkout exato do Tsunagu `f332219`; o manifesto lista o mesmo commit como SHA validado pelo job Linux/Nix.
+
+**CI integrada — run `53209540262`**
+- Linux/Nix job `164775076893`: Go build, vet, suíte `go test ./...` e seis cross-compilações concluídos success.
+- Windows job `164777632633`: frontend/Moku e Tsunagu exatos; backend Go Windows, `gradle test`, `shadowJar`, jlink/runtime Java, validação de componentes, Tauri x64, NSIS, manifesto, checksum e upload concluídos success.
+- Moku Desktop Validation `53209540332` e Windows Rust Validation `53209540276`: success.
+- NSIS imprimiu três warnings 6040 para LangString `choowHowToInstall` ausente no idioma English. Não causaram falha de empacotamento nem do verificador do artefato; registrar para avaliação, sem upgrade de dependência no lote já empacotado.
+
+**Artefato**
+- GitHub Artifact ID: `18430680923`; nome `Moku-Next-Test-Windows-x64-4e95e591a107602e042feaace5aa8b1287bcf5df`; ZIP 127,699,429 bytes; digest `sha256:def79ab62df9f4377367ea4550af621650d1274b7a870dce899c215bcd44fde5`.
+- Setup: `Moku-Next-Test_0.17.0_x64-setup.exe`; 127,961,267 bytes (~122.03 MiB).
+- SHA-256 do executável, conferido localmente contra o sidecar e manifesto: `3e2c344e49de80f240b03f19efd8e596fc0467ded9e627a84e4bae9ee0aa5bff`.
+- Tauri identifier: `io.github.MokuProject.Moku.Next.Test`; build marker `MOKU_NEXT_TEST_BUILD: 1`; NSIS hooks de teste vazios, sem ações globais de processo/firewall. Install mode `currentUser`.
+- O arquivo foi extraído do artifact ZIP e hash recalculado. O Setup não foi executado no computador do usuário nem em instalação real.
+
+**Status e próximos gates**
+- Lote 1: **AGUARDANDO TESTE DO USUÁRIO**. O usuário deve testar somente o Moku Next Test isolado.
+- Validar abertura/boot e backend+runtime, Sources PT-BR/EN/ALL, rótulo de Source na ficha/alternativas/leitores, progresso/retomada, preview/cancel/import e avisos por entrada.
+- Round-trip .tachibk real deve usar cópia descartável e o perfil Moku Next Test, nunca o backup original/perfil normal.
+- Corrigir no mesmo lote e produzir outro Setup consolidado se necessário. Não iniciar Lote 2 até review e aceite.
+- Nenhuma instalação, AppData, banco ou backup real foi alterado durante esta sessão.

@@ -1181,3 +1181,38 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Testar Source PT-BR/EN/ALL, reader/progress/resume, preview/cancel/confirm e bloqueio de restore/delete/AppData concorrentes.
 - Comparar round-trip do backup apenas com cópia descartável.
 - Sem Setup/artefato, sem mutação de instalação/AppData/DB/backup real, sem aceite.
+
+
+### DOC-2027-01-02-022 — CI integrada aprovada e Setup Windows x64 extraído/verificado
+
+**Data:** 02/01/2027 (fuso America/Sao_Paulo).  
+**Escopo:** Lote 1. **Branches alteradas até aqui:** exclusivamente `work/windows-desktop` em Moku-Next e Tsunagu-Next. **Bases upstream/main/FujiKrieg:** somente leitura.
+
+**Estado inicial e SHAs**
+- Moku code SHA testado: `4e95e591a107602e042feaace5aa8b1287bcf5df`.
+- Tsunagu code SHA resolvido/testado no workflow Linux e Windows: `f332219eaee5ce0632db0f123bd339a5884b52b1`.
+- O log Linux confirmou `HEAD is now at f332219`; o job Windows também fez checkout do mesmo SHA. O manifesto do Setup repete o SHA validado.
+- Os HEADs atuais no começo desta atualização eram Moku `4e95e591a107602e042feaace5aa8b1287bcf5df` e Tsunagu `f332219eaee5ce0632db0f123bd339a5884b52b1`.
+
+**CI**
+- Integrated Windows Test Installer run `53209540262`: conclusion success.
+- Linux/Nix job `164775076893`: Go build, `go vet ./...`, `go test ./...` e cross-compilações Windows amd64/arm64, Darwin amd64/arm64 e Linux amd64/arm64, todos success.
+- Windows job `164777632633`: checkout exato Moku/Tsunagu; backend Go Windows compilado; Gradle 9.3.1 `test` e `shadowJar` concluíram BUILD SUCCESSFUL; jlink gerou o runtime Java e verificou `java.exe`, `lib/modules`, módulos requeridos e inicialização; componentes foram staged; Tauri build x86_64-pc-windows-msvc e NSIS Target x64 concluíram success; manifesto e SHA-256 conferidos; upload concluído.
+- Moku Desktop Validation run `53209540332`: success no SHA `4e95e59`.
+- Windows Rust Validation run `53209540276`: success no SHA `4e95e59`.
+- O job NSIS emitiu três warnings 6040: LangString `choowHowToInstall` ausente na tabela English. Não interrompeu o build ou verificação do Setup; registrado como warning não bloqueador, sem alteração de dependências/installer template neste lote.
+
+**Artefato remoto e verificação local**
+- Artifact ID `18430680923`; nome `Moku-Next-Test-Windows-x64-4e95e591a107602e042feaace5aa8b1287bcf5df`; ZIP 127,699,429 bytes; digest ZIP `def79ab62df9f4377367ea4550af621650d1274b7a870dce899c215bcd44fde5`.
+- Conteúdo do ZIP: apenas `BUILD-MANIFEST.txt`, `Moku-Next-Test_0.17.0_x64-setup.exe.sha256` e `Moku-Next-Test_0.17.0_x64-setup.exe`.
+- Setup extraído: `Moku-Next-Test_0.17.0_x64-setup.exe`, 127,961,267 bytes (~122.03 MiB).
+- SHA-256 recalculado no arquivo extraído: `3e2c344e49de80f240b03f19efd8e596fc0467ded9e627a84e4bae9ee0aa5bff`; corresponde exatamente ao sidecar .sha256 e à linha SHA256 do manifesto.
+- Manifesto: Moku `4e95e59`, Desktop CI `53209540332`, Rust CI `53209540276`, Tsunagu `f332219`, build/test mode Go Linux, seis cross-compilações, validação Windows/Gradle, import resilience, marker `MOKU_NEXT_TEST_BUILD: 1`.
+- O config de teste usa produto/janela `Moku Next Test`, Tauri identifier `io.github.MokuProject.Moku.Next.Test`, `installMode=currentUser` e `installer-hooks-test.nsh` com macros vazios. Não encerra processos Moku/Tsunagu normais e não altera firewall. Não é um instalador de atualização da instalação normal.
+- O arquivo foi baixado e extraído ao ambiente de trabalho, e o hash foi recalculado localmente. Não foi executado: teste de instalação/boot real cabe ao usuário em seu Windows.
+
+**Status**
+- Lote 1 muda de EM IMPLEMENTAÇÃO/VALIDAÇÃO TÉCNICA para **AGUARDANDO TESTE DO USUÁRIO**.
+- Ainda pendentes: instalação e boot, backend/runtime, Source PT-BR/EN/ALL, ficha/capítulos/versões/leitores, progresso/retomada, preview/cancel/confirm .tachibk e round-trip com cópia descartável de backup real no perfil Moku Next Test.
+- Não importar no perfil Moku normal nem abrir/alterar o backup Suwayomi original. Nenhuma instalação real, AppData normal, banco real ou backup real foi tocado nesta sessão.
+- Não avançar ao Lote 2 até review e aceite explícito. Corrigir no mesmo lote e gerar novo Setup consolidado somente se o review apontar falhas.

@@ -1,8 +1,8 @@
 # Plano de execução contínua — Moku + Tsunagu
 
-**Revisão:** 01/01/2027  
+**Revisão:** 02/01/2027  
 **Base escolhida:** Moku 0.17.0 + Tsunagu 0.10.0, SHAs fixados abaixo.  
-**Estado geral:** Lote 1 em implementação/validação técnica nas branches work/windows-desktop; ainda não há Setup consolidado nem aceite manual.
+**Estado geral:** Lote 1 com CI integrada aprovada e Setup Windows x64 produzido/verificado; AGUARDANDO TESTE DO USUÁRIO. Aceite e comparação round-trip com cópia de backup real permanecem pendentes.
 
 ## 1. Fonte de verdade
 
@@ -52,7 +52,7 @@ A lista de 217 funcionalidades é o escopo do produto, não uma ordem automátic
 
 | Ordem | Lote | Prioridade | Estado inicial |
 |---|---|---|---|
-| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 — essencial para usar | EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA |
+| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 — essencial para usar | AGUARDANDO TESTE DO USUÁRIO |
 | 2 | Ficha, Sources associadas, capítulos e progresso | P1 | PLANEJADO |
 | 3 | Extensões, Sources, repositórios, credenciais e saúde | P1 | PLANEJADO |
 | 4 | Biblioteca e gerenciamento de coleção | P1 | PLANEJADO |
@@ -108,7 +108,7 @@ Quando o usuário trouxer ideia, correção ou nova funcionalidade:
 
 ## 9. Próxima ação
 
-Rodar CI integrada fixando Moku `cecc3bdc59685f5247fa2d7eb2fd14ca39f54d22` e Tsunagu branch `f332219eaee5ce0632db0f123bd339a5884b52b1` (código `c5ee3b9`); exigir build/vet/test Go, seis cross-compilações, frontend/Rust, backend Windows, Gradle, jlink, Tauri/NSIS, manifesto e SHA-256. O run `53209085452` falhou no build Go com escopo de variável, corrigido em `c5ee3b9`; nada abaixo do build foi validado. Verificar reuso imediato da capa já disponível e fluxos Source/reader. Só então entregar um Setup único para review, com comparação do backup real em cópia isolada. Corrigir no mesmo lote e aguardar aceite antes de avançar.
+Aguardar o teste integrado do usuário com o Setup `Moku-Next-Test_0.17.0_x64-setup.exe`, produzido no run `53209540262` e com SHA-256 `3e2c344e49de80f240b03f19efd8e596fc0467ded9e627a84e4bae9ee0aa5bff`. Validar instalação isolada, boot/backend/sandbox, Sources PT-BR/EN/ALL, ficha/capítulos/leitores/progresso/retomada e preview/cancel/confirm de .tachibk. Fazer round-trip real somente em cópia descartável no perfil Moku Next Test. Corrigir qualquer defeito no mesmo Lote 1 e aguardar aceite explícito antes de avançar.
 
 
 ## Política obrigatória — provedores de metadados herdados (01/01/2027)
@@ -146,3 +146,12 @@ A UI Moku bloqueia restauração de DB, exclusão de backup e importação AppDa
 Run `53209085452` fixou Tsunagu `c0dc379` e falhou somente no build Go por `undefined: err`; vet/test/cross-compile/Windows/NSIS foram skipped. A correção ainda precisa de CI no SHA novo. Moku Desktop/Rust passam em `c6583a4`, mas precisam repetir para o lock UI `cecc3bd`.
 
 A auditoria do cover path confirma reutilização da thumbnail existente da Biblioteca por identidade exata da Source antes do fetch de detalhes, sem cache/preload novo; validação visual manual ainda pendente.
+
+
+## Atualização operacional — DOC-2027-01-02-022 (02/01/2027)
+
+A CI integrada aprovada é run Moku `53209540262`, com Moku código `4e95e591a107602e042feaace5aa8b1287bcf5df` e Tsunagu exato `f332219eaee5ce0632db0f123bd339a5884b52b1`. Linux Go build/vet/test + seis cross-compilações, frontend, Rust Windows, backend Go Windows, Gradle, jlink, Tauri/NSIS, manifesto, checksum e upload passaram.
+
+Setup `Moku-Next-Test_0.17.0_x64-setup.exe` foi extraído e SHA-256 recalculado localmente com igualdade ao sidecar/manifesto. O identificador de teste é `io.github.MokuProject.Moku.Next.Test`, com hooks NSIS sem ações globais. Nenhuma instalação real foi alterada ou executada.
+
+**Estado:** AGUARDANDO TESTE DO USUÁRIO. Realizar teste e eventual round-trip apenas com cópia descartável. Permanecer no Lote 1 até o review e aceite.

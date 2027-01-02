@@ -1,7 +1,7 @@
 # Roteiro de desenvolvimento por lotes — Moku + Tsunagu
 
 **Base escolhida pelo usuário:** Moku 0.17.0 + Tsunagu 0.10.0.  
-**Estado:** Lote 1 em implementação/validação técnica; correções iniciais de idioma e importação estão nas branches ativas. Setup consolidado e aceite ainda pendentes.  
+**Estado:** Lote 1 — Setup Windows x64 produzido após CI integral aprovada; AGUARDANDO TESTE DO USUÁRIO. Round-trip real em cópia descartável e aceite permanecem pendentes.  
 **Objetivo:** desenvolver grupos grandes e coerentes, com uma entrega integrada por lote e uma rodada completa de testes do usuário, evitando instalar uma build para cada ajuste pequeno.
 
 ## 1. Direção principal
@@ -426,7 +426,7 @@ Usar estes estados por lote:
 
 Estado inicial:
 - Pré-flight de base: documentação/código parcialmente conferidos; build isolada e verificação completa ainda necessárias.
-- Lote 1: EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA nas branches novas. Correções de idioma, importação .tachibk e reuso imediato da capa foram commitadas; CI/Setup consolidado e teste manual permanecem gates abertos.
+- Lote 1: AGUARDANDO TESTE DO USUÁRIO. CI integrada aprovada e Setup isolado produzido/verificado; faltam instalação/teste manual, Source/reader e round-trip com cópia descartável do backup.
 - Lotes 2–11: PLANEJADOS, condicionados ao aceite do lote anterior.
 - Nenhuma funcionalidade nova implementada por este roteiro.
 
@@ -441,7 +441,7 @@ Estado inicial:
 
 ## 10. Próxima ação
 
-Concluir a validação técnica do Lote 1, fechar os gates de CI/Setup, verificar o Setup isolado com manifesto/checksum e entregar um checklist integrado. Aguardar o review do usuário e corrigir no mesmo lote antes de avançar.
+Aguardar o review do Setup integrado do Lote 1. Validar boot/runtime, Sources PT-BR/EN/ALL, ficha/capítulos/leitores/progresso/retomada, prévia/cancel/confirm e round-trip somente com uma cópia descartável de .tachibk no perfil Moku Next Test. Corrigir no mesmo lote e só avançar após aceite explícito.
 
 
 ## Regra especial — preservar integrações e enriquecimento de metadados existentes
@@ -489,3 +489,12 @@ A rodada Moku Setup `53204317968` foi acionada após as correções de portabili
 - Run integrado `53209085452` fixou `c0dc379` e falhou em Go build por `undefined: err`; vet/test/cross-compile/Windows não executaram. Correção ainda não testada pela CI.
 - Cover reuse audit: a ficha reutiliza imediatamente a thumbnail que já pertence à obra da Biblioteca, por identidade de Source; nenhuma nova cache/preload. Teste visual manual segue pendente.
 - Estado continua EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA. O próximo gate é uma nova CI integrada em Moku `cecc3bd` + Tsunagu `f332219`; sem Setup/aceite ainda.
+
+
+### DOC-2027-01-02-022 — Setup integrado Lote 1 aprovado em CI (02/01/2027)
+
+- Moku código `4e95e591a107602e042feaace5aa8b1287bcf5df`; Tsunagu código exato testado `f332219eaee5ce0632db0f123bd339a5884b52b1`.
+- CI integrada `53209540262`: Go build/vet/test, seis cross-compilações, backend Windows, Gradle test + shadowJar, jlink, Tauri/NSIS x64, manifesto/SHA-256 e upload passaram; Moku frontend `53209540332` e Rust `53209540276` também passaram.
+- Setup `Moku-Next-Test_0.17.0_x64-setup.exe`, 127,961,267 bytes, identifier `io.github.MokuProject.Moku.Next.Test`. SHA-256 `3e2c344e49de80f240b03f19efd8e596fc0467ded9e627a84e4bae9ee0aa5bff`.
+- NSIS mostrou três warnings 6040 sobre LangString `choowHowToInstall`; não houve erro de build/payload. Registrar para revisão de acabamento, sem reconfigurar dependências após a CI aprovada.
+- Estado: **AGUARDANDO TESTE DO USUÁRIO**; não iniciar Lote 2 até review/aceite e eventual correção no mesmo lote.

@@ -4,19 +4,13 @@ name: Windows Test Installer
 # The test-specific Tauri config uses a distinct app identifier and no-op NSIS hooks; it does not kill normal Moku/Tsunagu processes or edit Windows Firewall.
 
 on:
-  # Build after a coherent Lote 1 change or an explicit manual request.
-  # The exact-SHA frontend, Windows Rust and backend/sandbox validation gates
-  # still have to pass before any Setup artifact is uploaded.
+  # Build after runtime/source/build-configuration changes or an explicit manual request.
+  # Documentation-only commits do not rebuild a large Setup; workflow changes can be
+  # validated with workflow_dispatch. Exact-SHA gates still precede every upload.
   push:
     branches:
       - work/windows-desktop
     paths:
-      - .github/workflows/windows-test-build.yml
-      - CURRENT_HANDOFF.md
-      - PROJECT_READINESS_MATRIX.md
-      - docs/MOKU_TSUNAGU_BATCH_ROADMAP.md
-      - docs/PROJECT_EXECUTION_PLAN.md
-      - docs/EXECUTION_LOG.md
       - src/lib/components/browse/SourceTab.svelte
       - src/lib/core/sourceLanguageScope.ts
       - src/lib/core/sourceLanguageScope.test.ts

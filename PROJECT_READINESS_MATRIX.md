@@ -1,6 +1,6 @@
 # Matriz de prontidão — Moku + Tsunagu
 
-**Snapshot:** 01/01/2027  
+**Snapshot:** 02/01/2027  
 **Fonte de verdade:** [docs/PROJECT_EXECUTION_PLAN.md](docs/PROJECT_EXECUTION_PLAN.md) e [docs/MOKU_TSUNAGU_BATCH_ROADMAP.md](docs/MOKU_TSUNAGU_BATCH_ROADMAP.md).
 
 ## Estado geral
@@ -13,17 +13,14 @@
 - Discord Rich Presence está no código, porém runtime/ciclo de reconexão ainda precisa ser testado.
 - O importador .tachibk do baseline 0.10 pulava obras cuja Source não estava instalada. A branch ativa agora preserva essas entradas como MediaSource com Source ID legado; Source IDs ambíguos não são associados automaticamente.
 - Moku: ALL não deduplica variantes por nome; PT-BR/EN filtram códigos normalizados; navegação explícita respeita a Source alvo. O seletor global de Source language foi removido; preferredExtensionLang permanece apenas como campo legado inerte. A capa da Biblioteca é reaproveitada na ficha por identidade exata, sem cache/preload novo.
-- No HEAD Moku 555dfb8dda378d1b2ab397d901a3636c73c12006, Desktop Validation run 53141034819 e Windows Rust Validation run 53141035059 passaram. Setup run 53141034804 falhou no `go test ./...` executado no Windows: uma asserção nova de data e dois testes preexistentes dependentes de POSIX. `go build ./...` e `go vet ./...` já tinham passado.
-- Tsunagu branch HEAD b246054163493aa7382ea57ebf04ae83a5192a1d contém a implementação source-aware (import/export) de ea229080587964e9a968d66510c597fc638ed37e. Moku Setup run 53150971603 fixou o SHA 4e7f7436ad3376e618152724eb640f8e8ad82a9c (código igual, commit documental); o job Ubuntu/Nix está validando Go build/vet/test + seis cross-compilações antes do Windows. Não declarar run remoto Tsunagu como success.
 - Exportador .tachibk agora preserva Source ID legado e DateFetch; LastPageRead e BackupHistory já eram exportados. Teste de round-trip fixture incluído. Comparação com um backup Suwayomi real ainda pendente.
-- A validação atual exige o job Ubuntu/Nix do Setup 53150971603 no Tsunagu 4e7f7436ad3376e618152724eb640f8e8ad82a9c, cujo código contém o source-aware round-trip; gates ainda não terminaram.
-- Nenhum Setup elegível entregue; nenhum banco real, AppData, instalação normal ou backup original foi alterado.
+- Setup Lote 1 produzido/validado e aguarda teste do usuário; nenhum banco real, AppData normal, instalação Moku preexistente ou backup original foi alterado.
 
 ## Estado dos lotes
 
 | Ordem | Lote | Prioridade | Estado |
 |---|---|---|---|
-| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 | EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA |
+| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 | AGUARDANDO TESTE DO USUÁRIO |
 | 2 | Ficha, Sources associadas, capítulos e progresso | P1 | PLANEJADO |
 | 3 | Extensões, Sources, repositórios, credenciais e saúde | P1 | PLANEJADO |
 | 4 | Biblioteca e gerenciamento de coleção | P1 | PLANEJADO |
@@ -112,3 +109,12 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - Moku Desktop `53209085365` e Rust `53209085337` passaram em `c6583a4`, mas antecedem o novo lock UI `cecc3bd`. Nova rodada obrigatória.
 - Cover reuse: auditoria estática confirmou cache existente da Biblioteca reaproveitado por identidade exata da Source antes do carregamento da ficha; nenhum cache/preload novo foi adicionado. Teste visual manual pendente.
 - **Status:** Lote 1 permanece EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA. Não entregar Setup nem avançar ao Lote 2 antes da CI atual e do review do usuário.
+
+
+## Atualização de prontidão — DOC-2027-01-02-022 (02/01/2027)
+
+- Moku código validado: `4e95e591a107602e042feaace5aa8b1287bcf5df`; Tsunagu exato validado: `f332219eaee5ce0632db0f123bd339a5884b52b1`.
+- Integrated Windows Setup run `53209540262`: Linux Go build/vet/test + seis cross-compilações e Windows backend/Gradle/jlink/Tauri/NSIS/manifest/checksum/upload passaram. Desktop `53209540332` e Rust Windows `53209540276` passaram.
+- Artifact `18430680923`, Setup `Moku-Next-Test_0.17.0_x64-setup.exe`, 127,961,267 bytes. SHA-256 verificado localmente: `3e2c344e49de80f240b03f19efd8e596fc0467ded9e627a84e4bae9ee0aa5bff`. O ZIP do artifact tem digest `def79ab62df9f4377367ea4550af621650d1274b7a870dce899c215bcd44fde5`.
+- NSIS produziu warnings não fatais 6040 sobre `choowHowToInstall` ausente; o build e a verificação do payload passaram.
+- **Estado Lote 1: AGUARDANDO TESTE DO USUÁRIO.** Instalação/execução no computador, fluxo de Source/reader, preview/cancel/confirm e round-trip de backup apenas em cópia descartável seguem pendentes. Não alterar backup original/perfil normal; não avançar ao Lote 2.
