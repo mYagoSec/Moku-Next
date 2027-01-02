@@ -78,7 +78,7 @@ O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autor
 
 - Variantes de idioma podem gerar entradas independentes na Biblioteca; o Lote 1 fecha a identidade exata de Source e a semântica de ALL/PT-BR/EN. Não usar preferência global/fallback para escolher ou ocultar variante.
 - Navegação por Source, filtro Language e menu de contexto existem; preservar a estrutura, corrigindo dados/identidades.
-- Capítulos com versões alternativas já são agrupados e podem ser expandidos; preservar o agrupamento, completar o que falta.
+- Capítulos com variantes de scan já são agrupados dentro da própria extensão/Source selecionada; preservar esse agrupamento. Nunca agregar scans de outras extensões, repositórios ou Sources associadas à obra.
 - A Biblioteca tem comportamento de capas aprovado; não duplicar cache/pré-carga.
 - Ficha, lista de capítulos, leitor de manga/novels, Hero, descrição e atividade têm estruturas nativas; aproveitar sem pressupor que todas as opções avançadas estejam concluídas.
 - Importação/exportação básica do formato .tachibk, snapshots SQLite e backup dos dados do aplicativo já existem; melhorar lacunas sem duplicar telas/formatos básicos.
@@ -165,8 +165,9 @@ O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autor
 - Completar a ficha com a lista de todas as Sources/variantes associadas, mostrando repositório, extensão, Source, idioma e disponibilidade.
 - Permitir associar uma nova Source à mesma obra lógica somente quando houver evidência suficiente de identidade; distinguir Adicionar Source, Mesclar obras e Migrar origem principal.
 - A associação a uma mesma obra lógica não funde entradas independentes da Biblioteca: variantes PT-BR/EN permanecem registros separados quando a identidade da Source/variante assim exige, com progresso, capítulos e estado próprios. Relacionar Sources nunca pode mesclar estados automaticamente.
+- **Associação de Sources e variantes de scan são coisas diferentes:** quando o usuário abre a obra em uma Source, a lista de capítulos e as variantes de cada capítulo vêm somente daquela Source. O vínculo de outras Sources à mesma obra não autoriza reunir scans delas no mesmo expansor.
 - Mostrar total de capítulos por Source e estados distintos para contagem conhecida, ainda carregando, indisponível e zero real.
-- Preservar agrupamento nativo de versões alternativas de capítulo; completar seleção e metadados de cada versão sem reimplementar o agrupador.
+- Preservar o agrupamento nativo de scans/edições do mesmo capítulo **dentro da mesma extensão e Source selecionadas**; completar idioma, scanlator/edição e ordenação agrupada por idioma. Não mostrar nome da Source/extensão/repositório em cada variante e nunca misturar variantes de Sources diferentes.
 - Detector conservador de lacunas, indicando intervalos e grau de confiança. Não apontar falsos gaps por especiais, decimais, extras, numeração alternativa ou scanlators diferentes.
 - Filtros de capítulos por lido/não lido, bookmark/favorito, scanlator e estado de disponibilidade/obtenção quando aplicável.
 - Ordenação por ordem da Source, número ou data; preferências salvas por obra.
