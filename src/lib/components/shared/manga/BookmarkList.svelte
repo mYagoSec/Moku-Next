@@ -1,13 +1,12 @@
 <script lang="ts">
   import { X } from "phosphor-svelte";
   import { seriesState } from "#lib/state/series.svelte.ts";
-  import type { Chapter } from "#lib/types/index.ts";
   import { t } from "#lib/i18n/index.svelte.ts";
 
   interface Props {
     mediaId:    string;
     current?:   { chapterId: string; page: number } | null;
-    onOpen:     (chapter: Chapter, page: number) => void;
+    onOpen:     (chapterId: string, page: number) => void;
   }
   const { mediaId, current = null, onOpen }: Props = $props();
 
@@ -15,7 +14,10 @@
     const chapters = new Map(seriesState.chaptersFor(mediaId).map(c => [c.id, c]));
     return seriesState.bookmarks
       .filter(b => b.mangaId === mediaId)
-      .map(b => ({ b, chapter: chapters.get(b.chapterId) }))
+      .map(b => ({
+        b,
+        chapter: seriesState.readerChapterRecord(mediaId, b.chapterId) ?? chapters.get(b.chapterId),
+      }))
       .sort((x, y) =>
         (x.chapter?.sourceOrder ?? Infinity) - (y.chapter?.sourceOrder ?? Infinity) || x.b.pageNumber - y.b.pageNumber);
   });
@@ -25,7 +27,7 @@
   <ul class="bm-list">
     {#each rows as { b, chapter } (b.chapterId + ":" + b.pageNumber)}
       <li class="bm-row" class:bm-here={current?.chapterId === b.chapterId && current.page === b.pageNumber}>
-        <button class="bm-open" disabled={!chapter} onclick={() => chapter && onOpen(chapter, b.pageNumber)}>
+        <button class="bm-open" onclick={() => onOpen(b.chapterId, b.pageNumber)}>
           <span class="bm-chapter">{chapter?.name || b.chapterName}</span>
           {#if b.pageNumber > 0}<span class="bm-page">{t("bookmarks.page", { page: b.pageNumber })}</span>{/if}
         </button>

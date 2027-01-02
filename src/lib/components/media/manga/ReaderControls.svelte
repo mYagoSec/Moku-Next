@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { goto } from "$app/navigation";
   import {
     X, CaretLeft, CaretRight, CaretUp, CaretDown,
     MagnifyingGlassMinus, MagnifyingGlassPlus,
@@ -113,11 +114,13 @@
     return id ? seriesState.bookmarks.filter(b => b.mangaId === id).length : 0;
   });
 
-  function openBookmark(chapter: Chapter, page: number) {
+  function openBookmark(chapterId: string, page: number) {
     readerState.bmOpen = false;
-    if (chapter.id === displayChapter?.id) { onJumpToPage(page); return; }
-    readerState.jumpTo = { chapterId: chapter.id, page };
-    readerState.openReader(chapter);
+    if (chapterId === displayChapter?.id) { onJumpToPage(page); return; }
+    const mediaId = readerState.activeManga?.id;
+    if (!mediaId) return;
+    readerState.jumpTo = { chapterId, page };
+    goto(`/media/${encodeURIComponent(mediaId)}/${encodeURIComponent(chapterId)}`);
   }
 
   let pageDraft   = $state("");
