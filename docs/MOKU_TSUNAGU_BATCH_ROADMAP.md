@@ -177,7 +177,7 @@ O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autor
 
 **Fora do escopo deste lote:** redefinir preferência global de idioma, semântica de ALL, resolução básica do Source ID ou corrigir importação .tachibk; esses fundamentos pertencem ao Lote 1.
 
-**Teste do lote:** obra com várias Sources e idiomas; Source associada e indisponível; tentativa de associação ambígua; capítulos alternativos; contagens carregando/zero/erro; gaps confiáveis e inconclusivos; filtros, ordenações, atualização, progresso e retomada após reiniciar.
+**Teste do lote:** obra associada a várias Sources, mas com inventários separados; grupos de variantes com vários idiomas e vários scans no mesmo idioma dentro de uma única Source; conferir agrupamento por idioma sem intercalamento e filtros PT-BR/EN mantendo apenas os scans daquele idioma; confirmar que nenhuma variante de outra Source aparece no expansor. Também testar Source associada/indisponível, associação ambígua, contagens carregando/zero/erro, gaps, filtros, ordenações, atualização, progresso e retomada.
 
 ### Lote 3 — Extensões, repositórios, configurações, credenciais e coexistência
 **Prioridade P1 — reavaliável conforme bloqueios descobertos nos Lotes 1 e 2.**
