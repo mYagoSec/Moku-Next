@@ -1,6 +1,6 @@
 # Matriz de prontidão — Moku + Tsunagu
 
-**Snapshot:** 02/01/2027 — Moku code HEAD `040b8d7c0d33abc3a16ef09a9e48dc65d0484841`; CI Desktop/Rust success (`53299878453`/`53299878462`); Tsunagu CI exact SHA `0160c7cbbfb08f74e044182415ed58e7b41c0aad` success (`53297662062`).
+**Snapshot:** 02/01/2027 — Moku code HEAD `5428e2e37f2cba10fd9fb67841adf25eac30e025`; CI Desktop/Rust success no SHA funcional anterior `040b8d7c0d33abc3a16ef09a9e48dc65d0484841` (`53299878453`/`53299878462`). Tsunagu code HEAD `1d3e6f4361eda8ef662f90b6e28cf00e980cd3c0`; validação integrada run `53297662062` job `165081898258` em andamento, SHA/resultado ainda não confirmados.
 **Fonte de verdade:** [docs/PROJECT_EXECUTION_PLAN.md](docs/PROJECT_EXECUTION_PLAN.md) e [docs/MOKU_TSUNAGU_BATCH_ROADMAP.md](docs/MOKU_TSUNAGU_BATCH_ROADMAP.md).
 
 ## Estado geral
@@ -11,7 +11,7 @@
 - Popular Right Now e Pesquisa Global do 0.17 são inferiores às implementações próprias aprovadas; recuperação prevista no Lote 5.
 - Ambiência da Home: equivalência com os modos aprovados ainda não verificada; comparar no Lote 7.
 - Discord Rich Presence está no código, porém runtime/ciclo de reconexão ainda precisa ser testado.
-- O importador .tachibk do baseline 0.10 pulava obras cuja Source não estava instalada. A branch ativa agora preserva essas entradas como MediaSource com Source ID legado; Source IDs ambíguos não são associados automaticamente.
+- O importador .tachibk ativo preserva Sources indisponíveis e, após DOC-039, também entradas sem URL externa/URL local inválida como itens de Biblioteca não vinculados; nunca adivinha Source por título/ID numérico isolado. Duplicatas da mesma identidade exata são reconciliadas com união de pastas/capítulos/metadados e estado de leitura.
 - Moku: semântica das variantes de extensão ALL/EN/PT-BR está em revalidação; não confundir código da extensão, Sources adicionais, opções nativas de conteúdo dentro de uma extensão ALL e idioma individual do scan. DOC-029 corrigiu agrupamento da tela Extensions para preservar `repositoryId` e restringir os membros do cartão ao idioma filtrado; Desktop `53288414256` e Windows Rust `53288414224` passaram no SHA `7cccd9df1b1691e3eacfe35670cb86a7a55da1f4`; runtime/manual ainda pendentes. A seleção central de configurações nativas continua no Lote 3. A capa é reaproveitada por identidade exata, sem cache/preload novo.
 - **Regra de variante de capítulo (ADR-0002, 02/01/2027):** as variantes são scans/edições oferecidos pela mesma extensão/Source selecionada; não agregam outras Sources/repositórios. As alternativas mostram idioma e scanlator/edição quando disponível, não repetem nome de Source/extensão e ficam agrupadas por idioma. A associação de várias Sources a uma obra no Lote 2 não altera esse escopo.
 - Exportador .tachibk agora preserva Source ID legado e DateFetch; LastPageRead e BackupHistory já eram exportados. Teste de round-trip fixture incluído. Comparação com um backup Suwayomi real ainda pendente.
@@ -270,3 +270,50 @@ Tsunagu adiciona `Serving.Own` e usa a Source gravada no próprio capítulo em G
 - O fixture `TestARestoredBackupExportsTheSameReadingState` agora inclui um capítulo concluído com `LastPageRead=8`, exigindo round-trip sem perda. Não houve alteração de schema/migration e nenhum banco ou backup real foi usado.
 - Validação integrada: rerun do job `165056128579` na execução Moku `53297662062`, tentativa 2, criou job `165068054123`. Checkout e verificação de SHA foram concluídos; Go build/vet/test/cross-compile ainda estava **in progress** e Gradle Sandbox pendente na última consulta. O commit funcional Tsunagu desta correção é `41c315e6d9789fe5e911754c1e7a99f0eafd0292`; depois, o registro de continuidade gerou o HEAD documental `621a95c68da4c5ed5e41c60dd393558024233715`, sem mudanças de código. Falta confirmar nos logs que o job pinou o commit funcional 41c315e e o resultado final.
 - Release `L1-v1.0.1` / app `0.17.1` permanece **planned**. A correção não fecha gates manuais nem autoriza Setup ou aceite.
+
+## DOC-2027-01-02-039 — Preservação de entradas órfãs e reconciliação de duplicatas Suwayomi (02/01/2027)
+
+### Objetivo e decisão
+
+O usuário reiterou que nenhuma obra do backup Suwayomi/Tachiyomi pode desaparecer, em especial obras já lidas ou terminadas. A retomada exata do capítulo é desejável, mas opcional quando não houver identidade/URL confiável. A prioridade é conservar cada obra e o seu estado verificável, sem associação aproximada por título.
+
+### Estado inicial e comparação com a implementação aprovada
+
+- Moku-Next branch `work/windows-desktop`: HEAD `5428e2e37f2cba10fd9fb67841adf25eac30e025`.
+- Tsunagu-Next branch `work/windows-desktop`: HEAD inicial `621a95c68da4c5ed5e41c60dd393558024233715`.
+- Fork antigo FujiKrieg/Tsunagu foi consultado somente para leitura; nenhum arquivo, branch ou workflow antigo foi alterado.
+- O importador ativo já tinha transações por obra, associação por identidade exata, Source indisponível, capítulos, bookmarks, progresso, página, histórico e DateFetch. A comparação mostrou que o importador antigo descartava URLs locais inválidas, não restaurava LastPageRead/DateFetch e limpava gêneros globais da obra; a implementação ativa é superior nesses pontos e foi mantida. A correção de duplicatas completa esse comportamento sem copiar regressões do fork antigo.
+
+### Alterações no Tsunagu-Next
+
+Commits sequenciais em `work/windows-desktop`:
+- `8dcf71c526d8c95bc349846becc3111ca7298e8b` — implementação inicial de preservação sem URL, IDs internos para capítulos sem URL, export round-trip e migration 0048.
+- `6015446df09c0508b2dc7bb595a1e4577e12205e` — correção de prévia/import local inválido.
+- `f3f9c162a2f7643cb841035f39836502bcb59500` — conversão nullable do status.
+- `39927a2b1b0e05ae028986f23eb6d6b3994e1b0b` e `5dd78a133479f92e1f401bfe1488ed51826bd749` — separar estado do registro de Source não associável e corrigir os totais da prévia.
+- `b457346f8927f44e8c0e0099ffa4fa2f69642da0` — mesclar metadados incompletos sem apagar dados mais ricos e manter a maior página salva entre linhas duplicadas.
+- `cf5d4766ea255a11d94f38aeb03d5a65808a7f51` — não rebaixar progresso concluído quando duplicata posterior indica estado parcial.
+- `1d3e6f4361eda8ef662f90b6e28cf00e980cd3c0` — mesma proteção para metadados de Sources locais; export não emite histórico sem URL de capítulo confiável.
+
+Arquivos funcionais:
+- `backend/internal/backup/import.go`: entradas sem URL externa ou com URL Local inválida passam a ser preservadas como registros de Biblioteca, com `extension_id=NULL`, `package_name=""` e o ID numérico legado retido. Não se atribui extensão por número ou título. IDs de sincronização determinísticos mantêm entradas órfãs distintas; a reimportação do mesmo backup permanece idempotente.
+- Duplicatas com par exato `Source ID + URL` são reconciliadas na mesma obra, em vez de a segunda linha ser descartada. Pastas, capítulos, progresso concluído, bookmarks, gêneros e metadados disponíveis são unidos. Campos vazios de uma linha posterior não substituem título/descrição/capa/autor/artista/status existentes. Para o mesmo capítulo, conclusão é monotônica e a maior página salva prevalece entre duplicatas do mesmo backup.
+- Capítulos sem URL recebem identificador interno reservado, distinto por entrada/capítulo; o identificador sintético nunca é exportado como URL. O backup exportado mantém URL vazia. Histórico que não pode ser ligado por URL não é exportado como se tivesse identidade confiável.
+- O helper mantém a descrição compartilhada de metadados de provedor fora da escrita do backup; as rotas existentes `titles.Resolve` e o merge de gêneros por Source continuam ativos. Nenhum código de integração AniList/MyAnimeList/MangaBaka foi removido, desativado ou refatorado.
+- `backend/internal/backup/preview.go`: a linha mostra `novo/existente` como estado do registro e `Source não associável` como condição distinta. Isso não transforma a obra preservável em item inválido nem bloqueia a importação.
+- `backend/internal/backup/export.go`: IDs legados incluindo o reservado 0 são preservados quando a Source atual não existe; IDs sintéticos de capítulo são convertidos de volta para URL vazia.
+- Migration `0048_keep_unaddressable_mihon_entries_unlinked.sql`: os quatro gatilhos de reassociação automática exigem `external_id != ''`; Source ID numérico sozinho não pode associar obra sem URL.
+- `backend/internal/backup/identity.go`: identidade determinística local para entradas/capítulos não endereçáveis.
+- `backend/internal/backup/importdb_test.go`: acrescentados testes de reconciliação de duplicatas com capítulos/pastas/estado concluído e metadados esparsos; preservação/idempotência de entradas sem URL; exportação round-trip e proteção contra relink por Source ID isolado. O teste de duplicata verifica página 1-based 16, progresso 1, descrição/título preservados e dois capítulos concluídos.
+
+### Validação e limites
+
+- O Tsunagu SHA anterior `41c315e6d9789fe5e911754c1e7a99f0eafd0292` foi validado pelo job integrado Moku run `53297662062`, job `165068054123`, que terminou `success` (Go build/vet/test, seis cross-compilações e Gradle Sandbox). Isso valida apenas aquele SHA anterior, não os commits deste registro.
+- Para o código novo, foi reexecutado o job integrado Moku `53297662062`; job da tentativa atual `165081898258` estava `in_progress` na última consulta. A execução precisa comprovar o SHA exato pinado e terminar com `success` antes de considerar a validação técnica concluída.
+- Não houve compilação/teste local nesta sessão; não declarar os testes novos aprovados até resultado efetivo da CI.
+- Migration 0048 foi criada, mas não executada em banco. Nenhum backup pessoal, banco real, AppData, instalação, repositório de extensões, arquivo do usuário ou Setup foi alterado/usado.
+- Sem URL de obra/capítulo não há identidade remota segura para abrir a Source nem para reconstituir histórico exato. O catálogo, metadados disponíveis, capítulos e estado lido/bookmark/página permanecem preservados como item não associável; não fabricar uma URL nem associação. A retomada de leitura desse item permanece uma limitação aceita nesta fase.
+
+### Estado do lote e próximo passo
+
+Lote 1.5 continua ativo; Lote 1 não foi aceito e Lote 2 continua bloqueado. Nenhum Setup foi gerado. Próximo passo: confirmar nos logs a pinagem e o resultado CI do Tsunagu HEAD `1d3e6f4361eda8ef662f90b6e28cf00e980cd3c0`; corrigir quaisquer falhas no mesmo lote; depois executar round-trip com fixture .tachibk descartável e gates manuais Windows. Só após a validação consolidada e os gates já definidos poderá ser considerada a entrega `L1-v1.0.1` / app `0.17.1`.
