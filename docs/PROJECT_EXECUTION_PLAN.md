@@ -64,7 +64,7 @@ A lista de 217 funcionalidades é o escopo do produto, não uma ordem automátic
 | 10 | Tradução de páginas contextual | P3 | PLANEJADO |
 | 11 | Diagnósticos, armazenamento, portabilidade e acabamento | P2/P3 | PLANEJADO |
 
-A ordem só muda com justificativa técnica/documental. O Lote 1 é prioritário e combina os dois fundamentos que o usuário apontou como essenciais: idioma/identidade correta e importação sem perdas.
+A ordem só muda com justificativa técnica/documental. O Lote 1 é prioritário e combina a identidade correta de idioma/Source com a importação sem perdas. A seleção central de idiomas que preenche configurações nativas das extensões foi separada desse fundamento e está alocada ao Lote 3 (itens 6 e 9 da lista mestra); ela não é filtro/fallback para busca ou Language=ALL.
 
 ## 6. Regras de entrega por lote
 
@@ -155,3 +155,8 @@ A CI integrada aprovada é run Moku `53209540262`, com Moku código `4e95e591a10
 Setup `Moku-Next-Test_0.17.0_x64-setup.exe` foi extraído e SHA-256 recalculado localmente com igualdade ao sidecar/manifesto. O identificador de teste é `io.github.MokuProject.Moku.Next.Test`, com hooks NSIS sem ações globais. Nenhuma instalação real foi alterada ou executada.
 
 **Estado:** AGUARDANDO TESTE DO USUÁRIO. Realizar teste e eventual round-trip apenas com cópia descartável. Permanecer no Lote 1 até o review e aceite.
+
+
+## Requisito adicionado ao escopo — seleção central de idiomas das extensões (02/01/2027)
+
+A opção solicitada para a aba Extensions está na lista mestra (item 6) e será executada no Lote 3, em conjunto com as configurações nativas por extensão/Source (item 9). O Lote 1 permanece no estado AGUARDANDO TESTE DO USUÁRIO e não será reaberto por esta mudança de escopo. A nova preferência aplica vários idiomas somente a controles nativos que aceitem múltiplos valores; ela não filtra fontes, não afeta ALL, não cria fallback e não altera a identidade/progresso das variantes.
