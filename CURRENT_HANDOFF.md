@@ -251,7 +251,7 @@ Nenhuma instalação normal, AppData, DB ou backup real foi aberta/alterada. Ani
 
 **Status e próximos gates**
 - Lote 1: **AGUARDANDO TESTE DO USUÁRIO**. O usuário deve testar somente o Moku Next Test isolado.
-- Validar abertura/boot e backend+runtime, Sources PT-BR/EN/ALL, rótulo de Source na ficha/alternativas/leitores, progresso/retomada, preview/cancel/import e avisos por entrada.
+- Validar abertura/boot e backend+runtime, Sources PT-BR/EN/ALL, identificação da Source no contexto da obra/leitor e, nas variantes de capítulo, idioma + scanlator/edição sem repetir Source/extensão, agrupamento por idioma, progresso/retomada, preview/cancel/import e avisos por entrada.
 - Round-trip .tachibk real deve usar cópia descartável e o perfil Moku Next Test, nunca o backup original/perfil normal.
 - Corrigir no mesmo lote e produzir outro Setup consolidado se necessário. Não iniciar Lote 2 até review e aceite.
 - Nenhuma instalação, AppData, banco ou backup real foi alterado durante esta sessão.
