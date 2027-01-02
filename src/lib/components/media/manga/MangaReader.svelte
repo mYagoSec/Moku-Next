@@ -92,9 +92,7 @@
 
   function chapterById(id: string) {
     const mediaId = readerState.activeManga?.id;
-    return readerState.activeChapterList.find(c => c.id === id)
-      ?? (mediaId ? seriesState.chaptersFor(mediaId).find(c => c.id === id) : undefined)
-      ?? null;
+    return mediaId ? seriesState.readerChapterRecord(mediaId, id) ?? null : null;
   }
 
   async function saveMenuPage(p: PageTarget) {
