@@ -91,26 +91,30 @@ fn tsunagu_bin(app: &AppHandle) -> Option<PathBuf> {
     p.exists().then_some(p)
 }
 
-fn tsunagu_data_dir(app: &AppHandle) -> PathBuf {
-    if let Some(d) = std::env::var_os("TSUNAGU_DATA_DIR").map(PathBuf::from) {
-        let _ = std::fs::create_dir_all(&d);
-        return d;
-    }
-    let base = if cfg!(target_os = "linux") {
-        dirs::data_dir()
+fn app_scoped_tsunagu_data_dir(app_data_dir: &Path) -> PathBuf {
+    app_data_dir.join("Tsunagu")
+}
+
+fn tsunagu_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
+    let dir = if let Some(dir) = std::env::var_os("TSUNAGU_DATA_DIR").map(PathBuf::from) {
+        dir
     } else {
-        dirs::config_dir()
+        // Resolve the per-product Tauri directory first. Do not fall back to
+        // dirs::config_dir()/Tsunagu: that path is shared by every Moku product
+        // and caused Moku Next Test to open the regular Tsunagu profile.
+        let app_data_dir = app
+            .path()
+            .app_data_dir()
+            .or_else(|_| app.path().app_config_dir())
+            .map_err(|error| {
+                format!("could not resolve the app-specific data/config directory: {error}")
+            })?;
+        app_scoped_tsunagu_data_dir(&app_data_dir)
     };
-    let dir = base
-        .or_else(|| app.path().app_config_dir().ok())
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join(if cfg!(target_os = "linux") {
-            "tsunagu"
-        } else {
-            "Tsunagu"
-        });
-    let _ = std::fs::create_dir_all(&dir);
-    dir
+
+    std::fs::create_dir_all(&dir)
+        .map_err(|error| format!("could not create Tsunagu data directory {}: {error}", dir.display()))?;
+    Ok(dir)
 }
 
 // Windows has no pdeathsig; KILL_ON_JOB_CLOSE ends the server however Moku exits.
@@ -317,9 +321,36 @@ async fn start(app: AppHandle) -> Result<(), String> {
     app.emit("backend", BackendEvent::Starting).ok();
 
     let root = resource_root(&app);
-    let data = tsunagu_data_dir(&app);
+    let data = match tsunagu_data_dir(&app) {
+        Ok(data) => data,
+        Err(error) => {
+            let message = format!("could not initialize the app-specific Tsunagu data directory: {error}");
+            app.emit(
+                "backend",
+                BackendEvent::Failed {
+                    message: message.clone(),
+                    log: String::new(),
+                },
+            )
+            .ok();
+            return Err(message);
+        }
+    };
     *state.data_dir.lock().await = Some(data.clone());
     state.log_tail.lock().await.clear();
+
+    push_log(
+        &app,
+        format!(
+            "moku: app={} identifier={} version={} Tsunagu data_dir={} config={}",
+            app.package_info().name,
+            app.config().identifier,
+            app.package_info().version,
+            data.display(),
+            data.join("tsunagu.toml").display()
+        ),
+    )
+    .await;
 
     let Some(bin) = tsunagu_bin(&app) else {
         let msg = "server binary not found (no TSUNAGU_BIN, no bundled sidecar)".to_string();
@@ -540,4 +571,32 @@ pub async fn restart_backend(app: AppHandle, state: State<'_, Backend>) -> Resul
     stop(&state).await;
     *state.url.lock().await = None;
     start(app).await
+}
+
+
+#[cfg(test)]
+mod data_dir_tests {
+    use super::app_scoped_tsunagu_data_dir;
+    use std::path::{Path, PathBuf};
+
+    #[test]
+    fn tsunagu_data_directory_is_nested_under_the_app_specific_root() {
+        let app_root = Path::new("profiles/Moku-Next-Test");
+        assert_eq!(
+            app_scoped_tsunagu_data_dir(app_root),
+            PathBuf::from("profiles/Moku-Next-Test/Tsunagu")
+        );
+    }
+
+    #[test]
+    fn normal_and_test_products_cannot_resolve_to_the_same_tsunagu_profile() {
+        let normal = app_scoped_tsunagu_data_dir(Path::new("AppData/Roaming/io.github.MokuProject.Moku"));
+        let test = app_scoped_tsunagu_data_dir(Path::new(
+            "AppData/Roaming/io.github.MokuProject.Moku.Next.Test",
+        ));
+
+        assert_ne!(normal, test);
+        assert_ne!(normal, PathBuf::from("AppData/Roaming/Tsunagu"));
+        assert_ne!(test, PathBuf::from("AppData/Roaming/Tsunagu"));
+    }
 }
