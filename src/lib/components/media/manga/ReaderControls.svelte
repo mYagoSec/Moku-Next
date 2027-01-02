@@ -58,7 +58,14 @@
   }: Props = $props();
 
   const queueable = $derived(adjacent.remaining.filter(c => !c.downloaded));
-  const sourceLabel = $derived(formatSourceLabel(readerState.activeManga?.sourceName, readerState.activeManga?.source));
+  const sourceLabel = $derived.by(() => {
+    const manga = readerState.activeManga;
+    const chapter = displayChapter;
+    if (!manga) return null;
+    const source = chapter?.sourceId ? manga.sources?.find(candidate => candidate.id === chapter.sourceId) : undefined;
+    if (!source || source.active) return formatSourceLabel(manga.sourceName, manga.source);
+    return seriesState.readerSourceLabelFor(manga.id, source.id) ?? source.extensionName;
+  });
 
   // The download store checks free space and reports failures itself.
   async function queueDownloads(chapterIds: string[]) {

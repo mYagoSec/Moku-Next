@@ -26,8 +26,13 @@
 
   const nav        = chapterNav();
   const manga      = $derived(seriesState.activeManga);
-  const sourceLabel = $derived(formatSourceLabel(manga?.sourceName, manga?.source));
   const chapter    = $derived(seriesState.activeChapter);
+  const sourceLabel = $derived.by(() => {
+    if (!manga) return null;
+    const source = chapter?.sourceId ? manga.sources?.find(candidate => candidate.id === chapter.sourceId) : undefined;
+    if (!source || source.active) return formatSourceLabel(manga.sourceName, manga.source);
+    return seriesState.readerSourceLabelFor(manga.id, source.id) ?? source.extensionName;
+  });
   const reportProg = throttledProgressReporter(4000);
   const markedRead = new Set<string>();
 

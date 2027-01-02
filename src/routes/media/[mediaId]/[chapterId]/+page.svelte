@@ -57,10 +57,26 @@
           }
 
           const source = manga.sources?.find(candidate => candidate.id === exact.sourceId);
-          if (source?.kind === 'extension' && source.extensionId && source.available) {
+          if (!source) {
+            throw new Error(`The chapter's persisted Source ${exact.sourceId} is missing from the title source list`);
+          }
+
+          // Resolve the exact extension variant for the reader label. Extension
+          // rows carry the published language; never borrow the active Source's lang.
+          let sourceLabel = source.extensionName;
+          if (source.kind === 'extension' && source.extensionId) {
+            const variants = await tsunagu.extensionSources(source.packageName);
+            if (cancelled) return;
+            const exactVariant = variants.find(variant => variant.id === source.extensionId);
+            sourceLabel = exactVariant
+              ? formatSourceLabel(exactVariant.name, exactVariant)
+              : `${source.extensionName} · ${source.externalId}`;
+          }
+
+          if (source.kind === 'extension' && source.extensionId && source.available) {
             const records = await tsunagu.chaptersForSource(realId, source.extensionId, source.externalId);
             if (cancelled) return;
-            const sourceChapter = seriesState.setReaderSourceChapters(realId, source.id, cId, records);
+            const sourceChapter = seriesState.setReaderSourceChapters(realId, source.id, cId, records, sourceLabel);
             if (!sourceChapter) {
               throw new Error(`The chapter inventory returned by Source ${source.id} failed the exact media/Source identity check`);
             }
@@ -68,7 +84,7 @@
           } else if (exact.downloaded) {
             // An unavailable or local Source may still have an intact downloaded
             // chapter. Keep only this exact chapter; never invent adjacent entries.
-            const downloadedChapter = seriesState.setReaderSourceChapters(realId, exact.sourceId, cId, [exact]);
+            const downloadedChapter = seriesState.setReaderSourceChapters(realId, exact.sourceId, cId, [exact], sourceLabel);
             if (!downloadedChapter) throw new Error(`Downloaded chapter ${cId} failed the exact Source identity check`);
             chapter = downloadedChapter;
           } else {

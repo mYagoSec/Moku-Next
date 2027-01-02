@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { patchReaderSourceSnapshot, validateReaderSourceChapters, type ReaderChapterIdentity } from "#lib/core/readerSource.ts";
+import { patchReaderSourceSnapshot, readerSourceLabelFromSnapshot, validateReaderSourceChapters, type ReaderChapterIdentity } from "#lib/core/readerSource.ts";
 
 const chapter = (id: string, mediaId = "media-1", sourceId = "source-a"): ReaderChapterIdentity => ({
   id, mediaId, sourceId,
@@ -57,4 +57,16 @@ test("does not apply a reader Source patch to another title", () => {
   );
   assert.equal(updated, snapshot);
   assert.equal(updated?.chapters[0].downloaded, false);
+});
+
+test("exposes the label only for the exact Source snapshot", () => {
+  const snapshot = {
+    mediaId: "media-1",
+    sourceId: "source-b",
+    sourceLabel: "Manga Ball · PT-BR",
+    chapters: [chapter("chapter-1", "media-1", "source-b")],
+  };
+  assert.equal(readerSourceLabelFromSnapshot(snapshot, "media-1", "source-b"), "Manga Ball · PT-BR");
+  assert.equal(readerSourceLabelFromSnapshot(snapshot, "media-1", "source-a"), null);
+  assert.equal(readerSourceLabelFromSnapshot(snapshot, "media-2", "source-b"), null);
 });

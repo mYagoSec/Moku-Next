@@ -24,6 +24,7 @@ export interface ReaderSourceSnapshot<T> {
   mediaId: string
   sourceId: string
   chapters: T[]
+  sourceLabel?: string | null
 }
 
 /** Patch only the reader's current Source snapshot, never a sibling Source. */
@@ -34,4 +35,14 @@ export function patchReaderSourceSnapshot<T>(
 ): ReaderSourceSnapshot<T> | null {
   if (!snapshot || snapshot.mediaId !== mediaId) return snapshot
   return { ...snapshot, chapters: update(snapshot.chapters) }
+}
+
+/** Return a label only for the exact Source held by the reader snapshot. */
+export function readerSourceLabelFromSnapshot<T>(
+  snapshot: ReaderSourceSnapshot<T> | null,
+  mediaId: string,
+  sourceId: string,
+): string | null {
+  if (!snapshot || snapshot.mediaId !== mediaId || snapshot.sourceId !== sourceId) return null
+  return snapshot.sourceLabel ?? null
 }

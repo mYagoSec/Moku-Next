@@ -18,7 +18,7 @@ import { t }                                          from '#lib/i18n/index.svel
 import { addToast }                                   from '#lib/state/notifications.svelte.ts'
 import { evictable }                                  from '#lib/core/evict.ts'
 import type { ReaderSourceChapter }                   from '#lib/server-adapters/tsunagu/chapters.ts'
-import { patchReaderSourceSnapshot, validateReaderSourceChapters, type ReaderSourceSnapshot } from '#lib/core/readerSource.ts'
+import { patchReaderSourceSnapshot, readerSourceLabelFromSnapshot, validateReaderSourceChapters, type ReaderSourceSnapshot } from '#lib/core/readerSource.ts'
 
 const CHAPTER_TTL_MS = 2 * 60 * 1000
 const SERIES_TTL_MS  = 5 * 60 * 1000
@@ -117,11 +117,21 @@ class SeriesStore {
     return undefined
   }
 
-  setReaderSourceChapters(mediaId: string, sourceId: string, targetChapterId: string, records: ReaderSourceChapter[]): Chapter | null {
+  readerSourceLabelFor(mediaId: string, sourceId: string): string | null {
+    return readerSourceLabelFromSnapshot(this.#readerSource, mediaId, sourceId)
+  }
+
+  setReaderSourceChapters(
+    mediaId: string,
+    sourceId: string,
+    targetChapterId: string,
+    records: ReaderSourceChapter[],
+    sourceLabel: string | null = null,
+  ): Chapter | null {
     const exact = validateReaderSourceChapters(mediaId, sourceId, targetChapterId, records)
     if (!exact) return null
     const chapters = exact.map((chapter, index) => mapChapter(chapter, mediaId, index))
-    this.#readerSource = { mediaId, sourceId, chapters }
+    this.#readerSource = { mediaId, sourceId, chapters, sourceLabel }
     void this.#loadResumePoint(mediaId)
     return chapters.find(chapter => chapter.id === targetChapterId) ?? null
   }
