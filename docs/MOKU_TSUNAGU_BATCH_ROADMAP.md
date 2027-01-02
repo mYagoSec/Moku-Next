@@ -94,7 +94,7 @@ O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autor
 
 - Inglês deve ser idioma explícito, visível e selecionável, não escondido dentro de ALL.
 - PT-BR e EN têm o mesmo estatuto funcional; qualquer outro idioma fornecido pelas Sources deve poder ser tratado pelo mesmo modelo.
-- Não existe preferência global/fallback de idioma para escolher, priorizar ou ocultar variantes; não priorizar PT-BR sobre EN por padrão.
+- Não existe fallback nem filtro global de idioma para escolher, priorizar ou ocultar variantes. A seleção central de idiomas que alimenta configurações nativas de extensões pertence ao Lote 3 e não pode restringir o Language=ALL nem alterar a identidade exata da Source.
 - O filtro Language da Source oferece ALL e idiomas específicos. ALL agrega todas as variantes realmente retornadas pela Source, sem deduplicar nomes visíveis; não é sinônimo de EN nem uma variante técnica que substitui EN.
 - Filtrar PT-BR retorna somente variantes cujo código normalizado é PT-BR; filtrar EN retorna somente EN. pt_BR e pt-BR são equivalentes para comparação.
 - Uma navegação explicitamente dirigida a uma Source pode alinhar o filtro à língua dessa Source para não esconder o destino selecionado; isso é contexto de navegação, não preferência global.
@@ -184,7 +184,7 @@ O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autor
 **Objetivo:** gerir várias extensões e repositórios simultaneamente sem colisões, perda de configuração ou associação incorreta das obras.
 
 **O que cada termo significa neste roteiro:**
-- **Configurações:** opções expostas pela própria extensão/Source (preferências, filtros e parâmetros disponíveis no formulário nativo). Preservar os controles que a extensão oferece; não inventar parâmetros que ela não suporta.
+- **Configurações:** opções expostas pela própria extensão/Source (preferências, filtros e parâmetros disponíveis no formulário nativo). Preservar os controles que a extensão oferece; não inventar parâmetros que ela não suporta. O Lote 3 também inclui a seleção central de idiomas na aba Extensions, que aplica em massa somente valores de idioma a controles nativos compatíveis com múltipla seleção.
 - **Credenciais:** dados de autenticação exigidos por determinadas Sources, como usuário/senha, sessão, cookies ou tokens. Devem ser isolados por Source, mascarados na interface e guardados de forma segura; nunca aparecer em logs/relatórios. Login WebView só quando necessário e suportado.
 - **Coexistência:** manter mais de um repositório ativo e extensões de origens diferentes ao mesmo tempo. Se dois repositórios fornecerem extensões com o mesmo nome, package/slug ou Source ID, o sistema precisa distinguir a origem e impedir que instalar/atualizar uma sobrescreva silenciosamente a outra, suas configurações, credenciais ou associações com obras. A identidade composta proposta é repositório + pacote/extensão + Source ID, desde que a auditoria confirme que a base não oferece solução segura equivalente.
 
@@ -193,13 +193,14 @@ O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autor
 - Descobrir variantes sem duplicar ações de instalar/remover o mesmo pacote.
 - Gerenciar URLs de repositório: adicionar, sincronizar, atualizar, arquivar e reativar; mostrar origem e permitir filtrar por repositório.
 - Instalar, atualizar, habilitar, desabilitar, remover e sideload com progresso, erro e retry. Remover extensão nunca remove obras da Biblioteca.
+- **Seleção central de idiomas:** oferecer na aba Extensions uma lista de idiomas de conteúdo selecionáveis (PT-BR, EN e outros efetivamente suportados) e sincronizá-la com os controles nativos de idioma de todas as extensões/Sources instaladas que aceitem múltiplos valores. Detectar o schema real da configuração, mapear códigos/valores suportados e reaplicar ao instalar/atualizar extensões. Controles single-select, ausentes ou incompatíveis não recebem parâmetros inventados nem são sobrescritos; exibir claramente a limitação. Não alterar filtros de navegação, Language=ALL, identidade da Source, credenciais ou parâmetros não relacionados a idioma.
 - Preservar e exportar/importar configurações de extensão quando suportado; isolar configuração por origem/pacote.
 - Tratar credenciais com armazenamento seguro, máscara, validação, sessão isolada e recuperação clara de falha.
 - Painel de saúde: Check individual/Check all, concorrência limitada, progresso, cancelamento e classificação de erros.
 - FlareSolverr Managed/External/Disabled se a comparação demonstrar que a capacidade aprovada não está presente ou está incompleta; acionar somente diante de desafio compatível, sem processo/browser permanente.
 - Preservar obras de extensões removidas como não associadas, sem apagá-las.
 
-**Teste do lote:** dois ou mais repositórios ativos; extensões de nomes/packages repetidos; Source IDs colidentes; instalar/atualizar/remover sem sobrescrita ou exclusão de obras; settings e credenciais isolados; sessão inválida; fontes offline, Cloudflare, rate limit e vazias.
+**Teste do lote:** dois ou mais repositórios ativos; extensões de nomes/packages repetidos; Source IDs colidentes; instalar/atualizar/remover sem sobrescrita ou exclusão de obras; seleção central PT-BR+EN aplicada às extensões com multi-select/toggles; idioma extra suportado; extensão single-select e sem configuração de idioma sem alteração indevida; persistência após reiniciar e após atualizar a extensão; ALL permanece inalterado; settings e credenciais isolados; sessão inválida; fontes offline, Cloudflare, rate limit e vazias.
 
 ### Lote 4 — Biblioteca e gerenciamento de coleção
 **Prioridade P1.**
@@ -368,9 +369,9 @@ A numeração refere-se a docs/USER_APPROVED_COMPLETE_FEATURE_LIST.md. Os itens 
 
 | Lote | Itens da lista mestra |
 |---|---|
-| Lote 1 | 6–8; 112–117; 211 (somente reuso imediato da capa na ficha/prévia) |
+| Lote 1 | 7–8;
 | Lote 2 | 62–86 |
-| Lote 3 | 9–29 |
+| Lote 3 | 6; 9–29 |
 | Lote 4 | 87–102 |
 | Lote 5 | 30–61 |
 | Lote 6 | 103–111 |
