@@ -263,14 +263,18 @@ São conceitos diferentes:
 - Reaproveitar a nova capa em todos os lugares que exibem a obra e invalidar apenas os caches derivados necessários.
 
 ### 4.5 Lista e inventário de capítulos
-**O que é:** a relação de capítulos oferecidos pela variante/Source selecionada.
+**O que é:** a relação de capítulos oferecidos pela extensão/Source que o usuário selecionou para abrir a obra.
 
-**Comportamento esperado:** apresentar número, título, data, scanlator, Source, estado de leitura e outros dados fornecidos pela origem. Mostrar o inventário disponível sem esperar indefinidamente por tarefas auxiliares.
+**Comportamento esperado:** apresentar número, título, data, idioma, scanlator e estado de leitura, além dos demais dados que essa própria Source fornecer. O contexto da obra já identifica a Source selecionada; não é necessário repetir a extensão ou a Source em cada linha de capítulo ou variante. Mostrar o inventário disponível sem esperar indefinidamente por tarefas auxiliares.
 
-### 4.6 Versões alternativas do mesmo capítulo
-**O que é:** quando a mesma parte da história existe em mais de uma Source, idioma ou scanlator, apresentar as alternativas do capítulo lógico.
+### 4.6 Variantes de scan do mesmo capítulo dentro da mesma Source
+**O que é:** um capítulo lógico pode ter mais de uma versão/scan oferecido pelo mesmo site por meio da mesma extensão e da mesma Source selecionada. As diferenças podem incluir idioma, scanlator, tradução, edição ou qualidade, conforme os metadados que a Source fornecer.
 
-**Comportamento esperado:** agrupar alternativas, indicar quantidade, origem e idioma, permitir expandir e escolher uma versão. A abertura deve usar exatamente a variante escolhida; não trocar automaticamente para EN quando a escolha era PT-BR.
+**Comportamento esperado:** manter um único capítulo lógico e oferecer um expansor com suas variantes locais àquela Source. Nunca combinar scans vindos de outras extensões, repositórios ou Sources associadas à obra. Cada alternativa deve mostrar o idioma efetivo e, quando disponível, o scanlator/grupo/edição, mas não repetir nome da Source, extensão, package ou repositório. A escolha abre exatamente o scan selecionado.
+
+Na visão ALL, agrupar as alternativas por idioma normalizado, mantendo variantes do mesmo idioma juntas em vez de intercalar EN, PT-BR e outros idiomas. Dentro de cada grupo, preservar uma ordem estável, preferencialmente a ordem da própria Source. Nos filtros PT-BR ou EN, mostrar somente as variantes daquele idioma, sem remover o expansor quando houver múltiplos scans nessa língua. Não inferir idioma nem inventar rótulos quando os metadados forem insuficientes.
+
+A associação de várias Sources à mesma obra lógica é uma funcionalidade separada: cada Source mantém seu próprio inventário de capítulos e seus próprios expansores. Não criar fallback nem agregação de variantes entre Sources.
 
 ### 4.7 Detector de capítulos ausentes
 **O que é:** analisar a numeração conhecida para indicar possíveis intervalos que não aparecem na lista da Source.
