@@ -206,3 +206,11 @@ Tsunagu adiciona `Serving.Own` e usa a Source gravada no próprio capítulo em G
 - Isso é evidência estática da configuração e do gate do instalador, não prova runtime Windows. Ainda é obrigatório instalar/testar em ambiente de teste e conferir o caminho real no log antes do aceite; nenhum diretório de AppData foi acessado nesta sessão.
 - Moku Desktop Validation `53290151615` passou no HEAD `1a13fe2356af96e61c82aed4b54a4601c305e636`; Windows Rust Validation `53290151645` estava em execução no momento inicial do registro. Acompanhamento deve atualizar o estado final antes de declarar a CI completa.
 - Tsunagu código `7fa4ab884e339a93de466ef2245fcf4f21e01854`; continuidade `099a273344e4d2dd8c5bb333dd8b35abd372571a`. Nenhum run/status independente foi exposto para o SHA Tsunagu; o teste de fallback cruzado EN/PT-BR continua não executado até a validação do pipeline integrado.
+
+
+## DOC-2027-01-02-035 — Atualização de prontidão (02/01/2027)
+
+- **Implementado/CI verde:** resolução de capítulo histórico por `chapterId + sourceId`; consulta de inventário somente da Source persistida; snapshot temporário sem fusão no inventário ativo; continuidade de Home/Recentes/Histórico com página; rótulo do leitor mangá/novel pela extensão/idioma exatos. Testes Moku passaram Desktop `53294216428` e Windows Rust `53294216405` no SHA `6ea7718c4445f9775263111ce2ddbeab363686e2`.
+- **Backend integrado/CI verde:** Tsunagu SHA exato `099a273344e4d2dd8c5bb333dd8b35abd372571a`, validado pelo Moku workflow `53292870981`: Go build/vet/test, seis cross-compilações e Gradle Sandbox.
+- **Ainda não aceito:** runtime Windows com perfil Moku Next Test isolado; Sources EN/PT-BR/ALL reais e toggle/filtro correto; reader E2E com duas Sources, páginas/imagens, progresso, bookmarks, avanço/retomada e offline/download local; modos Single/Double/Long Strip e regressões de scroll/page selection; capa imediata; .tachibk round-trip em DB descartável; smoke do Discord Rich Presence; aceite explícito do Lote 1.
+- Release `L1-v1.0.1` permanece `planned`. Nenhum Setup, instalação, AppData, DB real ou backup pessoal foi alterado. Lote 2 continua bloqueado.
