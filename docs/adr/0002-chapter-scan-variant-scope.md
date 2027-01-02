@@ -42,9 +42,9 @@ Não inventar idiomas, scanlators ou nomes de edição. Quando o idioma não pud
 ## Identidade e limites
 
 - Cada variante mantém a identidade técnica necessária para abrir o scan exato dentro da Source selecionada.
-- Progresso, estado lido/não lido e retomada devem continuar vinculados ao registro/versão real que o backend já identifica; não compartilhar estados apenas porque os capítulos pertencem ao mesmo grupo lógico.
+- Esta decisão não muda nem presume a regra de progresso/lido/não lido entre scans do mesmo capítulo; esse comportamento deve seguir o contrato funcional já aprovado e não ser alterado por inferência durante esta correção documental.
 - Agrupar variantes exige evidência de que representam o mesmo capítulo lógico dentro da mesma Source. Número igual, sozinho, não basta para fundir especiais, extras ou entradas sem relação comprovada.
-- Esta decisão não especifica uma regra de preferência automática de scanlator entre capítulos consecutivos. Esse comportamento não deve ser inventado como parte do agrupamento.
+- Esta decisão não especifica se a escolha de scanlator deve ser automaticamente repetida nos capítulos seguintes durante o autoavanço. Não inventar essa regra sem confirmação.
 
 ## Não fazer
 
