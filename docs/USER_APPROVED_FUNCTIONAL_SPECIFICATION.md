@@ -59,27 +59,29 @@ São conceitos diferentes:
 
 **Comportamento esperado:** oferecer português brasileiro e inglês. Alterar esse idioma não deve alterar o idioma das obras, mudar Sources escolhidas nem converter uma variante em outra.
 
-### 2.2 Preferência global de idiomas de conteúdo
-**O que é:** uma lista ordenável dos idiomas/variantes que o usuário deseja habilitar e priorizar no Moku. Ela não é o idioma da interface e não deve reescrever a preferência interna de uma extensão quando esta não oferecer um controle nativo compatível.
+### 2.2 Seleção central de idiomas para configurações de extensões
+
+**O que é:** uma seleção de vários idiomas de conteúdo, disponível na aba Extensions, que permite aplicar em massa a mesma escolha às configurações nativas de idioma das extensões compatíveis. Ela não é o idioma da interface, nem um filtro global de busca/navegação.
 
 **Comportamento esperado:**
-- PT-BR aparece inicialmente em primeiro lugar e EN em seguida. Ambos são idiomas de primeira classe, com o mesmo tipo de identidade, filtro e persistência.
-- O modelo deve representar também outras linguagens efetivamente oferecidas pelas Sources, sem hardcode que trate inglês como exceção.
-- Permitir habilitar/desabilitar e reordenar os idiomas disponíveis.
-- Usar a ordem global para organizar a apresentação das variantes e para definir o escopo da visão agregada ALL.
-- O controle global deve estar acessível na área Extensions/Settings; a engrenagem individual da Source continua disponível para preferências nativas.
-- Aplicar parâmetros de idioma somente quando a extensão oferecer a configuração nativa correspondente. Não inventar filtros ou fazer requisições com parâmetros não suportados.
-- Alterar a preferência deve atualizar listas e consultas sem deixar resultados obsoletos de outro idioma na tela.
-- Não misturar a preferência global de conteúdo com o idioma dos menus do Moku.
+
+- PT-BR e EN devem estar disponíveis como idiomas de primeira classe; outros idiomas podem ser selecionados quando forem efetivamente oferecidos pelas extensões/Sources.
+- Permitir selecionar e desmarcar vários idiomas e persistir a seleção após reiniciar o Moku.
+- Aplicar a seleção a todas as extensões/Sources instaladas que exponham controles nativos compatíveis com múltiplos valores (multi-select ou toggles independentes), usando os códigos/opções reais de cada extensão.
+- Ao instalar ou atualizar uma extensão, detectar se ela oferece um controle compatível e aplicar a seleção central sem modificar credenciais nem configurações não relacionadas a idioma.
+- Se o controle aceitar somente um idioma, não existir ou não reconhecer um dos valores selecionados, não inventar parâmetros, não forçar um valor e não sobrescrever silenciosamente a configuração. Mostrar que a extensão não oferece suporte à seleção múltipla.
+- A engrenagem individual continua disponível para as demais opções nativas da extensão. A seleção central altera somente os campos de idioma compatíveis.
+- A seleção central não oculta, prioriza ou troca Sources/variantes; não restringe o filtro Language=ALL e não muda a identidade/progresso de uma obra.
+- Não confundir idioma de conteúdo com o idioma da interface do Moku.
 
 ### 2.3 Filtro Language por Source: ALL ou idioma específico
 **O que é:** filtro de apresentação/navegação da Source. ALL é uma visão agregada de variantes; PT-BR, EN ou outro idioma específico restringe a lista àquele idioma real.
 
 **Comportamento esperado:**
-- **ALL:** reunir as variantes/idiomas disponíveis dentro do escopo habilitado pela preferência global, respeitando a ordem configurada. ALL é uma visão agregada, não um idioma concreto e não sinônimo de inglês.
+- **ALL:** reunir todas as variantes/idiomas realmente retornados pela Source, sem depender da seleção central usada nas configurações de extensões. ALL é uma visão agregada, não um idioma concreto e não sinônimo de inglês.
 - **PT-BR:** mostrar somente a variante realmente identificada como português brasileiro.
 - **EN:** mostrar somente a variante realmente identificada como inglês.
-- **Outro idioma:** quando oferecido pela Source e habilitado, mostrar somente a variante correspondente.
+- **Outro idioma:** quando oferecido pela Source, mostrar somente a variante correspondente; a seleção central de configurações de extensões não funciona como uma lista de ocultação de resultados.
 - A seleção específica não pode devolver capítulos de outra variante como fallback silencioso. Se a origem exata estiver indisponível, apresentar o estado/erro e permitir retry ou escolha explícita.
 - O filtro ALL não significa enviar obrigatoriamente um parâmetro técnico lang=all para o APK; deve agregar as variantes que o catálogo realmente fornece.
 - Preservar Source IDs e identidades reais. Não transformar uma variante técnica All/desconhecida em EN, PT-BR ou vice-versa.
