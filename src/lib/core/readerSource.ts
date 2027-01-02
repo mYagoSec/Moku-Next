@@ -46,3 +46,12 @@ export function readerSourceLabelFromSnapshot<T>(
   if (!snapshot || snapshot.mediaId !== mediaId || snapshot.sourceId !== sourceId) return null
   return snapshot.sourceLabel ?? null
 }
+
+/** Mirror the title-level progress mapping for chapters loaded from one Source. */
+export function readerPageFromProgress(
+  progress: { progress: number; completed: boolean } | null,
+  pageCount: number | null,
+): number | undefined {
+  if (!progress || progress.completed || progress.progress <= 0 || !pageCount || pageCount <= 0) return undefined
+  return Math.max(1, Math.round(progress.progress * pageCount))
+}

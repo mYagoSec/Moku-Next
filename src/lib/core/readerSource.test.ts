@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { patchReaderSourceSnapshot, readerSourceLabelFromSnapshot, validateReaderSourceChapters, type ReaderChapterIdentity } from "#lib/core/readerSource.ts";
+import { patchReaderSourceSnapshot, readerPageFromProgress, readerSourceLabelFromSnapshot, validateReaderSourceChapters, type ReaderChapterIdentity } from "#lib/core/readerSource.ts";
 
 const chapter = (id: string, mediaId = "media-1", sourceId = "source-a"): ReaderChapterIdentity => ({
   id, mediaId, sourceId,
@@ -69,4 +69,16 @@ test("exposes the label only for the exact Source snapshot", () => {
   assert.equal(readerSourceLabelFromSnapshot(snapshot, "media-1", "source-b"), "Manga Ball · PT-BR");
   assert.equal(readerSourceLabelFromSnapshot(snapshot, "media-1", "source-a"), null);
   assert.equal(readerSourceLabelFromSnapshot(snapshot, "media-2", "source-b"), null);
+});
+
+test("maps alternate-source progress to a one-based resume page", () => {
+  assert.equal(readerPageFromProgress({ progress: 0.75, completed: false }, 12), 9);
+  assert.equal(readerPageFromProgress({ progress: 0.01, completed: false }, 12), 1);
+});
+
+test("does not create a resume page for missing, completed or invalid progress", () => {
+  assert.equal(readerPageFromProgress(null, 12), undefined);
+  assert.equal(readerPageFromProgress({ progress: 0.9, completed: true }, 12), undefined);
+  assert.equal(readerPageFromProgress({ progress: 0, completed: false }, 12), undefined);
+  assert.equal(readerPageFromProgress({ progress: 0.9, completed: false }, 0), undefined);
 });
