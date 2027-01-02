@@ -1,8 +1,26 @@
 import { gql } from './gql'
 import { serverBase, serverUrl } from '#lib/core/net/serverFetch.ts'
-import type { ChapterVideo, SkipMarker } from '#lib/server-adapters/types.ts'
+import type { Chapter, ChapterVideo, SkipMarker } from '#lib/server-adapters/types.ts'
+
+export type ReaderSourceChapter = Chapter & { sourceId: string }
 
 export const chapters = {
+
+	async chapterById(chapterId: string): Promise<ReaderSourceChapter | null> {
+		const data = await gql<{ chapter: ReaderSourceChapter | null }>(
+			`query ReaderChapter($id: ID!) { chapter(id: $id) { id mediaId sourceId externalId title number scanlator sourceOrder uploadedAt completed downloaded bookmarked pageCount pdfSource readingProgress { id mediaId chapterId progress completed positionSeconds durationSeconds updatedAt } } }`,
+			{ id: chapterId },
+		)
+		return data.chapter
+	},
+
+	async chaptersForSource(mediaId: string, extensionId: string, externalId: string): Promise<ReaderSourceChapter[]> {
+		const data = await gql<{ chapters: ReaderSourceChapter[] }>(
+			`query ReaderSourceChapters($mediaId: ID!, $extensionId: ID!, $externalId: String!) { chapters(mediaId: $mediaId, extensionId: $extensionId, externalId: $externalId) { id mediaId sourceId externalId title number scanlator sourceOrder uploadedAt completed downloaded bookmarked pageCount pdfSource readingProgress { id mediaId chapterId progress completed positionSeconds durationSeconds updatedAt } } }`,
+			{ mediaId, extensionId, externalId },
+		)
+		return data.chapters
+	},
 	// A file the server serves for a chapter, such as its text, a page or its video.
 	contentUrl(mediaId: string, chapterId: string, ...path: (string | number)[]): string {
 		return [`${serverBase()}/content`, mediaId, chapterId, ...path].map((p, i) => i ? encodeURIComponent(p) : p).join('/')

@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { onDestroy }   from "svelte";
   import { page }        from "$app/state";
   import { goto }        from "$app/navigation";
   import { readerState } from "#lib/state/mangaReader.svelte.ts";
   import { seriesState, resolveMediaId, loadSeries }  from "#lib/state/series.svelte.ts";
+  import { tsunagu } from "#lib/server-adapters/tsunagu/index.ts";
   import MediaViewer     from "#lib/components/media/MediaViewer.svelte";
   import { t }           from "#lib/i18n/index.svelte.ts";
   import { errorMessage } from "#lib/core/util.ts";
@@ -40,8 +42,37 @@
         const manga = await loadSeries({ id: realId });
         if (cancelled) return;
 
-        const chapter = seriesState.chaptersFor(realId).find(c => c.id === cId);
-        if (!chapter) throw new Error(`Chapter ${cId} not found in chapter list`);
+        let chapter = seriesState.readerChapterFor(realId, cId)
+          ?? seriesState.chaptersFor(realId).find(c => c.id === cId);
+
+        if (chapter) {
+          // The cached list is the active Source. Clear a stale alternate Source
+          // inventory when returning to a chapter already in that active list.
+          if (!seriesState.readerChapterFor(realId, cId)) seriesState.clearReaderSourceChapters();
+        } else {
+          const exact = await tsunagu.chapterById(cId);
+          if (cancelled) return;
+          if (!exact || exact.mediaId !== realId || !exact.sourceId) {
+            throw new Error(`Chapter ${cId} does not belong to title ${realId} or has no Source identity`);
+          }
+
+          const source = manga.sources?.find(candidate => candidate.id === exact.sourceId);
+          if (source?.kind === 'extension' && source.extensionId && source.available) {
+            const records = await tsunagu.chaptersForSource(realId, source.extensionId, source.externalId);
+            if (cancelled) return;
+            chapter = seriesState.setReaderSourceChapters(realId, source.id, cId, records);
+            if (!chapter) {
+              throw new Error(`The chapter inventory returned by Source ${source.id} failed the exact media/Source identity check`);
+            }
+          } else if (exact.downloaded) {
+            // An unavailable or local Source may still have an intact downloaded
+            // chapter. Keep only this exact chapter; never invent adjacent entries.
+            chapter = seriesState.setReaderSourceChapters(realId, exact.sourceId, cId, [exact]);
+            if (!chapter) throw new Error(`Downloaded chapter ${cId} failed the exact Source identity check`);
+          } else {
+            throw new Error(`The chapter belongs to an unavailable Source and has no local download: ${cId}`);
+          }
+        }
 
         seriesState.activeManga   = manga;
         readerState.activeChapter = chapter;
@@ -53,6 +84,8 @@
 
     return () => { cancelled = true; };
   });
+
+  onDestroy(() => seriesState.clearReaderSourceChapters());
 </script>
 
 {#if error}

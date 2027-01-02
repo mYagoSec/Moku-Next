@@ -106,6 +106,7 @@ export interface MediaSource {
 export interface Chapter {
 	id: string
 	mediaId: string | null
+	sourceId?: string
 	externalId: string
 	title: string | null
 	number: number | null

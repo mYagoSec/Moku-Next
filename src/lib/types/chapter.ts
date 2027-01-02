@@ -10,6 +10,7 @@ export interface Chapter {
   pdfSource?:    boolean
   pages?:        string[]
   mangaId:       string
+  sourceId?:     string
   fetchedAt?:    string
   uploadDate?:   string | null
   realUrl?:      string | null

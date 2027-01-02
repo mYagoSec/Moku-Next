@@ -17,6 +17,8 @@ import { goto }                                       from '$app/navigation'
 import { t }                                          from '#lib/i18n/index.svelte.ts'
 import { addToast }                                   from '#lib/state/notifications.svelte.ts'
 import { evictable }                                  from '#lib/core/evict.ts'
+import type { ReaderSourceChapter }                   from '#lib/server-adapters/tsunagu/chapters.ts'
+import { validateReaderSourceChapters }                from '#lib/core/readerSource.ts'
 
 const CHAPTER_TTL_MS = 2 * 60 * 1000
 const SERIES_TTL_MS  = 5 * 60 * 1000
@@ -53,8 +55,12 @@ function mapChapter(
 		pdfSource: c.pdfSource ?? false,
 		pages: [],
 		mangaId,
+		sourceId: c.sourceId,
 		uploadDate: c.uploadedAt,
 		scanlator: c.scanlator ?? null,
+		saved: c.readingProgress && !c.readingProgress.completed && c.readingProgress.progress > 0
+			? { fraction: c.readingProgress.progress, positionSeconds: c.readingProgress.positionSeconds, durationSeconds: c.readingProgress.durationSeconds }
+			: undefined,
 	}
 }
 
@@ -80,6 +86,7 @@ class SeriesStore {
 
   #resume      = $state<Map<string, ResumePoint>>(new Map())
   #rawChapters = $state<Map<string, Chapter[]>>(new Map())
+  #readerSource = $state<{ mediaId: string; sourceId: string; chapters: Chapter[] } | null>(null)
   #fetchedAt   = new Map<string, number>()
   #abortCtrls  = new Map<string, AbortController>()
   #loading     = $state<Set<string>>(new Set())
@@ -99,8 +106,29 @@ class SeriesStore {
   readonly readerChapterList = $derived.by(() => {
     const id = this.activeManga?.id
     if (id == null) return []
-    return buildChapterList(this.chaptersFor(id), { ...scanlatorPrefs(this.prefsFor(id)), sortMode: 'source', sortDir: 'asc' })
+    const scoped = this.#readerSource?.mediaId === id ? this.#readerSource.chapters : this.chaptersFor(id)
+    return buildChapterList(scoped, { ...scanlatorPrefs(this.prefsFor(id)), sortMode: 'source', sortDir: 'asc' })
   })
+
+  readerChapterFor(mediaId: string, chapterId: string): Chapter | undefined {
+    if (this.#readerSource?.mediaId === mediaId) {
+      return this.#readerSource.chapters.find(chapter => chapter.id === chapterId)
+    }
+    return undefined
+  }
+
+  setReaderSourceChapters(mediaId: string, sourceId: string, targetChapterId: string, records: ReaderSourceChapter[]): Chapter | null {
+    const exact = validateReaderSourceChapters(mediaId, sourceId, targetChapterId, records)
+    if (!exact) return null
+    const chapters = exact.map((chapter, index) => mapChapter(chapter, mediaId, index))
+    this.#readerSource = { mediaId, sourceId, chapters }
+    void this.#loadResumePoint(mediaId)
+    return chapters.find(chapter => chapter.id === targetChapterId) ?? null
+  }
+
+  clearReaderSourceChapters() {
+    this.#readerSource = null
+  }
 
   chaptersFor(mediaId: string): Chapter[] { return this.#rawChapters.get(mediaId) ?? [] }
   isLoadingChapters(mediaId: string)      { return this.#loading.has(mediaId) }
@@ -168,9 +196,15 @@ class SeriesStore {
     const rp = await tsunagu.resumePoint(mediaId).catch(() => null)
     if (!rp?.page || rp.completed) return
     const page = rp.page
-    const chapter = this.chaptersFor(mediaId).find(c => c.id === rp.chapterId)
+    const scoped = this.#readerSource?.mediaId === mediaId ? this.#readerSource : null
+    const chapterList = scoped?.chapters ?? this.chaptersFor(mediaId)
+    const chapter = chapterList.find(c => c.id === rp.chapterId)
     if (!chapter) return
-    this.patchChapters(mediaId, cs => cs.map(c => c.id === rp.chapterId ? { ...c, lastPageRead: page } : c))
+    if (scoped) {
+      this.#readerSource = { ...scoped, chapters: scoped.chapters.map(c => c.id === rp.chapterId ? { ...c, lastPageRead: page } : c) }
+    } else {
+      this.patchChapters(mediaId, cs => cs.map(c => c.id === rp.chapterId ? { ...c, lastPageRead: page } : c))
+    }
     const savedAt = Date.parse(rp.updatedAt) || 0
     if ((this.#resume.get(mediaId)?.savedAt ?? 0) >= savedAt) return
     // Progress holds the in-page offset; older apps sent page / total.
@@ -200,6 +234,7 @@ class SeriesStore {
     for (const c of this.#abortCtrls.values()) c.abort()
     this.#abortCtrls.clear()
     this.#rawChapters = new Map()
+    this.#readerSource = null
     this.#loading = new Set()
     this.#errors = new Map()
     this.#fetchedAt.clear()
