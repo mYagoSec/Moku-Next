@@ -91,7 +91,7 @@ A existência de uma funcionalidade no 0.17 não comprova que o produto aprovado
 
 ### Lote 1 — P0
 Deve incluir, numa única entrega integrada:
-A. identidade de variante da extensão/Source: reproduzir e preservar quais variantes ALL/EN/PT-BR estão habilitadas e quais extensões aparecem/carregam quando cada variante é selecionada. Distinguir isso das opções nativas de idioma de conteúdo configuradas dentro de uma extensão publicada como ALL (que pode retornar PT-BR, EN ou ambos) e do idioma individual por scan. Não tratar ALL como agregador/fallback universal. Preservar repositório/package/Source ID da pesquisa à Biblioteca, capítulo, leitor, progresso e retomada. O idioma individual de scan só pode aparecer quando fornecido por metadado real. O expansor de capítulo é local à mesma extensão/Source e mantém o agrupamento nativo Moku 0.17. A seleção central que alimenta configurações nativas compatíveis pertence ao Lote 3.
+A. identidade de variante da extensão/Source: reproduzir e preservar quais variantes ALL/EN/PT-BR estão habilitadas e quais extensões aparecem/carregam quando cada variante é selecionada. Distinguir isso de (B) Sources adicionais por idioma de uma extensão, package#sourceId, que começam disabled e precisam do toggle browse language; (C) opções nativas de idioma de conteúdo dentro da Source ALL (PT-BR/EN/ambos); e (D) idioma individual por scan. Não tratar ALL como agregador/fallback universal. Preservar repositório/package/Source ID da pesquisa à Biblioteca, capítulo, leitor, progresso e retomada. O idioma individual de scan só pode aparecer quando fornecido por metadado real. O expansor de capítulo é local à mesma extensão/Source e mantém o agrupamento nativo Moku 0.17. A seleção central que alimenta configurações nativas compatíveis pertence ao Lote 3.
 B. importação Suwayomi/Mihon .tachibk completa: nenhuma obra comum pode ser descartada porque a extensão está ausente; preservar dados disponíveis (obra, metadados, URLs, capa, pastas, capítulos, leitura, bookmarks, página exata, histórico, duração); Source exata quando comprovada; origem não associada quando ambígua/ausente; prévia, progresso e relatório por obra; erro isolado não perde o restante; idempotência; não substituir biblioteca existente silenciosamente.
 C. capa imediata ao abrir ficha ou prévia: reutilizar a capa/thumb que já está no item da Biblioteca/resultado. Não criar outro sistema de cache.
 
@@ -218,3 +218,11 @@ O usuário não quer respostas rápidas baseadas apenas em leitura superficial, 
 ## Continuidade global — lote não fixo
 
 Este prompt serve para qualquer momento do projeto, do Lote 1 ao último lote. Em cada retomada, determine o lote ativo pelo estado atual documentado e confirme-o no código, histórico e testes. O lote indicado num handoff antigo não é permanente: quando um lote for aceito e o handoff mudar, a próxima sessão deve continuar do novo lote. Nunca repetir automaticamente a instrução “começar pelo Lote 1”.
+
+
+### Evidência de idiomas/Sources do código atual — DOC-025
+
+- O catálogo de Extensions inicia `langFilter=null` = All; `QueryExtensions` filtra o metadado lang da entrada base e exclui `package_name` com `#`.
+- Tsunagu `ExtensionSources` devolve a Source principal e Sources adicionais `package#sourceId`. `UpsertExtensionLanguage` cria adicionais com `enabled=false`; `ListInstalledExtensions` só lista `installed=true AND enabled=true`. Moku `ExtensionSettingsPanel` exibe o toggle “browse language” nas adicionais.
+- Teste Tsunagu `TestEveryLanguageOfAnExtensionBecomesASourceOfItsOwn` comprova ocultação inicial e inclusão após habilitar.
+- Não presumir que o relato “sem selecionar idioma, extensões não aparecem” se refira ao filtro de catálogo: localizar a tela/caminho e reproduzir antes de alterar.

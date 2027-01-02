@@ -150,3 +150,12 @@ A definição oficial está em [ADR-0002](docs/adr/0002-chapter-scan-variant-sco
 - Importação pessoal do backup Suwayomi adiada para início do Lote 2 depois do aceite; fixtures permitidas.
 - `L1-v1.0.0` withdrawn; `L1-v1.0.1`/`0.17.1` planned; futura release inicial do lote 2 `L2-v1.0.0`.
 - Feedback de Home 125%/Hero/descrição/ambiência/Recent Activity/labels de mês foi alocado ao Lote 7, sem antecipação.
+
+
+## DOC-2027-01-02-025 — Auditoria de idioma e Sources adicionais
+
+- A consulta do catálogo Moku inicia `langFilter=null`, que corresponde a “All” e não aplica filtro `lang`; o SQL Tsunagu filtra as entradas base de extensão e exclui package names com `#`.
+- Uma extensão pode registrar Sources adicionais `package#sourceId`, uma por idioma que ela fornece. O backend as cria `enabled=false`; o usuário habilita cada Source pelo switch “browse language”; a listagem navegável contém apenas installed+enabled.
+- Teste de backend `TestEveryLanguageOfAnExtensionBecomesASourceOfItsOwn` comprova que inicialmente somente a Source principal é listada e que habilitar uma adicional faz ela aparecer.
+- Preferências nativas de conteúdo por Source (incluindo extensões ALL), e idioma individual por scan, são outros conceitos. O campo de capítulo ainda não possui idioma.
+- Relato do usuário “sem selecionar idioma as extensões não aparecem” ainda precisa ser localizado no fluxo exato: não corresponde ao estado inicial do filtro do catálogo, mas pode se referir ao toggle de Sources adicionais. Não alterar até reproduzir.

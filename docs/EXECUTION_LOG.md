@@ -1287,3 +1287,28 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Recent Activity aproveitando melhor espaço livre.
 - Nomes de meses do heatmap sem corte, com fonte/alinhamento/distribuição corretos.
 - Preservar clique por dia, tooltip/detalhe diário, seletor/navegação mês/ano, histórico e estatísticas. Nenhuma mudança de Home foi implementada no Lote 1.5.
+
+
+### DOC-2027-01-02-025 — Auditoria da seleção de idioma e Sources adicionais
+
+**Data:** 02/01/2027. **Ciclo:** Lote 1.5.
+
+**Evidência do catálogo Moku**
+- `src/lib/components/extensions/Extensions.svelte`: `langFilter` inicial é `null`; consulta `tsunagu.extensions()` sem `lang`; o estado de UI é “All”. `availableLangs` exclui o código `LANG_ALL` das chips específicas.
+- Adapter Moku `src/lib/server-adapters/tsunagu/extensions.ts` envia `lang` apenas quando existe filtro explícito.
+- Tsunagu `backend/internal/db/queries/extensions.sql`: `QueryExtensions`, `ListExtensionLanguages` e `CountExtensions` tratam apenas extensões base (excluem package names que contêm `#`); o filtro `lang` opera no campo `extensions.lang` da entrada base.
+- Consequência: sem filtro de catálogo, a chamada significa All/sem restrição; não corresponde a “nenhuma língua habilitada, então nada aparece”.
+
+**Sources adicionais dentro de uma extensão**
+- `ListExtensionSources` retorna a Source principal mais registros adicionais com package name `base#sourceId`.
+- `UpsertExtensionLanguage` cria Sources adicionais com `enabled=false`; `ListInstalledExtensions` lista somente `installed=true AND enabled=true`.
+- Moku `ExtensionSettingsPanel.svelte` identifica os packages `#`, apresenta toggle “browse language” e executa `setExtensionEnabled`/refresh.
+- Tsunagu test `backend/internal/sync/extension_languages_test.go::TestEveryLanguageOfAnExtensionBecomesASourceOfItsOwn` confirma que, antes de habilitar uma língua adicional, somente a Source principal está disponível para navegação; depois do toggle, a Source adicional passa a ser listada. A desativação oculta navegação nova; títulos já salvos devem permanecer válidos conforme contrato do backend.
+
+**Quatro camadas não intercambiáveis**
+1. Campo `lang` da extensão no catálogo (filtro de catálogo; null = All no fluxo atual).
+2. Sources adicionais descobertas dentro da extensão (`package#sourceId`, começam disabled e têm toggle individual de browse).
+3. Opções nativas de idioma de conteúdo configuradas na própria Source (ex. ALL configurada para PT-BR/EN).
+4. Idioma individual de cada scan, somente se extensão/backend o fornecer; não existe no tipo Chapter/CHAPTER_FIELDS atual.
+
+**Interpretação ainda não resolvida:** o relato do usuário de que “sem escolher idioma, as extensões não aparecem/carregam” não corresponde ao filtro de catálogo que começa em null/All. Pode se referir às Sources adicionais e seus toggles. Antes de alterar, reproduzir a tela e a ação exatas para determinar o mecanismo pretendido. Nenhuma alteração de código de idioma foi feita nesta investigação.
