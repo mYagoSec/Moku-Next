@@ -1,7 +1,7 @@
 # Roteiro de desenvolvimento por lotes — Moku + Tsunagu
 
 **Base escolhida pelo usuário:** Moku 0.17.0 + Tsunagu 0.10.0.  
-**Estado:** Lote 1 não aceito; ciclo Lote 1.5 — CORREÇÕES NECESSÁRIAS. Moku HEAD `0ab22a1184d84fff5e310f4a4cf839530534ea29` passou Desktop `53298831844` e Windows Rust `53298831827`; Tsunagu `0160c7cbbfb08f74e044182415ed58e7b41c0aad` passou Go build/vet/test, seis cross-compilações e Gradle Sandbox no run integrado `53297662062`. A retomada source-scoped agora cobre também page loading e ações de página/bookmark. Runtime Windows, fontes reais e aceite continuam pendentes; `L1-v1.0.1`/app `0.17.1` permanece PLANNED.
+**Estado:** Lote 1 não aceito; ciclo Lote 1.5 — CORREÇÕES NECESSÁRIAS. Moku HEAD `040b8d7c0d33abc3a16ef09a9e48dc65d0484841` passou Desktop `53299878453` e Windows Rust `53299878462`; Tsunagu `0160c7cbbfb08f74e044182415ed58e7b41c0aad` passou Go build/vet/test, seis cross-compilações e Gradle Sandbox no run `53297662062`. Retomada sem pageCount inicial e bookmarks cross-Source agora usam chapterId/sourceId exatos. Runtime Windows e aceite continuam pendentes; `L1-v1.0.1`/app `0.17.1` permanece PLANNED.
 **Objetivo:** desenvolver grupos grandes e coerentes, com uma entrega integrada por lote e uma rodada completa de testes do usuário, evitando instalar uma build para cada ajuste pequeno.
 
 ## 1. Direção principal
@@ -448,7 +448,7 @@ Estado inicial:
 
 ## 10. Próxima ação
 
-Continuar o ciclo Lote 1.5 em validação de runtime: executar uma única build versionada Moku Next Test quando a reserva `L1-v1.0.1` estiver tecnicamente pronta e testar no perfil app-specific a identidade de diretório, Sources EN/PT-BR/ALL, leitor source-scoped (Home/Recentes/Histórico, página exata, navegação, imagens, progress/bookmark), leitura local/offline e Single/Double/Long Strip. Reproduzir o controle exato de idioma relatado; validar capa imediata, G1/G3/G4, .tachibk em DB descartável e Discord Rich Presence. Não usar `L1-v1.0.0`, não tocar `%APPDATA%\\Tsunagu` nem o backup pessoal. O aceite do usuário continua obrigatório antes de abrir o Lote 2.
+Continuar o ciclo Lote 1.5 em validação de runtime: executar uma única build versionada Moku Next Test quando a reserva `L1-v1.0.1` estiver pronta e testar o perfil app-specific; Sources EN/PT-BR/ALL; Home/Recentes/Histórico; navegação, progresso e bookmarks por Source; retomada quando pageCount é descoberto só após fetch; leitura online/offline; Single/Double/Long Strip; capa imediata; G1/G3/G4; .tachibk em DB descartável; e Discord Rich Presence. Não usar `L1-v1.0.0`, não tocar `%APPDATA%\\Tsunagu` nem o backup pessoal. O aceite do usuário continua obrigatório antes de abrir o Lote 2.
 
 
 ## Regra especial — preservar integrações e enriquecimento de metadados existentes
@@ -592,3 +592,25 @@ Lote 1.5: Moku resolve capítulo histórico pelo ID, confirma `mediaId + sourceI
 - Exercitar source original indisponível ou falhando, Source alternativa disponível, capítulo já baixado com extensão ausente e PDF/local; verificar que o leitor permanece na identidade do próprio capítulo e que os capítulos vizinhos só vêm do inventário dessa Source.
 - Continuam abertos: isolamento real do diretório Tsunagu sob o Moku Next Test (nunca `%APPDATA%\\Tsunagu`), filtro/toggle ALL/EN/PT-BR na tela exata, Single/Double/Long Strip, seleção de página 1/intermediária/final, scroll/jump, late decode/reflow/cancelamento, G1 refresh, G3 abertura pela linha exata da Biblioteca, G4 offline/local, reuso visual imediato de capa, .tachibk em DB descartável e Discord Rich Presence.
 - Nenhuma instalação, AppData, DB real, backup pessoal, migration ou integração AniList/MAL/MangaBaka foi alterada. O Lote 1 não foi aceito; Lote 2 permanece bloqueado; nenhum Setup foi gerado e `L1-v1.0.1`/app `0.17.1` continua `planned`.
+
+
+## DOC-2027-01-02-037 — Retomada pós-fetch e bookmarks de Sources alternativas (02/01/2027)
+
+### Correções finais desta rodada
+- Moku HEAD de código: `040b8d7c0d33abc3a16ef09a9e48dc65d0484841`.
+- Quando a Source não informa `pageCount` antes de consultar as páginas, `chapterLoader.ts` agora usa a quantidade real de URLs retornadas para converter a fração `readingProgress.progress` em página 1-based. O helper compartilhado `readerPageFromProgress()` faz a conversão; `jumpTo` explícito de Home/Recentes/Histórico e `resumePoint` exato continuam tendo prioridade.
+- A consulta de conteúdo, o cálculo de retomada, o page count/PDF/local e as ações por capítulo usam `readerChapterRecord(mediaId, chapterId)`, que prefere o snapshot da Source aberta e só usa o inventário ativo como fallback.
+- `BookmarkList` deixou de exigir um objeto Chapter vindo da lista ativa. Mostra o nome persistido do bookmark quando a Source não está carregada e abre por `chapterId + page`. Leitores e ficha encaminham a rota exata, para o backend/Moku resolverem o `sourceId` persistido; não é necessário fundir inventários nem procurar por número/título.
+- A primeira CI após mudar o contrato detectou um consumidor antigo em `SeriesActions.svelte` que ainda passava Chapter; corrigido em `040b8d7`. A CI final abaixo cobre o contrato atualizado em BookmarkList, ReaderControls e SeriesDetail.
+
+### CI exata
+- Moku Desktop Validation run `53299878453`: **success** no SHA `040b8d7c0d33abc3a16ef09a9e48dc65d0484841`; Svelte/TypeScript, traduções, testes unitários e build frontend de produção passaram.
+- Windows Rust Validation run `53299878462`: **success** no mesmo SHA; testes da biblioteca Tauri passaram.
+- Tsunagu permanece sem alteração de código nesta correção; o backend exato `0160c7cbbfb08f74e044182415ed58e7b41c0aad` já passou no run integrado `53297662062`: Go build/vet/test, seis cross-compilações e Gradle Sandbox. Esse SHA é documentalmente mais novo, mas o seu código de backend é o que foi verificado no job.
+- Não houve Setup/artefato, bump de versão, acesso a AppData, instalação, DB real, migration ou uso de backup pessoal.
+
+### Validação manual ainda necessária
+- Abrir um bookmark de uma Source alternativa tanto no popover do leitor quanto no popover da ficha; confirmar que abre o chapterId certo, a Source real no cabeçalho e a página salva.
+- Para Sources online sem `pageCount` inicial, confirmar retomada pela fração quando a lista de páginas revela o total; confirmar que o page jump explícito do histórico e o resumePoint do servidor prevalecem.
+- Exercitar a navegação entre capítulos da Source alternativa, páginas/imagens reais, progresso/mark-read, leitura local com extensão removida, Source original falhando e variante alternativa disponível.
+- Lote 1.5 segue em correções/revalidação; Lote 1 não aceito e Lote 2 bloqueado. `L1-v1.0.1`/app `0.17.1` continua `planned`. Continuam pendentes perfil Tsunagu app-specific no Windows, semântica real ALL/EN/PT-BR, reuso visual da capa, G1/G3/G4, regressão Single/Double/Long Strip, .tachibk em DB descartável, Discord Rich Presence e aceite explícito do usuário.

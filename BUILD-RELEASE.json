@@ -34,7 +34,9 @@
     "Retomar capítulos de Home/Recentes/Histórico pelo chapterId e sourceId persistidos; carregar apenas o inventário da Source correta sem fundir com a Source ativa.",
     "Exibir no leitor mangá/novel a variante e idioma da Source real do capítulo; sincronizar o snapshot temporário dessa Source com progresso/ações locais sem contaminar o inventário principal.",
     "Carregar páginas, page count e retomada por chapterId/sourceId do snapshot source-scoped do leitor, sem consultar o inventário ativo para capítulos de outra Source.",
-    "Resolver ações de página/bookmark pelo registro source-scoped do capítulo e preservar a página de retomada em Home/Recentes/Histórico."
+    "Resolver ações de página/bookmark pelo registro source-scoped do capítulo e preservar a página de retomada em Home/Recentes/Histórico.",
+    "Abrir bookmarks do leitor e da ficha pelo chapterId/page persistidos, permitindo resolver a Source exata sem depender do inventário ativo.",
+    "Quando pageCount não está disponível até a consulta das páginas, restaurar a página por fração de progresso e contagem real de URLs; preservar prioridade de jumpTo e resumePoint exato."
   ],
   "blockingConditions": [
     "Concluir auditoria da semântica de idioma ALL/EN/PT-BR com o comportamento real das extensões.",
@@ -43,7 +45,9 @@
     "Concluir checklist de regressão no runtime Windows com os SHAs já validados e os fluxos reais de leitura, retomada, progresso e offline.",
     "Receber aceite explícito do usuário para o Lote 1.",
     "Validar end-to-end no Windows a leitura manga com duas Sources, falha da Source original sem redirecionamento, retomada pela Home/Recentes e leitura local baixada.",
-    "Confirmar no runtime Windows que page loading, page count, retomada e ações de página/bookmark permanecem na Source exata do capítulo mesmo quando ela não é a Source ativa da ficha."
+    "Confirmar no runtime Windows que page loading, page count, retomada e ações de página/bookmark permanecem na Source exata do capítulo mesmo quando ela não é a Source ativa da ficha.",
+    "Confirmar no Windows bookmarks de capítulo em Source alternativa abertos tanto pelo leitor quanto pela ficha, mantendo capítulo, Source e página exatos.",
+    "Confirmar retomada de capítulo online cuja Source não fornece pageCount antes do fetch; a fração de progresso deve usar o total real de URLs sem sobrepor jumpTo/resumePoint exato."
   ],
   "nonReleaseValidationBuilds": [
     {
