@@ -13,8 +13,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: tsunagu-next-validation-${{ github.ref }}
-  cancel-in-progress: true
+  # Validation runs pin the remote Tsunagu branch HEAD when they start. Give each
+  # Moku push its own group so a cancelled/stale runner cannot block the latest SHA.
+  group: tsunagu-next-validation-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   validate:
