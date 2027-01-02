@@ -73,7 +73,7 @@
     onSortDirChange:         (v: ChapterSortDir) => void
     onJumpToChapter:         (id: string) => void
     mediaId:                 string
-    onOpenBookmark:          (chapter: Chapter, page: number) => void
+    onOpenBookmark:          (chapterId: string, page: number) => void
     isLocal?:                boolean
   }
 
@@ -205,7 +205,7 @@
         </button>
         {#if bmOpen}
           <div class="bm-popover">
-            <BookmarkList {mediaId} onOpen={(ch, page) => { bmOpen = false; onOpenBookmark(ch, page) }} />
+            <BookmarkList {mediaId} onOpen={(chapterId, page) => { bmOpen = false; onOpenBookmark(chapterId, page) }} />
           </div>
         {/if}
       </div>

@@ -473,7 +473,11 @@
         onOpenFolder={openFolderFresh}
         onJumpToChapter={(id) => chapterListRef?.scrollToChapter(id)}
         mediaId={mediaId ?? ""}
-        onOpenBookmark={(ch, page) => { if (!manga) return; readerState.jumpTo = { chapterId: ch.id, page }; seriesState.openReaderForChapter(ch, manga) }}
+         onOpenBookmark={(chapterId, page) => {
+           if (!manga) return
+           readerState.jumpTo = { chapterId, page }
+           goto(`/media/${encodeURIComponent(manga.id)}/${encodeURIComponent(chapterId)}`)
+         }}
       />
 
       {#if shownChapters.length === 0 && sortedChapters.length > 0}
