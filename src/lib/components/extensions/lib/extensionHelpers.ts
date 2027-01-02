@@ -1,6 +1,6 @@
 import type { Extension } from "#lib/server-adapters/types.ts";
 
-import { canonicalLang, sameLang, LANG_ALL } from "#lib/core/lang.ts";
+import { choosePrimaryExtensionVariant } from "#lib/core/extensionVariant.ts";
 import { t } from "#lib/i18n/index.svelte.ts";
 
 export type Filter = "installed" | "available" | "updates" | "all";
@@ -27,6 +27,7 @@ export interface ExtensionGroup {
 export function groupExtensions(
   extensions: Extension[],
   preferredLang: string | undefined,
+  selectedLang: string | null = null,
 ): ExtensionGroup[] {
   const map = new Map<string, Extension[]>();
   for (const ext of extensions) {
@@ -34,13 +35,10 @@ export function groupExtensions(
     if (!map.has(key)) map.set(key, []);
     map.get(key)!.push(ext);
   }
-  const pref = canonicalLang(preferredLang);
   return Array.from(map.values()).map((all) => {
-    const primary =
-      (pref !== LANG_ALL ? all.find((v) => sameLang(v.lang, pref)) : undefined) ??
-      all.find((v) => sameLang(v.lang, LANG_ALL)) ??
-      all.find((v) => sameLang(v.lang, "en")) ??
-      all[0];
+    // An explicit language filter must control the row's actual Source/package.
+    // The legacy preferred language is only a default when the filter is All.
+    const primary = choosePrimaryExtensionVariant(all, selectedLang, preferredLang);
     return { base: baseName(primary.name), primary, variants: all.filter((v) => v.packageName !== primary.packageName) };
   });
 }

@@ -12,7 +12,7 @@
   import { matchesFilter, groupExtensions, validateUrl, type Filter, type Panel } from "#lib/components/extensions/lib/extensionHelpers.ts";
   import { libraryCountByPkg, toLibraryManga } from "#lib/components/extensions/lib/extensionLibrary.ts";
   import { LOCAL_SOURCE_ID } from "#lib/types/extension.ts";
-  import { LANG_ALL } from "#lib/core/lang.ts";
+  import { LANG_ALL, sameLang } from "#lib/core/lang.ts";
   import { t } from "#lib/i18n/index.svelte.ts";
   import ExtensionFilters       from "#lib/components/extensions/ExtensionFilters.svelte";
   import ExtensionCard          from "#lib/components/extensions/ExtensionCard.svelte";
@@ -339,7 +339,7 @@
     (searchKey === "" || "localsource".includes(searchKey))
   );
 
-  const allGroups = $derived(groupExtensions(extensions, settingsState.settings.preferredExtensionLang));
+  const allGroups = $derived(groupExtensions(extensions, settingsState.settings.preferredExtensionLang, langFilter));
 
   const groups = $derived(allGroups.filter(({ primary, variants }) => {
     const all = [primary, ...variants];
@@ -347,7 +347,7 @@
     const matchesSearch = serverTab || searchKey === "" || all.some((e) =>
       fold(e.name).includes(searchKey) || fold(e.lang) === searchKey || fold(e.packageName).includes(searchKey));
     const matchesTab    = all.some((e) => matchesFilter(e, filter));
-    const matchesLang   = langFilter === null || all.some((e) => e.lang === langFilter);
+    const matchesLang   = langFilter === null || all.some((e) => sameLang(e.lang, langFilter));
     const matchesType   = contentTypeFilter === "all" || all.some((e) => e.contentType === contentTypeFilter);
     const matchesCheck  = !onlyProblems || all.some((e) => sourceChecks.checks[e.id]?.problem);
     return matchesSearch && matchesTab && matchesLang && matchesType && matchesCheck;
