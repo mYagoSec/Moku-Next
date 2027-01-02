@@ -160,3 +160,8 @@ Setup `Moku-Next-Test_0.17.0_x64-setup.exe` foi extraído e SHA-256 recalculado 
 ## Requisito adicionado ao escopo — seleção central de idiomas das extensões (02/01/2027)
 
 A opção solicitada para a aba Extensions está na lista mestra (item 6) e será executada no Lote 3, em conjunto com as configurações nativas por extensão/Source (item 9). O Lote 1 permanece no estado AGUARDANDO TESTE DO USUÁRIO e não será reaberto por esta mudança de escopo. A nova preferência aplica vários idiomas somente a controles nativos que aceitem múltiplos valores; ela não filtra fontes, não afeta ALL, não cria fallback e não altera a identidade/progresso das variantes.
+
+
+## Decisão de produto — variantes de scan do capítulo (02/01/2027)
+
+Consultar [ADR-0002 — Variantes de scan de capítulo são locais à Source selecionada](adr/0002-chapter-scan-variant-scope.md) antes de alterar ficha ou lista de capítulos. Uma variante é um scan/edição do mesmo capítulo oferecido pela mesma extensão/Source que o usuário abriu. Não combinar alternativas de outras Sources, extensões ou repositórios. Mostrar idioma e scanlator/edição quando disponíveis, sem repetir nome de Source/extensão/repositório nas linhas de variantes; agrupar alternativas por idioma para não intercalar línguas. A associação de várias Sources à mesma obra é um recurso separado e não muda esse limite.
