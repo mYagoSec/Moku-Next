@@ -1,7 +1,7 @@
 # Moku + Tsunagu — handoff atual
 
 **Atualizado:** 02/01/2027  
-**Estado atual:** **Lote 1.5 — CORREÇÕES NECESSÁRIAS**. O Lote 1 não foi aceito e o Lote 2 continua bloqueado. O Setup `L1-v1.0.0` foi retirado: o Tauri tinha bundle ID próprio, mas o backend ainda usava `%APPDATA%\Tsunagu`, compartilhando o perfil normal. A correção foi commitada em Moku `af193b49a4bfad332a26427f6d50cb4a1f758624`; Moku Desktop Validation e Windows Rust Validation passaram nesse SHA. A execução Setup `53280665954` pertence ao gatilho automático antigo, não tem release ID e não é entrega. Próximo candidato: `L1-v1.0.1` (versão técnica pretendida `0.17.1`), status PLANNED e bloqueado até concluir o ciclo.
+**Estado atual:** **Lote 1.5 — CORREÇÕES NECESSÁRIAS**. O Lote 1 não foi aceito e o Lote 2 continua bloqueado. O Setup `L1-v1.0.0` foi retirado: o Tauri tinha bundle ID próprio, mas o backend ainda usava `%APPDATA%\Tsunagu`, compartilhando o perfil normal. A correção foi commitada em Moku `af193b49a4bfad332a26427f6d50cb4a1f758624`; Moku Desktop Validation e Windows Rust Validation passaram nesse SHA. A regressão de agrupamento/escopo de variantes foi corrigida em `9e1b7fbaa8db6fbd6fc38f2ecbd3352620275288`, com fixture ajustado em `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc`; Desktop/Rust passaram no SHA `7cccd9df1b1691e3eacfe35670cb86a7a55da1f4` e novamente no HEAD documental `fa476e9d7d50bc0545e15e0de34815e0c2783c16` (runs `53288750186`/`53288750221`). A execução Setup `53280665954` pertence ao gatilho automático antigo, não tem release ID e não é entrega. Próximo candidato: `L1-v1.0.1` (versão técnica pretendida `0.17.1`), status PLANNED e bloqueado até concluir o ciclo.
 
 ## Base fixa
 
