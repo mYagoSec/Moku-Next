@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "product": "Moku Next",
+  "channel": "windows-x64-test",
+  "releaseId": "L1-v1.0.1",
+  "lotNumber": 1,
+  "lotName": "Lote 1",
+  "releaseVersion": "1.0.1",
+  "displayLabel": "Moku Next · Lote 1 · v1.0.1",
+  "applicationVersion": "0.17.1",
+  "status": "planned",
+  "previousReleaseId": "L1-v1.0.0",
+  "previousReleaseStatus": "withdrawn",
+  "previousRelease": {
+    "workflowRunId": 53209540262,
+    "artifactId": 18430680923,
+    "fileName": "Moku-Next-Test_0.17.0_x64-setup.exe",
+    "sha256": "3e2c344e49de80f240b03f19efd8e596fc0467ded9e627a84e4bae9ee0aa5bff",
+    "reasonWithdrawn": "Apesar do bundle identifier próprio, o backend usava %APPDATA%/Tsunagu e compartilhava o perfil normal."
+  },
+  "upgradeIdentity": {
+    "productName": "Moku Next Test",
+    "bundleIdentifier": "io.github.MokuProject.Moku.Next.Test",
+    "installMode": "currentUser",
+    "mustUpgradeExistingInstallation": true,
+    "mustNotCreatePerLotOrPerBuildProfile": true
+  },
+  "changes": [
+    "Corrigir o diretório de dados do Tsunagu para ficar dentro do diretório específico do Moku Next Test.",
+    "Registrar no log o identificador do produto e os caminhos reais do backend.",
+    "Revalidar identidade de idioma e Source antes de avançar.",
+    "Adiar a importação do backup pessoal Suwayomi até o início do Lote 2 após aceite do Lote 1."
+  ],
+  "blockingConditions": [
+    "Concluir auditoria da semântica de idioma ALL/EN/PT-BR com o comportamento real das extensões.",
+    "Confirmar isolamento do backend no Windows e caminho fora de %APPDATA%/Tsunagu.",
+    "Revalidar o reuso imediato da capa sem cache ou preloader.",
+    "Concluir CI integrada nos SHAs exatos e checklist de regressão do Lote 1.",
+    "Receber aceite explícito do usuário para o Lote 1."
+  ]
+}

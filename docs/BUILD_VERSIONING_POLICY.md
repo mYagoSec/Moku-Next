@@ -1,82 +1,94 @@
-# Política de versionamento e identificação dos builds Moku Test
+# Política de versionamento e identificação de builds — Moku Next
 
-**Aplicação:** todos os instaladores Windows Setup entregues pelo fork `mYagoSec/Moku`.  
-**Data de adoção:** 30/12/2026.  
-**Regra obrigatória:** nenhum Setup novo pode reutilizar o número de versão de um Setup anterior.
+**Escopo:** repositórios `mYagoSec/Moku-Next` e `mYagoSec/Tsunagu-Next`, branch `work/windows-desktop`.  
+**Data de adoção:** 02/01/2027.  
+**Regra:** cada Setup entregue precisa de um ID humano único por lote e uma versão técnica monotônica para atualizar a instalação anterior.
 
-## 1. A versão identifica o instalador, não apenas o código
+## 1. Dois níveis de versão
 
-Cada Setup gerado para teste deve receber uma versão SemVer exclusiva (`MAJOR.MINOR.PATCH`). O número identifica aquele build e precisa permitir que o usuário diga com precisão qual instalador está usando.
+1. **Versão humana por lote:** produto + lote + SemVer. Exemplo: `Moku Next — Lote 1 — v1.0.1`, ID `L1-v1.0.1`. É a referência para conversas, testes e comparação.
+2. **Versão técnica do aplicativo:** SemVer global e monotônica, armazenada em Package/Tauri/Cargo/Cargo.lock. Ela nunca reinicia ao trocar de lote e garante que o Setup seguinte seja uma atualização reconhecida da instalação existente.
 
-- Correção, manutenção, ajuste de teste ou rebuild de rollback: incrementar o PATCH.
-- Mudança de conjunto de funcionalidades que justifique uma nova linha: incrementar MINOR conforme SemVer.
-- Mudança incompatível ampla: incrementar MAJOR conforme SemVer.
-- Nunca manter a mesma versão só porque o projeto continua na linha `0.16`.
-- Nunca reconstruir código diferente usando um número já entregue.
-- Recompilar um commit antigo para produzir um novo Setup também exige um número novo. Rollback de código não é rollback do identificador do instalador.
-- A única situação em que a mesma versão pode ser enviada novamente é a redistribuição do mesmo artefato binário, sem recompilação e com o mesmo SHA-256.
+### Regras da versão humana
 
-A versão não afirma que o fork é idêntico ao lançamento oficial de mesmo número. Ela identifica o build deste fork; os SHAs do manifesto provam exatamente o código usado.
+- Primeiro Setup de um lote: `v1.0.0`.
+- Correção do mesmo escopo: PATCH (`1.0.1`, `1.0.2`…).
+- Ampliação funcional compatível: MINOR (`1.1.0`, `1.2.0`…).
+- Mudança incompatível ampla: MAJOR (`2.0.0`…).
+- Cada novo lote inicia sua própria série em `v1.0.0`; portanto, `L1-v1.0.0` e `L2-v1.0.0` não se confundem.
+- Ciclos corretivos como Lote 1.5 são etapas de execução, não parte do nome da release. Cada Setup produzido durante o ciclo incrementa a série do lote corrigido.
 
-## 2. Um único número em todos os lugares visíveis
+### Regras da versão técnica
 
-O mesmo número deve aparecer em:
+- É global, monotônica e nunca reutilizada, mesmo em rollback de código.
+- A nova linha Moku Next parte do baseline técnico 0.17.0; o próximo candidato é 0.17.1. O número é atualizado em todos os arquivos de versão antes da build.
+- O mesmo número só pode ser redistribuído se o binário for exatamente o mesmo e o SHA-256 coincidir.
+- A versão humana do lote e a versão técnica devem aparecer juntas no About e no manifesto.
 
-1. `package.json`;
-2. `src-tauri/tauri.conf.json`;
-3. `src-tauri/Cargo.toml` e `src-tauri/Cargo.lock`, quando aplicável;
-4. versão do aplicativo reportada pelo Tauri e exibida em **Configurações → Sobre → Instalado** (`platformService.getVersion()`);
-5. metadados de versão do instalador/entrada do Windows;
-6. nome do arquivo Setup;
-7. `BUILD-MANIFEST.txt` e registro deste documento.
+## 2. Toda build é atualização do mesmo aplicativo
 
-Formato obrigatório do instalador:
+Todos os lotes e correções devem atualizar a mesma instalação Moku Next Test, não criar produtos/perfis paralelos:
 
-`Moku-Test_<VERSÃO>_x64-setup.exe`
+- `productName`: `Moku Next Test`.
+- `bundle identifier`: `io.github.MokuProject.Moku.Next.Test`.
+- `installMode`: `currentUser`.
+- Não mudar ID ou nome por lote/build.
+- Não criar AppData, banco ou perfil separado por build/lote. O perfil do Tsunagu fica num subdiretório estável dentro do app data dir resolvido pelo Tauri.
+- Nunca usar `%APPDATA%\\Tsunagu` como fallback compartilhado.
+- Não migrar automaticamente dados do perfil antigo compartilhado. Não apagar, limpar ou mover esse perfil.
 
-Exemplo: `Moku-Test_0.16.1_x64-setup.exe`.
+Uma mudança de identidade só pode acontecer com decisão explícita do usuário e plano de migração.
 
-O nome do arquivo sozinho não basta: conferir que a versão dentro do programa e os metadados do instalador são iguais.
+## 3. Identificação dos artefatos
 
-## 3. Processo obrigatório para cada Setup
+Formato do Setup:
 
-Antes de disparar o workflow:
+`Moku-Next-Lote-<N>-v<VERSAO_DO_LOTE>_<VERSAO_TECNICA>_x64-setup.exe`
 
-1. Ler o último registro deste documento e reservar a próxima versão ainda não usada.
-2. Atualizar todos os arquivos de versão necessários no Moku.
-3. Confirmar que o About do aplicativo recebe a versão do binário, sem versão hardcoded divergente.
-4. Compilar e validar Moku e Tsunagu nos SHAs exatos que serão empacotados.
-5. Gerar somente o artefato Setup solicitado; não entregar ZIP portátil, AppImage, MSI ou outros formatos quando o escopo for Setup.
-6. Conferir o manifesto, o nome do Setup, a versão exibida dentro do programa, o SHA-256 e os SHAs dos dois repositórios.
-7. Registrar o artefato nesta tabela antes de entregá-lo.
+Exemplo: `Moku-Next-Lote-1-v1.0.1_0.17.1_x64-setup.exe`.
 
-Se o build falhar antes de produzir um Setup, a versão reservada pode ser reutilizada somente se nenhum artefato com ela tiver sido criado. Se o Setup foi produzido, a versão fica consumida, mesmo que não seja enviado.
+O nome deve constar no GitHub Actions artifact, no manifesto e no registro de releases. Em Configurações → Sobre, exibir `Moku Next · Lote 1 · v1.0.1` e a versão técnica instalada.
 
-## 4. Registro de artefatos
+## 4. Registro e gates obrigatórios
 
-| Data | Versão | Moku (código) | Tsunagu (código) | Workflow | Instalador | SHA-256 | Situação |
-|---|---|---|---|---|---|---|---|
-| 30/12/2026 | 0.16.0 | `dba30c9fc3d7f62d204afa3c9b07ab84e22d6879` | `ddd4ce57ea7a33bd4554c7c9a906f4d381586592` | [52748760005](https://github.com/mYagoSec/Moku/actions/runs/52748760005) | `Moku-Test_0.16.0_x64-setup.exe` | `a6d69dfcd574248b559759fad418bdad08677eae2683f069d924ea73a0150e9f` | Entregue para teste; comportamento manual relatado como regressivo pelo usuário em 30/12/2026. |
-| 31/12/2026 | 0.17.1 | `0aea6bb254629ce4c2cdee75e861f5921fa2deaa` | `296015172b9d55404c51c20244ed03c43e743aa2` | [52897308471](https://github.com/mYagoSec/Moku/actions/runs/52897308471) | `Moku-Test_0.17.1_x64-setup.exe` | `9ea125dcae2c3d8014a763bdd7681016c9e0521473d0f61506ad26c50fe9b831` | Gerado e testado pelo usuário; reprovado funcionalmente em 31/12/2026. Versão consumida; não reutilizar. |
-| 31/12/2026 | 0.17.2 | `ec582d6fda1347aca4c7f9a31cb616e6e88227d7` | `296015172b9d55404c51c20244ed03c43e743aa2` | [52924743080](https://github.com/mYagoSec/Moku/actions/runs/52924743080) | `Moku-Test_0.17.2_x64-setup.exe` | `b0e4f4dc3847c39abdb3bab6753992f5d7a9ea5edb76b788fd6ac816a7f995c3` | Gerado; manifesto/sidecar e checksum recalculado conferem; aguarda validação funcional do usuário. Versão consumida. |
-| 31/12/2026 | 0.17.3 | `2b4887617fafa06d715d9c2603bb64db6d939f99` | `296015172b9d55404c51c20244ed03c43e743aa2` | [52954513964](https://github.com/mYagoSec/Moku/actions/runs/52954513964) | `Moku-Test_0.17.3_x64-setup.exe` | `55e32271932c4ed8ac01837ac4d2e0ead2a7de8f683a6732fcf308565d6ae70e` | Gerado e verificado; entregue para teste manual; aceite funcional ainda pendente. Versão consumida. |
+`BUILD-RELEASE.json` é a fonte de verdade da release reservada. Contém produto, canal, lote, release ID, versão humana, rótulo, versão técnica, estado, release anterior, identidade de atualização, mudanças e bloqueios.
 
-## 5. Próxima numeração
+Estados permitidos: `planned`, `ready`, `built`, `withdrawn`, `tested`, `accepted`, `rejected`.
 
-- A versão `0.17.1` foi gerada, entregue e reprovada funcionalmente; está consumida.
-- A versão `0.17.2` foi gerada em 31/12/2026 e está consumida; aguarda validação funcional do usuário.
-- O Setup 0.17.3 foi gerado em 31/12/2026 e está consumido; não reutilizar `0.17.1`, `0.17.2` ou `0.17.3`. Próximo PATCH: **`0.17.4`**.
-- Mudanças de funcionalidade mais amplas continuam sujeitas às regras SemVer da seção 1.
+- `planned`: reservado e bloqueado; não construir.
+- `ready`: critérios técnicos, código, documentação e CI concluídos; pode acionar workflow manual.
+- `built`: Setup produzido; versões consumidas.
+- `withdrawn`: retirado/invalidado, sem reutilizar versão.
+- `tested`: testado pelo usuário, ainda sem aceite.
+- `accepted`: aceite explícito.
+- `rejected`: reprovado, com motivo registrado.
 
-## 6. Responsabilidade de continuidade
+O workflow é **manual** e exige um release ID igual ao do JSON, status `ready` e igualdade exata de versão em Package, Tauri, Cargo.toml e Cargo.lock. Push de código/documentação não gera Setup.
 
-Toda nova conversa deve ler este documento e conferir o último registro antes de compilar, renomear ou entregar um Setup. O usuário não deve precisar descobrir a versão pelo horário, nome genérico do arquivo, workflow ou memória da conversa. A versão visível no aplicativo, o nome do Setup, o manifesto e o SHA-256 precisam apontar para um único artefato inequívoco.
+Cada `BUILD-MANIFEST.txt` registra release ID, lote, versão humana e técnica, release anterior, changelog, SHAs completos de Moku/Tsunagu, runs de Desktop/Rust/Go/Gradle/Setup, artifact ID, nome/tamanho/SHA-256 e identidade do app que será atualizado. Antes de entregar, conferir o hash do Setup extraído contra sidecar e manifesto, e a versão do About contra o JSON.
 
-## Registro de verificação adicional — Setup 0.17.3
+Uma versão é consumida quando um Setup foi criado, mesmo que não tenha sido enviado. Se o workflow falhar antes de criar um Setup, a reserva pode ser reutilizada. Correção de Setup criado exige versão nova e referência à build anterior.
 
-- Workflow 52954513964 completed/success; artifact id 18326740761.
-- Moku: 2b4887617fafa06d715d9c2603bb64db6d939f99; Desktop 52954520607 640/640; Rust 52954520609 13/13.
-- Tsunagu: 296015172b9d55404c51c20244ed03c43e743aa2; CI 52856369118 success.
-- Setup size: 125083787 bytes. SHA-256 independente: 55e32271932c4ed8ac01837ac4d2e0ead2a7de8f683a6732fcf308565d6ae70e.
-- ZIP size: 124820508 bytes; SHA-256: facc95f57018f097b8bf409f3219a12d7ce520dde9601b4fe64545084007ee29. Conteúdo exatamente Setup, sidecar e manifesto.
-- O artefato foi entregue para avaliação manual; isso não implica aceite funcional. Próximo PATCH: 0.17.4.
+## 5. Histórico Moku Next
+
+| Release | Versão técnica | Workflow / Artifact | Setup | SHA-256 | Estado |
+|---|---:|---|---|---|---|
+| `L1-v1.0.0` | `0.17.0` | run `53209540262`, artifact `18430680923` | `Moku-Next-Test_0.17.0_x64-setup.exe` | `3e2c344e49de80f240b03f19efd8e596fc0467ded9e627a84e4bae9ee0aa5bff` | **WITHDRAWN**: Tsunagu usava `%APPDATA%\\Tsunagu`; o ID do Tauri era separado, mas o perfil não. Não usar para novo teste. |
+| `L1-v1.0.1` | `0.17.1` | Ainda não construído | Nome será gerado pelo workflow | — | **PLANNED**: candidato do ciclo 1.5; build bloqueada até encerrar pendências e aceitar Lote 1. |
+
+O run Setup `53280665954` é execução automática antiga disparada por push, sem release ID. Não é release versionada nem artefato elegível para entrega.
+
+## 6. Histórico legado — Moku Test antigo
+
+A série abaixo pertence ao repositório/projeto anterior `FujiKrieg/Moku`; é apenas referência histórica e não se mistura à nova numeração Moku Next.
+
+| Data | Versão legada | Workflow | Setup | SHA-256 | Situação |
+|---|---|---|---|---|---|
+| 30/12/2026 | 0.16.0 | 52748760005 | `Moku-Test_0.16.0_x64-setup.exe` | `a6d69dfcd574248b559759fad418bdad08677eae2683f069d924ea73a0150e9f` | Entregue; comportamento relatado como regressivo. |
+| 31/12/2026 | 0.17.1 | 52897308471 | `Moku-Test_0.17.1_x64-setup.exe` | `9ea125dcae2c3d8014a763bdd7681016c9e0521473d0f61506ad26c50fe9b831` | Testada e reprovada; consumida. |
+| 31/12/2026 | 0.17.2 | 52924743080 | `Moku-Test_0.17.2_x64-setup.exe` | `b0e4f4dc3847c39abdb3bab6753992f5d7a9ea5edb76b788fd6ac816a7f995c3` | Gerada/verificada; consumida. |
+| 31/12/2026 | 0.17.3 | 52954513964 | `Moku-Test_0.17.3_x64-setup.exe` | `55e32271932c4ed8ac01837ac4d2e0ead2a7de8f683a6732fcf308565d6ae70e` | Gerada/verificada; aceite ainda pendente; consumida. |
+
+## 7. Retomada de qualquer conversa
+
+Antes de build: ler esta política e `BUILD-RELEASE.json`; verificar branch/HEAD/SHAs; reservar as versões humana e técnica; atualizar os quatro arquivos de versão juntos; confirmar identidade/perfil estáveis; passar CI nos SHAs exatos; marcar release `ready`; acionar manualmente pelo release ID; verificar manifesto, About e hash; registrar teste/aceite. O usuário deve conseguir indicar uma release pelo nome e recuperar os SHAs e artefato exatos.

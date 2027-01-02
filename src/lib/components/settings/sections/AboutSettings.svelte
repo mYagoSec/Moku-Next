@@ -9,6 +9,7 @@
   import { kindList } from '#lib/components/settings/lib/metadataSources.ts'
   import { t } from '#lib/i18n/index.svelte.ts'
   import { PROJECT_LINKS } from '#lib/core/projectLinks.ts'
+  import { BUILD_RELEASE_LABEL } from '#lib/core/buildInfo.ts'
   import { formatBytes, shortDate, errorMessage } from '#lib/core/util.ts'
 
   type UpdatePhase = 'idle' | 'downloading' | 'launching' | 'ready' | 'error'
@@ -138,7 +139,10 @@
     <p class="s-section-title">{t('settings.about.versionTitle')}</p>
     <div class="s-section-body">
       <div class="s-row">
-        <div class="s-row-info"><span class="s-label">{t('settings.about.installed')}</span><span class="s-desc">v{appVersion}</span></div>
+        <div class="s-row-info">
+          <span class="s-label">{BUILD_RELEASE_LABEL}</span>
+          <span class="s-desc">{t('settings.about.installed')}: v{appVersion}</span>
+        </div>
         {#if supportsUpdates}
           <button class="s-btn" onclick={() => { releasesError = null; loadReleases() }} disabled={releasesLoading}>
             {releasesLoading ? t('common.loading') : t('common.refresh')}

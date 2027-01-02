@@ -1,50 +1,93 @@
-name: Windows Test Installer
-# This workflow builds only an isolated Windows x64 Moku Next Test Setup from exact branch commits.
-# It waits for successful frontend, native Windows Rust, backend Go and sandbox Gradle CI before packaging.
-# The test-specific Tauri config uses a distinct app identifier and no-op NSIS hooks; it does not kill normal Moku/Tsunagu processes or edit Windows Firewall.
+name: Moku Next Release Setup (Windows x64)
+# A Setup is a versioned release, not a side effect of every code push.
+# Every release upgrades the same Moku Next Test installation and app-specific profile.
 
 on:
-  # Build after runtime/source/build-configuration changes or an explicit manual request.
-  # Documentation-only commits do not rebuild a large Setup; workflow changes can be
-  # validated with workflow_dispatch. Exact-SHA gates still precede every upload.
-  push:
-    branches:
-      - work/windows-desktop
-    paths:
-      - src/lib/components/browse/SourceTab.svelte
-      - src/lib/core/sourceLanguageScope.ts
-      - src/lib/core/sourceLanguageScope.test.ts
-      - src/lib/components/series/SeriesDetail.svelte
-      - src/lib/components/series/SeriesHeader.svelte
-      - src/lib/components/series/ChapterList.svelte
-      - src/lib/components/media/manga/ReaderControls.svelte
-      - src/lib/components/media/shared/MediaChrome.svelte
-      - src/lib/components/media/novel/NovelReader.svelte
-      - src/lib/core/manga.ts
-      - src/lib/core/sourceIdentity.ts
-      - src/lib/core/sourceIdentity.test.ts
-      - src/lib/types/manga.ts
-      - src/lib/core/seriesRouteCache.ts
-      - src/lib/core/seriesRouteCache.test.ts
-      - src/lib/components/settings/sections/GeneralSettings.svelte
-      - src/lib/components/settings/sections/BackupSection.svelte
-      - src/lib/server-adapters/types.ts
-      - src/lib/types/settings.ts
-      - src-tauri/**
-      - package.json
-      - pnpm-lock.yaml
   workflow_dispatch:
+    inputs:
+      release_id:
+        description: "Exact release ID from BUILD-RELEASE.json (for example L1-v1.0.1)"
+        required: true
+        type: string
 
 permissions:
   actions: read
   contents: read
 
 concurrency:
-  group: moku-next-windows-test-v2-${{ github.ref }}
-  cancel-in-progress: true
+  group: moku-next-release-${{ inputs.release_id }}
+  cancel-in-progress: false
 
 jobs:
+  validate-release:
+    name: Validate reserved lot release metadata
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      release_id: ${{ steps.release.outputs.release_id }}
+      display_label: ${{ steps.release.outputs.display_label }}
+      lot_number: ${{ steps.release.outputs.lot_number }}
+      release_version: ${{ steps.release.outputs.release_version }}
+      app_version: ${{ steps.release.outputs.app_version }}
+    steps:
+      - name: Checkout the requested source revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Validate release ID, readiness, versions and upgrade identity
+        id: release
+        env:
+          REQUESTED_RELEASE_ID: ${{ inputs.release_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, re, tomllib
+          from pathlib import Path
+
+          meta = json.loads(Path("BUILD-RELEASE.json").read_text(encoding="utf-8"))
+          if meta.get("status") != "ready":
+              raise SystemExit(f"Release {meta.get('releaseId')} is {meta.get('status')!r}; status must be 'ready'.")
+          if meta.get("releaseId") != os.environ["REQUESTED_RELEASE_ID"]:
+              raise SystemExit("workflow_dispatch release_id does not match BUILD-RELEASE.json.")
+          if not re.fullmatch(r"L[1-9][0-9]*-v[0-9]+\\.[0-9]+\\.[0-9]+", meta.get("releaseId", "")):
+              raise SystemExit("Invalid release ID format.")
+          if meta.get("displayLabel") != f"{meta.get('product')} · {meta.get('lotName')} · v{meta.get('releaseVersion')}":
+              raise SystemExit("Human release label does not match product/lot/version.")
+          app_version = meta.get("applicationVersion", "")
+          if not re.fullmatch(r"[0-9]+\\.[0-9]+\\.[0-9]+", app_version):
+              raise SystemExit("Invalid applicationVersion.")
+          package = json.loads(Path("package.json").read_text(encoding="utf-8"))
+          tauri = json.loads(Path("src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
+          test_config = json.loads(Path("src-tauri/tauri.windows.test.conf.json").read_text(encoding="utf-8"))
+          cargo = tomllib.loads(Path("src-tauri/Cargo.toml").read_text(encoding="utf-8"))
+          lock = tomllib.loads(Path("src-tauri/Cargo.lock").read_text(encoding="utf-8"))
+          lock_package = next((p for p in lock.get("package", []) if p.get("name") == "moku"), None)
+          if package.get("version") != app_version or tauri.get("version") != app_version:
+              raise SystemExit("package.json and Tauri versions must both match applicationVersion.")
+          if cargo.get("package", {}).get("version") != app_version or not lock_package or lock_package.get("version") != app_version:
+              raise SystemExit("Cargo.toml and the moku package in Cargo.lock must match applicationVersion.")
+          expected_id = "io.github.MokuProject.Moku.Next.Test"
+          if test_config.get("identifier") != expected_id or test_config.get("productName") != "Moku Next Test":
+              raise SystemExit("Test bundle identity changed; releases must upgrade the same Moku Next Test app.")
+          if test_config.get("bundle", {}).get("windows", {}).get("nsis", {}).get("installMode") != "currentUser":
+              raise SystemExit("The installer must retain installMode=currentUser.")
+          if not meta.get("previousReleaseId"):
+              raise SystemExit("previousReleaseId is required for traceability.")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as f:
+              f.write(f"release_id={meta['releaseId']}\\n")
+              f.write(f"display_label={meta['displayLabel']}\\n")
+              f.write(f"lot_number={meta['lotNumber']}\\n")
+              f.write(f"release_version={meta['releaseVersion']}\\n")
+              f.write(f"app_version={app_version}\\n")
+          print(f"Release metadata ready: {meta['displayLabel']} (app {app_version}).")
+          PY
+
   validate-tsunagu:
+    needs: [validate-release]
     name: Validate pinned Tsunagu backend on Linux
     runs-on: ubuntu-latest
     permissions:
@@ -117,12 +160,13 @@ jobs:
           '
 
   build:
-    needs: validate-tsunagu
-    name: Build isolated Moku Next Test installer
+    needs: [validate-release, validate-tsunagu]
+    name: Build versioned Moku Next release Setup
     runs-on: windows-latest
     timeout-minutes: 90
     env:
       MOKU_NEXT_TEST_BUILD: "1"
+      VITE_MOKU_RELEASE_LABEL: ${{ needs.validate-release.outputs.display_label }}
     steps:
       - name: Checkout the exact Moku fork revision
         uses: actions/checkout@v4
@@ -376,15 +420,32 @@ jobs:
             throw "Expected exactly one NSIS installer; found $($installers.Count)."
           }
 
+          $release = Get-Content -LiteralPath "BUILD-RELEASE.json" -Raw | ConvertFrom-Json
+          if ($release.status -ne "ready" -or $release.releaseId -ne "${{ inputs.release_id }}") {
+            throw "Release metadata changed or is not ready at packaging time."
+          }
           $version = node -p "require('./package.json').version"
-          if ($LASTEXITCODE -ne 0 -or -not $version) { throw "Could not read the Moku version." }
-          $name = "Moku-Next-Test_" + $version + "_x64-setup.exe"
+          if ($LASTEXITCODE -ne 0 -or -not $version) { throw "Could not read the Moku technical version." }
+          if ($version -ne $release.applicationVersion) { throw "Installer version does not match BUILD-RELEASE.json." }
+          $name = "Moku-Next-Lote-" + $release.lotNumber + "-v" + $release.releaseVersion + "_" + $version + "_x64-setup.exe"
           New-Item -ItemType Directory -Force -Path "artifacts" | Out-Null
           Copy-Item $installers[0].FullName (Join-Path "artifacts" $name) -Force
 
           $hash = (Get-FileHash (Join-Path "artifacts" $name) -Algorithm SHA256).Hash.ToLowerInvariant()
           Set-Content -Path (Join-Path "artifacts" ($name + ".sha256")) -Value "$hash  $name" -Encoding ascii
           @(
+            "Release: $($release.displayLabel)"
+            "Release ID: $($release.releaseId)"
+            "Lot number: $($release.lotNumber)"
+            "Lot release version: $($release.releaseVersion)"
+            "Application technical version: $version"
+            "Release status at build: built (pending user test/acceptance)"
+            "Previous release ID: $($release.previousReleaseId)"
+            "Changelog: $($release.changes -join ' | ')"
+            "Upgrade product name: $($release.upgradeIdentity.productName)"
+            "Upgrade bundle identifier: $($release.upgradeIdentity.bundleIdentifier)"
+            "Upgrade install mode: $($release.upgradeIdentity.installMode)"
+            "Upgrade policy: same installed Moku Next Test product/profile; no per-lot profile"
             "Moku commit: ${{ github.sha }}"
             "Moku Desktop CI run: ${{ steps.moku_ci.outputs.desktop_run_id }}"
             "Moku Rust CI run: ${{ steps.moku_ci.outputs.rust_run_id }}"
@@ -442,7 +503,7 @@ jobs:
       - name: Upload test installer
         uses: actions/upload-artifact@v4
         with:
-          name: Moku-Next-Test-Windows-x64-${{ github.sha }}
+          name: Moku-Next-${{ needs.validate-release.outputs.release_id }}-Windows-x64-${{ github.sha }}
           path: |
             artifacts/*.exe
             artifacts/*.sha256
