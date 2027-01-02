@@ -1216,3 +1216,38 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Ainda pendentes: instalação e boot, backend/runtime, Source PT-BR/EN/ALL, ficha/capítulos/versões/leitores, progresso/retomada, preview/cancel/confirm .tachibk e round-trip com cópia descartável de backup real no perfil Moku Next Test.
 - Não importar no perfil Moku normal nem abrir/alterar o backup Suwayomi original. Nenhuma instalação real, AppData normal, banco real ou backup real foi tocado nesta sessão.
 - Não avançar ao Lote 2 até review e aceite explícito. Corrigir no mesmo lote e gerar novo Setup consolidado somente se o review apontar falhas.
+
+
+### DOC-2027-01-02-023 — Seleção central de idiomas nas configurações de extensões (02/01/2027)
+
+**Solicitação confirmada pelo usuário**
+
+- O usuário deseja uma opção na aba Extensions para selecionar vários idiomas de conteúdo (por exemplo, português brasileiro e inglês) e aplicar automaticamente a seleção às configurações nativas de idioma de todas as extensões/Sources que ofereçam controles compatíveis.
+- O requisito já aparecia na lista mestra como item 6 e na especificação funcional, mas havia divergência: a roadmap o associava ao Lote 1, enquanto uma clarificação anterior removeu o antigo seletor global de Source language e o handoff passou a dizer que não existiria preferência global.
+- A nova clarificação separa os conceitos: o antigo seletor/fallback global não deve controlar navegação nem ocultar variantes; a nova configuração é um mecanismo de aplicação em massa de valores a controles nativos de idioma das extensões.
+
+**Contrato funcional registrado**
+
+- A opção fica na aba Extensions e permite selecionar vários idiomas, incluindo PT-BR e EN e outros que sejam realmente oferecidos.
+- Aplicar a seleção somente a configurações nativas capazes de aceitar múltiplos valores (multi-select ou toggles independentes), em todas as extensões/Sources instaladas compatíveis; reconhecer códigos/valores conforme o schema real de cada extensão.
+- Não inventar parâmetros. Controles single-select, ausentes ou incompatíveis não devem ser forçados nem sobrescritos silenciosamente; informar a limitação.
+- Não alterar credenciais, opções não relacionadas a idioma, identidade da Source, progresso ou retomada. Não filtrar/ocultar variantes, não mudar Source ID e não restringir Language=ALL.
+- Reaplicar/reconciliar a preferência quando extensões compatíveis forem instaladas ou atualizadas, mantendo persistência após reiniciar.
+
+**Planejamento e estado**
+
+- O requisito é item 6 da lista mestra, executado junto das configurações nativas por extensão/Source do item 9 no **Lote 3**. O mapeamento dos lotes foi corrigido para remover item 6 do Lote 1 e alocá-lo ao Lote 3.
+- O Lote 1 não foi reaberto: permanece **AGUARDANDO TESTE DO USUÁRIO**. O Setup Windows x64 já entregue não contém essa opção.
+- Esta entrada é documental; nenhum código, build, Setup, banco, AppData ou backup foi alterado nesta atualização.
+
+**Documentos atualizados**
+
+- docs/USER_APPROVED_COMPLETE_FEATURE_LIST.md
+- docs/USER_APPROVED_FUNCTIONAL_SPECIFICATION.md
+- docs/MOKU_TSUNAGU_BATCH_ROADMAP.md
+- CURRENT_HANDOFF.md
+- PROJECT_READINESS_MATRIX.md
+- docs/PROJECT_EXECUTION_PLAN.md
+- docs/MASTER_CONTINUITY_PROMPT_MOKU_TSUNAGU.md
+- DOCUMENTATION_INDEX.md
+
