@@ -40,19 +40,20 @@ Regras explícitas:
 
 **Ponto para inspeção de código antes do port:** distinguir o rótulo/filtro agregado ALL de uma variante técnica de Source que eventualmente venha do APK com metadados 'all' ou desconhecidos. Preservar Source IDs reais e não converter uma variante em EN nem o inverso por conveniência.
 
-### 2.3 Capítulos com versões alternativas
+### 2.3 Capítulos com variantes de scan dentro da própria Source
 
-- O usuário aprovou o agrupamento de versões do mesmo capítulo lógico.
+- O usuário aprovou o agrupamento de variantes do mesmo capítulo lógico, oferecidas pelo próprio site dentro da extensão/Source que já está aberta.
 - A linha do capítulo mostra que existem outras versões e a quantidade disponível; uma seta/ação expande as alternativas.
-- A escolha de uma versão deve abrir exatamente a fonte/idioma daquela versão.
-- O usuário quer que cada alternativa exiba claramente o idioma e a origem. No teste, ele sentiu falta de ver o idioma na linha/versão do capítulo.
+- As alternativas são somente scans/edições da mesma Source selecionada. Não se deve buscar, agregar ou mostrar versões provenientes de outras extensões, repositórios ou Sources associadas à obra.
+- A escolha abre exatamente o scan selecionado dentro da mesma Source.
+- Cada alternativa deve exibir o idioma efetivo e, quando disponível, o scanlator/grupo/edição. Não repetir o nome da Source, extensão ou repositório em cada alternativa.
 
 ### 2.4 Identificação visual de fonte e idioma
 
 O usuário gostou da distinção funcional, mas apontou que a identificação ainda fica incompleta:
 - Na página da obra, o nome da extensão aparece sem o idioma junto. Quer que apareça algo inequívoco como “XComic · PT-BR” ou “XComic · EN”.
-- Na lista/página de capítulos, quer ver o idioma da versão do capítulo, não apenas a data ou o nome da extensão.
-- A indicação precisa acompanhar a variante efetivamente ativa, não apenas a preferência global.
+- Na lista/página de capítulos, quer ver o idioma efetivo do scan e, quando fornecido, o scanlator/grupo/edição; não apenas a data.
+- Como a navegação já está dentro da extensão/Source escolhida, não repetir o nome da extensão, Source ou repositório em cada variante.
 
 ### 2.5 Extensões instaladas e navegação por Source
 
@@ -110,7 +111,7 @@ Estudar e portar seletivamente, na ordem apropriada e com adaptação à arquite
 
 1. Semântica de identidade e estado de Biblioteca independente por variante de idioma, pois o usuário confirmou que o upstream separa a mesma obra por idioma na Biblioteca.
 2. Preferências globais ordenadas de idioma e filtro Language por Source, com EN explícito e ALL realmente agregado.
-3. Agrupamento/expansão de versões alternativas de capítulos, com idioma/origem visíveis e abertura da versão exata.
+3. Agrupamento/expansão dos scans alternativos do mesmo capítulo dentro da mesma extensão/Source, com idioma e scanlator/edição visíveis, agrupados por idioma, sem agregar outras Sources.
 4. Descoberta/navegação automática das extensões instaladas que possuem obras e menu de contexto por botão direito.
 5. Melhorias da Biblioteca: capas prontas para scroll, cache/dimensionamento e ambiência/descrição já apreciadas.
 6. Reuso imediato da capa cacheada na abertura da página de detalhes.
@@ -132,12 +133,13 @@ Não portar por associação automática ao release:
 - Preferências globais aceitam uma lista ordenada de idiomas.
 - Language=ALL agrega as variantes permitidas e respeita a ordem global; Language=PT-BR e Language=EN retornam somente a variante escolhida.
 - EN não fica escondido sob ALL e ALL não se transforma silenciosamente em EN.
-- A página da obra e cada versão de capítulo mostram idioma e origem efetivos.
+- A página da obra identifica a extensão/Source selecionada no contexto da obra. Cada variante de capítulo mostra idioma efetivo e, quando disponível, scanlator/grupo/edição; não repete Source/extensão/repositório.
 
 ### Capítulos
-- Capítulos equivalentes de idiomas diferentes são agrupados sem perder suas identidades individuais.
-- O expansor mostra a quantidade correta e as versões disponíveis.
-- Abrir uma versão carrega os capítulos e páginas da variante escolhida.
+- Variantes de scan do mesmo capítulo lógico, oferecidas pela mesma extensão/Source selecionada, são agrupadas sem perder suas identidades individuais.
+- O expansor mostra a quantidade correta e as versões disponíveis; na visão ALL, variantes do mesmo idioma ficam juntas e não se intercalam com outras línguas.
+- Os filtros PT-BR e EN mantêm somente as variantes daquele idioma, sem remover as alternativas de scan existentes dentro dele.
+- Abrir uma versão carrega exatamente o scan escolhido dentro da Source atual; não consulta outra extensão/Source.
 - Progresso, retomada e status de conclusão permanecem coerentes com a política de identidade escolhida; não misturar variantes por acidente.
 
 ### Biblioteca e desempenho
