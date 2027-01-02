@@ -327,3 +327,28 @@ O locale inglês do painel traz o hint “Switch on the languages you want to br
 - Moku código: commit inicial `9e1b7fbaa8db6fbd6fc38f2ecbd3352620275288`; CI Desktop run `53288200645` falhou no passo de diagnóstico por cinco propriedades duplicadas no fixture de teste (não em código de produção). O fixture foi corrigido por commit `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc`; nova validação no SHA atual ainda pendente no momento deste registro.
 - Tsunagu permaneceu sem alterações no SHA `42247c388b6f1007a274da41b9c86417cf6cf86d`. Nenhum dado, perfil, migration, backup ou integração de provedores de metadados foi tocado. AniList/MAL/MangaBaka permanecem intactos.
 - Limitações/gates ainda abertos: runtime Windows deve confirmar o perfil Tsunagu isolado fora de `%APPDATA%\\Tsunagu`; o relato “sem selecionar idioma as extensões não aparecem” precisa ser reproduzido no controle/tela exatos; capa imediata e regressão completa do importador seguem a matriz de aceite. Não criar Setup enquanto esses gates não fecharem.
+
+
+## DOC-2027-01-02-030 — Fechamento de CI e auditorias de cache/importação (02/01/2027)
+
+### CI Moku — SHA exato
+- Moku Desktop Validation run `53288414256`: **success** no SHA `7cccd9df1b1691e3eacfe35670cb86a7a55da1f4`. Passaram `pnpm check` (diagnósticos Svelte/TypeScript), validação de traduções, suite `pnpm test` e build estático de produção.
+- Windows Rust Validation run `53288414224`: **success** no mesmo SHA. O job Windows Tauri library tests concluiu com sucesso.
+- O SHA inclui o código `9e1b7fbaa8db6fbd6fc38f2ecbd3352620275288` e a correção de fixture `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc`. A falha intermediária de Desktop run `53288200645` foi corrigida; o fixture agora separa campos obrigatórios antes de espalhar propriedades opcionais.
+- Estes workflows validam o código de frontend/Tauri. Eles não representam o runtime Windows do diretório real do backend Tsunagu nem o aceite manual do Lote 1.
+
+### Reuso imediato da capa — auditoria de código/testes
+- `findCachedMangaForSeriesRoute()` em `src/lib/core/seriesRouteCache.ts` só reutiliza a linha com o mesmo media ID; em rota com Source também exige igualdade exata de `extensionId` e `sourceEntryId`. Quatro testes em `seriesRouteCache.test.ts` cobrem correspondência exata, recusa de variante diferente, recusa de inferência por título/extension e rota sem Source por ID exato.
+- `SeriesDetail.svelte` coloca a linha cacheada em `seriesState.activeManga`; `SeriesHeader.svelte` usa o thumbnail ativo como fallback até `manga` detalhado chegar. `Thumbnail.svelte` conserva carregamento de imagem cacheada, sem mecanismo novo de preload/cache. O caminho de código é coerente com o comportamento aprovado; a verificação final ainda é visual/manual no Windows, com dados de teste.
+- Comparação antiga: o fork aprovado colocava o snapshot da Biblioteca também em `manga`; a nova base conserva o skeleton de metadados/loading e alimenta a capa via `activeManga`. Não alterar sem evidência de falha observada; manter o gate runtime/manual aberto.
+
+### Importação .tachibk — auditoria estática, sem dados pessoais
+- Tsunagu `import.go` atual agrupa extensões por Source ID em slices, preserva a origem indisponível via `legacy_source_id`, não escolhe entre matches ambíguos, evita duplicatas por `Source ID + URL`, faz lotes transacionais de 25 obras e guarda Source descriptions separadas da descrição compartilhada enriquecida.
+- O código restaura capítulos/Source ID, DateFetch, bookmarks, conclusão, LastPageRead com conversão Mihon 0-based → Moku 1-based, histórico/duração, categorias, data de adição e tracking quando há conta disponível. A suite atual contém 12 testes de importação/preview, incluindo preview sem mutação, source ausente/ambígua, relink seguro, extensão conhecida mas não instalada e variantes multilíngues.
+- `TestImportLocalEntryPreservesProviderEnrichment` verifica que a descrição/provider author e tag enriquecidas permanecem, enquanto a descrição e gênero do backup ficam associados à Source. Nenhum código ou configuração de AniList, MAL, MangaBaka ou demais provedores foi alterado. A análise desta sessão foi leitura de código/testes; não afirma uma execução nova do Go suite no SHA Tsunagu atual.
+- Tsunagu HEAD continua `42247c388b6f1007a274da41b9c86417cf6cf86d`; nenhum workflow Actions aparece para esse branch/SHA na consulta atual. Não houve mudança no backend nesta rodada.
+
+### Estado e próxima ação
+- Lote 1.5 permanece ativo; Lote 1 não aceito e Lote 2 bloqueado. `L1-v1.0.1`/app `0.17.1` continua PLANNED; nenhum Setup foi produzido ou distribuído.
+- Pendências que ainda exigem Windows real/teste manual: confirmar que o backend resolve e grava apenas no diretório app-specific do Moku Next Test e nunca em `%APPDATA%\\Tsunagu`; reproduzir a reclamação “sem selecionar idioma as extensões não aparecem” na tela/controle exatos; testar a ficha/capa a partir de uma entrada da Biblioteca com a mesma identidade; executar fixtures .tachibk em DB temporário e completar a matriz de aceite do Lote 1.
+- Nenhuma instalação, AppData, banco real ou backup pessoal foi aberta, alterada ou apagada. Não iniciar Lote 2 nem criar Setup até fechar os gates e receber o aceite explícito.

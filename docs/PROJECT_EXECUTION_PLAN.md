@@ -2,7 +2,7 @@
 
 **Revisão:** 02/01/2027  
 **Base escolhida:** Moku 0.17.0 + Tsunagu 0.10.0, SHAs fixados abaixo.  
-**Estado geral:** Lote 1.5 — CORREÇÕES NECESSÁRIAS. O Setup anterior `L1-v1.0.0` foi retirado porque Tsunagu compartilhava `%APPDATA%\Tsunagu`; correção de perfil no Moku `af193b49a4bfad332a26427f6d50cb4a1f758624` passou Desktop/Rust CI; o fix de agrupamento/filtro das variantes está em `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc`, com nova CI pendente. Runtime Windows do perfil isolado e reprodução da semântica de idioma ainda precisam ser validados. Lote 2 bloqueado até aceite explícito do Lote 1.
+**Estado geral:** Lote 1.5 — CORREÇÕES NECESSÁRIAS. O Setup anterior `L1-v1.0.0` foi retirado porque Tsunagu compartilhava `%APPDATA%\Tsunagu`; correção de perfil no Moku `af193b49a4bfad332a26427f6d50cb4a1f758624` passou Desktop/Rust CI; o fix de agrupamento/filtro das variantes está em `9e1b7fbaa8db6fbd6fc38f2ecbd3352620275288`, com fixture corrigido em `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc`; Desktop `53288414256` e Windows Rust `53288414224` passaram no SHA documental `7cccd9df1b1691e3eacfe35670cb86a7a55da1f4`. Runtime Windows do perfil isolado e reprodução da semântica de idioma ainda precisam ser validados. Lote 2 bloqueado até aceite explícito do Lote 1.
 
 ## 1. Fonte de verdade
 
@@ -195,3 +195,14 @@ A correção `a1acfe06fdedbddf6e16eeab324603204ea139ca` passou Desktop Validatio
 ## DOC-2027-01-02-029 — Correção de agrupamento e filtro de variantes
 
 A auditoria comparativa com o fork aprovado encontrou duas regressões na tela Extensions: (1) o agrupamento descartava `repositoryId` e misturava extensões homônimas de repositórios diferentes; (2) o filtro concreto escolhia o package primário correto, mas ainda passava irmãos EN/ALL ao cartão expandido. O novo helper `src/lib/core/extensionGrouping.ts` restaura a chave por repositório/tipo/nome-base, filtra os membros do grupo por idioma e fornece uma chave estável para lista/expansão. Testes cobrem isolamento por repositório, PT-BR sem irmãos de outros idiomas e visão All irrestrita. Código Moku `9e1b7fbaa8db6fbd6fc38f2ecbd3352620275288`; run Desktop `53288200645` identificou cinco propriedades duplicadas apenas no fixture do teste; correção do fixture em `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc`; validação posterior pendente. Tsunagu inalterado em `42247c388b6f1007a274da41b9c86417cf6cf86d`. Lote 1.5 permanece ativo; sem Setup.
+
+
+## DOC-2027-01-02-030 — CI e auditorias concluídas nesta sessão
+
+Moku Desktop Validation `53288414256` e Windows Rust Validation `53288414224` concluíram **success** no SHA `7cccd9df1b1691e3eacfe35670cb86a7a55da1f4`. Frontend check/diagnósticos, traduções, testes unitários, build estático e testes Windows Tauri passaram. A falha anterior `53288200645` era fixture de teste com propriedades duplicadas, corrigido em `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc`.
+
+Auditoria da capa: cache da rota reutiliza somente o mesmo media ID e, para Source, também exige `extensionId + sourceEntryId`; quatro testes existem. A ficha entrega a capa via `seriesState.activeManga`/fallback do cabeçalho, sem novo preload; runtime visual ainda pendente.
+
+Auditoria estática do importador atual Tsunagu: 12 testes já existem; código preserva Source indisponível/ambígua, capítulos, DateFetch, bookmarks, progresso, histórico, categorias e tracking. O teste de enriquecimento verifica preservação de metadados do provider, separando-os da descrição da Source. Nenhum provedor foi alterado. Não foi executado novo Go suite nesta sessão e nenhum workflow Actions foi retornado para o HEAD Tsunagu `42247c388b6f1007a274da41b9c86417cf6cf86d`.
+
+Lote 1.5 continua ativo; Setup `L1-v1.0.1` permanece PLANNED. Gates manuais: isolamento real do diretório Tsunagu no Windows, reprodução precisa do filtro/idioma relatado, teste visual da capa e fixtures .tachibk em DB temporário. Sem ações em instalações/AppData/banco/backups reais; sem avanço para Lote 2 e sem Setup nesta etapa.
