@@ -8,7 +8,7 @@
   import MediaViewer     from "#lib/components/media/MediaViewer.svelte";
   import { t }           from "#lib/i18n/index.svelte.ts";
   import { errorMessage } from "#lib/core/util.ts";
-   import { formatSourceLabel } from "#lib/core/sourceIdentity.ts";
+  import { formatSourceLabel } from "#lib/core/sourceIdentity.ts";
 
   const mediaId   = $derived(page.params.mediaId);
   const chapterId = $derived(page.params.chapterId);
@@ -65,8 +65,10 @@
           // Resolve the exact extension variant for the reader label. Extension
           // rows carry the published language; never borrow the active Source's lang.
           let sourceLabel = source.extensionName;
-          if (source.kind === 'extension' && source.extensionId) {
-            const variants = await tsunagu.extensionSources(source.packageName);
+          if (source.kind === 'extension' && source.extensionId && source.available) {
+            // Labels are best-effort metadata; a manifest lookup must never block
+            // reading pages that are already available from this exact Source.
+            const variants = await tsunagu.extensionSources(source.packageName).catch(() => []);
             if (cancelled) return;
             const exactVariant = variants.find(variant => variant.id === source.extensionId);
             sourceLabel = exactVariant
