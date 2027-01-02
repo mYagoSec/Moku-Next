@@ -1,7 +1,7 @@
 # Roteiro de desenvolvimento por lotes — Moku + Tsunagu
 
 **Base escolhida pelo usuário:** Moku 0.17.0 + Tsunagu 0.10.0.  
-**Estado:** Lote 1 não aceito; ciclo Lote 1.5 — CORREÇÕES NECESSÁRIAS. Setup `L1-v1.0.0` retirado por perfil Tsunagu compartilhado. Fix `af193b49a4bfad332a26427f6d50cb4a1f758624` passou Desktop/Rust CI; runtime Windows ainda precisa confirmar o diretório app-specific. Próximo candidato `L1-v1.0.1`/app `0.17.1` permanece PLANNED.  
+**Estado:** Lote 1 não aceito; ciclo Lote 1.5 — CORREÇÕES NECESSÁRIAS. Setup `L1-v1.0.0` retirado por perfil Tsunagu compartilhado. Fix de perfil `af193b49a4bfad332a26427f6d50cb4a1f758624` passou Desktop/Rust CI; fix de seleção primária `a1acfe06fdedbddf6e16eeab324603204ea139ca` passou Desktop/Rust CI. DOC-029 corrige agrupamento por repositório e escopo dos cards por idioma; a primeira CI detectou somente duplicação de propriedades no fixture, corrigida em `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc`; validação posterior pendente. Runtime Windows e fluxo exato ALL/EN/PT-BR ainda precisam de confirmação. Próximo candidato `L1-v1.0.1`/app `0.17.1` permanece PLANNED.  
 **Objetivo:** desenvolver grupos grandes e coerentes, com uma entrega integrada por lote e uma rodada completa de testes do usuário, evitando instalar uma build para cada ajuste pequeno.
 
 ## 1. Direção principal
@@ -540,3 +540,8 @@ A rodada Moku Setup `53204317968` foi acionada após as correções de portabili
 - Correção da variante primária Moku `a1acfe06fdedbddf6e16eeab324603204ea139ca`: Desktop CI `53283148561` e Windows Rust CI `53283148585` concluíram success.
 - Run de Setup antigo `53280665954` concluiu e gerou artifact `18458753842`, mas não tinha release ID e usou `0.17.0`; é build interna não distribuível, não solicitar teste.
 - O próximo candidato versionado segue `L1-v1.0.1`/0.17.1 PLANNED; gates Lote 1.5 continuam ativos.
+
+
+## DOC-2027-01-02-029 — Correção de agrupamento e filtro de variantes
+
+A auditoria comparativa com o fork aprovado encontrou duas regressões na tela Extensions: (1) o agrupamento descartava `repositoryId` e misturava extensões homônimas de repositórios diferentes; (2) o filtro concreto escolhia o package primário correto, mas ainda passava irmãos EN/ALL ao cartão expandido. O novo helper `src/lib/core/extensionGrouping.ts` restaura a chave por repositório/tipo/nome-base, filtra os membros do grupo por idioma e fornece uma chave estável para lista/expansão. Testes cobrem isolamento por repositório, PT-BR sem irmãos de outros idiomas e visão All irrestrita. Código Moku `9e1b7fbaa8db6fbd6fc38f2ecbd3352620275288`; run Desktop `53288200645` identificou cinco propriedades duplicadas apenas no fixture do teste; correção do fixture em `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc`; validação posterior pendente. Tsunagu inalterado em `42247c388b6f1007a274da41b9c86417cf6cf86d`. Lote 1.5 permanece ativo; sem Setup.

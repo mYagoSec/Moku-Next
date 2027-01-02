@@ -2,7 +2,7 @@
 
 **Revisão:** 02/01/2027  
 **Base escolhida:** Moku 0.17.0 + Tsunagu 0.10.0, SHAs fixados abaixo.  
-**Estado geral:** Lote 1.5 — CORREÇÕES NECESSÁRIAS. O Setup anterior `L1-v1.0.0` foi retirado porque Tsunagu compartilhava `%APPDATA%\Tsunagu`; correção no Moku `af193b49a4bfad332a26427f6d50cb4a1f758624` passou Desktop/Rust CI, mas o runtime Windows do perfil isolado precisa ser validado. Lote 2 bloqueado até aceite explícito do Lote 1.
+**Estado geral:** Lote 1.5 — CORREÇÕES NECESSÁRIAS. O Setup anterior `L1-v1.0.0` foi retirado porque Tsunagu compartilhava `%APPDATA%\Tsunagu`; correção de perfil no Moku `af193b49a4bfad332a26427f6d50cb4a1f758624` passou Desktop/Rust CI; o fix de agrupamento/filtro das variantes está em `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc`, com nova CI pendente. Runtime Windows do perfil isolado e reprodução da semântica de idioma ainda precisam ser validados. Lote 2 bloqueado até aceite explícito do Lote 1.
 
 ## 1. Fonte de verdade
 
@@ -190,3 +190,8 @@ A seleção explícita no catálogo deve dirigir também o `primary` do grupo da
 ## DOC-2027-01-02-028 — CI concluída para a correção de Extensions
 
 A correção `a1acfe06fdedbddf6e16eeab324603204ea139ca` passou Desktop Validation `53283148561` e Windows Rust Validation `53283148585`. O run antigo de Setup `53280665954` também concluiu e publicou artifact `18458753842`, mas foi disparado por push sem release ID e usou app version `0.17.0`; é não distribuível. Não solicitar teste desse artefato. `L1-v1.0.1`/0.17.1 continua PLANNED.
+
+
+## DOC-2027-01-02-029 — Correção de agrupamento e filtro de variantes
+
+A auditoria comparativa com o fork aprovado encontrou duas regressões na tela Extensions: (1) o agrupamento descartava `repositoryId` e misturava extensões homônimas de repositórios diferentes; (2) o filtro concreto escolhia o package primário correto, mas ainda passava irmãos EN/ALL ao cartão expandido. O novo helper `src/lib/core/extensionGrouping.ts` restaura a chave por repositório/tipo/nome-base, filtra os membros do grupo por idioma e fornece uma chave estável para lista/expansão. Testes cobrem isolamento por repositório, PT-BR sem irmãos de outros idiomas e visão All irrestrita. Código Moku `9e1b7fbaa8db6fbd6fc38f2ecbd3352620275288`; run Desktop `53288200645` identificou cinco propriedades duplicadas apenas no fixture do teste; correção do fixture em `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc`; validação posterior pendente. Tsunagu inalterado em `42247c388b6f1007a274da41b9c86417cf6cf86d`. Lote 1.5 permanece ativo; sem Setup.

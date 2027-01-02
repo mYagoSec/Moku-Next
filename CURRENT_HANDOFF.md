@@ -313,3 +313,17 @@ O locale inglês do painel traz o hint “Switch on the languages you want to br
 - Setup run `53280665954` concluiu success e gerou artifact `18458753842` (ZIP SHA-256 `1a12b3531616df72f990825683e9649e1a5b22bebd6cf8bb113bb99bad8f4884`). Foi um build interno antigo de push, sem release ID, com app version `0.17.0`; é não distribuível e nunca deve ser usado como teste do usuário.
 - `BUILD-RELEASE.json` continua `L1-v1.0.1`/app `0.17.1` = PLANNED. Nenhum Setup versionado atual está pronto.
 - Moku HEAD de documentação após os registros DOC-027/028 deve ser consultado no branch; não confundir HEAD documental com o SHA de código validado acima.
+
+
+## DOC-2027-01-02-029 — Identidade de grupos de extensões e filtro exato (02/01/2027)
+
+**Classificação:** correção de regressão de identidade no escopo de revalidação do Lote 1.5; a expansão de coexistência/gerenciamento entre repositórios continua no Lote 3.
+
+- Comparação com o fork antigo aprovado: `FujiKrieg/Moku/src/lib/components/extensions/lib/extensionGrouping.ts` agrupava por `repositoryId + contentType + baseName`. Na nova base, `groupExtensions()` agrupava apenas por `contentType + baseName`, permitindo que extensões homônimas de repositórios diferentes compartilhassem o mesmo cartão. O cartão opera sobre o package da variante primária; portanto, não era apenas um problema visual.
+- A implementação antiga também restringia a lista de variantes entregue ao cartão ao idioma filtrado. A nova implementação corrigia o package primário (DOC-027), mas ainda mantinha variantes EN/ALL no cartão PT-BR expandido.
+- Correção Moku: novo helper puro `src/lib/core/extensionGrouping.ts` usa chave composta serializada de repositório, tipo e nome-base; um filtro concreto restringe os membros do grupo antes de ele chegar ao cartão. A visão sem filtro mantém as variantes da mesma extensão/repositório.
+- `Extensions.svelte` passa a usar a chave completa em lista keyed e estado de expansão; `ExtensionCard.svelte` usa essa chave para alternar expansão. `extensionHelpers.ts` mantém exports compatíveis.
+- Testes novos em `src/lib/core/extensionGrouping.test.ts`: (1) mesmo nome em repositórios distintos nunca compartilha grupo; (2) filtro PT-BR remove irmãos EN/ALL; (3) visão irrestrita preserva as variantes do mesmo repositório. O alias `pt_BR` é validado contra o filtro `pt-BR`.
+- Moku código: commit inicial `9e1b7fbaa8db6fbd6fc38f2ecbd3352620275288`; CI Desktop run `53288200645` falhou no passo de diagnóstico por cinco propriedades duplicadas no fixture de teste (não em código de produção). O fixture foi corrigido por commit `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc`; nova validação no SHA atual ainda pendente no momento deste registro.
+- Tsunagu permaneceu sem alterações no SHA `42247c388b6f1007a274da41b9c86417cf6cf86d`. Nenhum dado, perfil, migration, backup ou integração de provedores de metadados foi tocado. AniList/MAL/MangaBaka permanecem intactos.
+- Limitações/gates ainda abertos: runtime Windows deve confirmar o perfil Tsunagu isolado fora de `%APPDATA%\\Tsunagu`; o relato “sem selecionar idioma as extensões não aparecem” precisa ser reproduzido no controle/tela exatos; capa imediata e regressão completa do importador seguem a matriz de aceite. Não criar Setup enquanto esses gates não fecharem.
