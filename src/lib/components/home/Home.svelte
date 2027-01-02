@@ -129,7 +129,10 @@
   }
 
   async function resumeActive() {
-    if (heroEntry) {
+    const historyChapterIsInActiveSource = heroEntry
+      ? seriesState.chaptersFor(heroEntry.mangaId).some(chapter => chapter.id === heroEntry.endChapterId)
+      : false
+    if (heroEntry && !historyChapterIsInActiveSource) {
       readerState.jumpTo = heroEntry.contentType === 'MANGA' && heroEntry.endPage > 0
         ? { chapterId: heroEntry.endChapterId, page: heroEntry.endPage }
         : null
@@ -137,6 +140,13 @@
       return
     }
     if (heroResume) { openChapter(heroResume.chapter); return }
+    if (heroEntry) {
+      readerState.jumpTo = heroEntry.contentType === 'MANGA' && heroEntry.endPage > 0
+        ? { chapterId: heroEntry.endChapterId, page: heroEntry.endPage }
+        : null
+      goto(`/media/${encodeURIComponent(heroEntry.mangaId)}/${encodeURIComponent(heroEntry.endChapterId)}`)
+      return
+    }
     viewSeries()
   }
 
