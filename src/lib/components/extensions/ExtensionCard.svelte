@@ -14,6 +14,7 @@
 
   interface Props {
     base:         string;
+    groupKey:     string;
     primary:      Extension;
     variants:     Extension[];
     expanded:     boolean;
@@ -23,13 +24,13 @@
     checks:       Record<string, SourceCheck>;
     checking:     ReadonlySet<string>;
     onCheck:      (ext: Extension) => void;
-    onToggle:     (base: string) => void;
+    onToggle:     (groupKey: string) => void;
     onMutate:     (pkgName: string, op: "install" | "update" | "uninstall") => void;
     onLibrary:    (pkgName: string, extensionName: string, iconUrl: string) => void;
     onSettings:   () => void;
   }
 
-  let { base, primary, variants, expanded, working, sources, libraryCount, checks, checking, onCheck, onToggle, onMutate, onLibrary, onSettings }: Props = $props();
+  let { base, groupKey, primary, variants, expanded, working, sources, libraryCount, checks, checking, onCheck, onToggle, onMutate, onLibrary, onSettings }: Props = $props();
 
   const clickable = $derived(primary.installed);
 
@@ -87,7 +88,7 @@
     {/if}
 
     {#if hasVariants}
-      <button class="expand-btn" onclick={(e) => { e.stopPropagation(); onToggle(base); }} title={t("extensions.card.languages", { count: variants.length + 1 })}>
+      <button class="expand-btn" onclick={(e) => { e.stopPropagation(); onToggle(groupKey); }} title={t("extensions.card.languages", { count: variants.length + 1 })}>
         {#if expanded}<CaretDown size={12} weight="light" />{:else}<CaretRight size={12} weight="light" />{/if}
         <span class="expand-count">{variants.length + 1}</span>
       </button>

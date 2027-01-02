@@ -318,9 +318,9 @@
     if (p === "repos") loadRepos();
   }
 
-  function toggleExpand(base: string) {
+  function toggleExpand(groupKey: string) {
     const next = new Set(expanded);
-    next.has(base) ? next.delete(base) : next.add(base);
+    next.has(groupKey) ? next.delete(groupKey) : next.add(groupKey);
     expanded = next;
   }
 
@@ -513,12 +513,12 @@
             <span class="local-badge">{t("extensions.local.builtIn")}</span>
           </button>
         {/if}
-        {#each groups as { base, primary, variants }}
+        {#each groups as { key: groupKey, base, primary, variants } (groupKey)}
           <ExtensionCard
-            {base} {primary} {variants} {working}
+            {base} {groupKey} {primary} {variants} {working}
             sources={sourcesByPkg[primary.packageName] ?? []}
             libraryCount={libCountByPkg[primary.packageName] ?? 0}
-            expanded={expanded.has(base)}
+            expanded={expanded.has(groupKey)}
             checks={sourceChecks.checks}
             checking={sourceChecks.running}
             onCheck={(ext) => void sourceChecks.check(ext)}
