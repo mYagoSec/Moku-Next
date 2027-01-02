@@ -168,3 +168,16 @@ Não exigir que o usuário enumere tudo de memória. Reconstruir o inventário u
 ## Política de preservação de provedores de metadados (01/01/2027)
 
 Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralmente o comportamento upstream existente, incluindo enriquecimento de descrições, gêneros, tags e relações/alternativas por provedores como AniList/MangaBaka. Não remover, desativar, bloquear, substituir ou refatorar integrações, dependências, dados ou chamadas já existentes. Tratar como comportamento herdado congelado para não regressão.
+
+
+## Feedback aprovado — refinamento da Home em 125% (02/01/2027)
+
+**Lote responsável:** Lote 7 — Home completa. Não implementar no Lote 1.5.
+
+- 125% é o zoom preferido do usuário; em 100% a interface parece pequena, enquanto em 125% a Home ocupa altura demais e precisa de rolagem excessiva.
+- Revisar altura e densidade do Hero/faixa superior (obra, capítulos, metadados e descrição), aproveitando melhor espaços vazios e aproximando elementos com cuidado, sem descaracterizar ou remover informação.
+- Mostrar descrição/sinopse da obra separadamente. A ambiência é fundo visual e não substitui nem oculta a descrição.
+- Aproveitar melhor o espaço livre de Recent Activity, sem remover datas, metadados ou ações.
+- Corrigir nomes dos meses do heatmap: fonte, cortes, baseline, alinhamento, espaçamento e distribuição.
+- Preservar clique em cada dia, tooltip, detalhe/histórico diário, seletor e navegação mês/ano, e estatísticas.
+- Validar a 125% e comparar 100% e tamanhos de janela relevantes. Não alterar à força a escala do Windows.

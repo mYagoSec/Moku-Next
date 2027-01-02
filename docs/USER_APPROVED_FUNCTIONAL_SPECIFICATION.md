@@ -74,19 +74,27 @@ São conceitos diferentes:
 - A seleção central não oculta, prioriza ou troca Sources/variantes; não restringe o filtro Language=ALL e não muda a identidade/progresso de uma obra.
 - Não confundir idioma de conteúdo com o idioma da interface do Moku.
 
-### 2.3 Filtro Language por Source: ALL ou idioma específico
-**O que é:** filtro de apresentação/navegação da Source. ALL é uma visão agregada de variantes; PT-BR, EN ou outro idioma específico restringe a lista àquele idioma real.
+### 2.3 Variantes de extensão/Sources: ALL, EN, PT-BR e outros idiomas
 
-**Comportamento esperado:**
-- **ALL:** reunir todas as variantes/idiomas realmente retornados pela Source, sem depender da seleção central usada nas configurações de extensões. ALL é uma visão agregada, não um idioma concreto e não sinônimo de inglês.
-- **PT-BR:** mostrar somente a variante realmente identificada como português brasileiro.
-- **EN:** mostrar somente a variante realmente identificada como inglês.
-- **Outro idioma:** quando oferecido pela Source, mostrar somente a variante correspondente; a seleção central de configurações de extensões não funciona como uma lista de ocultação de resultados.
-- A seleção específica não pode devolver capítulos de outra variante como fallback silencioso. Se a origem exata estiver indisponível, apresentar o estado/erro e permitir retry ou escolha explícita.
-- O filtro ALL não significa enviar obrigatoriamente um parâmetro técnico lang=all para o APK; deve agregar as variantes que o catálogo realmente fornece.
-- Preservar Source IDs e identidades reais. Não transformar uma variante técnica All/desconhecida em EN, PT-BR ou vice-versa.
-- Mostrar claramente o idioma da obra e da alternativa de capítulo efetivamente selecionadas.
-- A identidade escolhida permanece igual na ficha, Biblioteca, inventário, capítulos alternativos, leitor, progresso, retomada e backups.
+**O que é:** identificação e habilitação das variantes de extensão/Sources publicadas pelos repositórios. O código ALL/EN/PT-BR pertence à variante da extensão no catálogo. Não é o idioma da interface, o idioma de conteúdo retornado pela extensão ou o idioma individual de um scan.
+
+**Relato do usuário que deve ser reproduzido no fluxo real no Lote 1.5:**
+- A seleção das variantes habilitadas determina quais extensões aparecem/carregam. Sem uma variante selecionada, as extensões não aparecem; habilitar ALL mostra extensões publicadas como ALL; habilitar EN ou PT-BR mostra as variantes correspondentes.
+- Uma extensão publicada como ALL pode expor opções nativas próprias que fazem a mesma Source retornar conteúdo em PT-BR, EN ou ambos. A Source continua sendo a variante ALL; os idiomas internos do conteúdo são uma camada separada.
+- Não tratar ALL como agregador universal de todas as extensões/idiomas, sinônimo de EN ou fallback automático.
+
+**Contrato funcional e itens a verificar:**
+- Preservar os códigos reais publicados (ALL, EN, PT-BR e outros efetivamente oferecidos). Normalizar representações equivalentes como `pt_BR` e `pt-BR` para comparação, sem reclassificar ALL como idioma específico.
+- Reproduzir os estados sem seleção, ALL, EN e PT-BR e verificar quais extensões aparecem, quais são consultadas e quais resultados retornam. Não ocultar uma variante habilitada nem mostrar uma desabilitada por preferência/fallback implícito.
+- Ao pesquisar/abrir uma obra, preservar a identidade exata do repositório, extensão/package, Source ID/runtime ID e obra através da ficha, Biblioteca, capítulos, leitor, progresso e retomada.
+- As configurações nativas dentro de uma extensão ALL são independentes. Só usar campos/opções que o schema real da extensão oferece; não inventar parâmetros.
+- A seleção central que aplica vários idiomas aos controles nativos compatíveis continua alocada ao Lote 3. Ela não substitui a seleção de variantes do catálogo.
+
+**Divergência de implementação a investigar antes de codificar:** `src/lib/components/extensions/Extensions.svelte` inicia com `langFilter=null`, consulta `tsunagu.extensions()` sem parâmetro de idioma e apresenta “All”. `groupExtensions()` também usa `preferredExtensionLang` legado para selecionar uma variante primária. Isso não prova isoladamente o comportamento de todo o fluxo; rastrear UI → estado → adapter → backend/catalog e reproduzir o relato antes de alterar.
+
+### 2.4 Idioma individual de variante/scan de capítulo
+
+Este é um terceiro dado, independente da variante da extensão e das configurações internas de conteúdo. Exibir/ordenar idioma por scan somente quando a extensão/backend fornecer metadado individual confiável. O contrato atual `CHAPTER_FIELDS` e o tipo frontend `Chapter` não expõem `lang`; não copiar `Source.lang=ALL` para todos os scans nem inferir pelo scanlator ou título. O expansor mantém o mecanismo nativo Moku 0.17 e permanece restrito à extensão/Source selecionada, sem agregar variantes de outras Sources.
 
 ### 2.4 Catálogo de extensões e Sources
 **O que é:** a área para descobrir quais fontes de conteúdo existem e quais estão instaladas.
@@ -410,7 +418,7 @@ Backup é uma cópia exportada/restaurável de um momento. Sync, se aprovado, se
 ### 8.1 Hero
 **O que é:** a área principal de destaque da Home, que apresenta a obra em continuação ou escolhida para destaque.
 
-**Comportamento esperado:** mostrar capa, título, sinopse, metadados, progresso e ações para retomar, abrir detalhes e navegar. A obra mais recentemente lida pode ocupar o destaque principal; posições adicionais podem receber pins manuais. O Hero não é o feed de atividade completo.
+**Comportamento esperado:** mostrar capa, título, sinopse/descrição, metadados, progresso e ações para retomar, abrir detalhes e navegar. A descrição deve aparecer como conteúdo legível separado; a ambiência é somente fundo e não pode substituí-la, ocultá-la ou sobrepor o texto. A obra mais recentemente lida pode ocupar o destaque principal; posições adicionais podem receber pins manuais. O Hero não é o feed de atividade completo. Em 125%, revisar a altura da faixa superior para reduzir rolagem excessiva sem retirar conteúdo.
 
 ### 8.2 Pins manuais
 **O que é:** fixar obras escolhidas pelo usuário nos slots de destaque.
@@ -432,17 +440,17 @@ Backup é uma cópia exportada/restaurável de um momento. Sync, se aprovado, se
 ### 8.5 Ambiência da capa
 **O que é:** fundo visual da Home derivado da capa da obra destacada.
 
-**Comportamento esperado:** extrair e cachear cor dominante, ampliar/blur a imagem e aplicar escurecimento/gradiente para preservar legibilidade. Oferecer os modos Off, Home, Home + Preview e All title pages, conforme definido na configuração. Home + Preview também aplica a ambiência à área de prévia flutuante descrita na seção 17; o comportamento exato deve ser confirmado no componente existente. Não aplicar a ambiência como wallpaper do aplicativo inteiro. Respeitar a opção de movimento reduzido.
+**Comportamento esperado:** extrair e cachear cor dominante, ampliar/blur a imagem e aplicar escurecimento/gradiente para preservar legibilidade. Oferecer os modos Off, Home, Home + Preview e All title pages, conforme definido na configuração. Home + Preview também aplica a ambiência à área de prévia flutuante descrita na seção 17; o comportamento exato deve ser confirmado no componente existente. Não aplicar a ambiência como wallpaper do aplicativo inteiro. Respeitar a opção de movimento reduzido. A ambiência é apenas backdrop e nunca substitui, encobre ou apaga a sinopse/descrição.
 
 ### 8.6 Recent Activity
 **O que é:** pequeno feed com as obras lidas mais recentemente.
 
-**Comportamento esperado:** apresentar até cinco obras distintas, capa, título, capítulo/página final, horário (quando disponível) e ação para retomar. Ter modo compacto/horizontal sem perder metadados essenciais. Diferente do Hero: o Hero destaca uma obra; Recent Activity lista várias sessões recentes.
+**Comportamento esperado:** apresentar até cinco obras distintas, capa, título, capítulo/página final, horário (quando disponível) e ação para retomar. Ter modo compacto/horizontal sem perder metadados essenciais. Diferente do Hero: o Hero destaca uma obra; Recent Activity lista várias sessões recentes. Melhorar o aproveitamento do espaço livre no bloco sem retirar metadados, datas ou ações.
 
 ### 8.7 Heatmap de atividade
 **O que é:** calendário visual no estilo GitHub que mostra em quais dias houve leitura e a intensidade da atividade.
 
-**Comportamento esperado:** células por dia, intensidade baseada nos registros disponíveis, meses/dias da semana, tooltip com data e quantidade, indicação do dia atual e adaptação ao tamanho/zoom da janela.
+**Comportamento esperado:** células por dia, intensidade baseada nos registros disponíveis, meses/dias da semana, tooltip com data e quantidade, indicação do dia atual e adaptação ao tamanho/zoom da janela. Os rótulos dos meses precisam de fonte legível, sem letras cortadas, com baseline, alinhamento, espaçamento e distribuição consistentes; validar especialmente em 125%.
 
 ### 8.8 Detalhe de um dia
 **O que é:** ao clicar numa célula do heatmap, abrir o histórico daquele dia.
@@ -463,6 +471,18 @@ Backup é uma cópia exportada/restaurável de um momento. Sync, se aprovado, se
 **O que é:** registro pesquisável/navegável das sessões de leitura.
 
 **Comportamento esperado:** agrupar por data e mostrar obra, capítulo, página, horários de início/fim e duração quando disponíveis. Permitir retomar a sessão/capítulo. Limpar histórico exige confirmação e deve explicar o que será removido.
+
+### 8.12 Densidade e adaptação responsiva da Home
+**O que é:** ajuste incremental da composição existente para aproveitar melhor o espaço da janela, sem redesenhar ou descaracterizar a Home.
+
+**Comportamento esperado:**
+- Usar zoom 125% como cenário principal de avaliação, por ser a preferência relatada pelo usuário; comparar também 100% e tamanhos de janela relevantes. Não alterar à força a escala do Windows nem impor o mesmo zoom a outros usuários.
+- Reavaliar altura/espaço vazio da área superior/Hero (obra, capítulos, metadados e descrição) e aproximar os elementos com cuidado para mostrar mais conteúdo útil em 125%, reduzindo rolagem excessiva.
+- Manter a sinopse/descrição separada da ambiência e visível quando houver dado disponível.
+- Aproveitar melhor o espaço livre do Recent Activity, mantendo datas, informações e ações.
+- Corrigir rótulos dos meses do heatmap: fonte, cortes, baseline, alinhamento, distribuição e espaçamento.
+- Preservar todas as interações já existentes: clique na célula, tooltip, detalhe/histórico diário, seletor e navegação por mês/ano e estatísticas.
+- Fazer ajustes incrementais e continuar permitindo rolagem quando a altura física da janela realmente exigir.
 
 ## 9. Leitor de manga, HQs e comics
 

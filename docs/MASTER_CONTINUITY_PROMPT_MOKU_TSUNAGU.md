@@ -91,7 +91,7 @@ A existência de uma funcionalidade no 0.17 não comprova que o produto aprovado
 
 ### Lote 1 — P0
 Deve incluir, numa única entrega integrada:
-A. idioma/variantes de extensão: inglês e PT-BR como idiomas de primeira classe; outras linguagens quando a Source as fornecer; Language=ALL respeita o escopo de idiomas configurado para a extensão/Source selecionada; filtro específico retorna somente a variante de idioma correspondente; identidade preservada da Source selecionada à ficha, Biblioteca, capítulos, leitor, progresso e retomada. **Não confundir essas variantes de Source com variantes de scan de um capítulo:** o expansor de capítulo é local à mesma extensão/Source, sem agregação entre Sources. A seleção central que alimenta configurações nativas das extensões pertence ao Lote 3.
+A. identidade de variante da extensão/Source: reproduzir e preservar quais variantes ALL/EN/PT-BR estão habilitadas e quais extensões aparecem/carregam quando cada variante é selecionada. Distinguir isso das opções nativas de idioma de conteúdo configuradas dentro de uma extensão publicada como ALL (que pode retornar PT-BR, EN ou ambos) e do idioma individual por scan. Não tratar ALL como agregador/fallback universal. Preservar repositório/package/Source ID da pesquisa à Biblioteca, capítulo, leitor, progresso e retomada. O idioma individual de scan só pode aparecer quando fornecido por metadado real. O expansor de capítulo é local à mesma extensão/Source e mantém o agrupamento nativo Moku 0.17. A seleção central que alimenta configurações nativas compatíveis pertence ao Lote 3.
 B. importação Suwayomi/Mihon .tachibk completa: nenhuma obra comum pode ser descartada porque a extensão está ausente; preservar dados disponíveis (obra, metadados, URLs, capa, pastas, capítulos, leitura, bookmarks, página exata, histórico, duração); Source exata quando comprovada; origem não associada quando ambígua/ausente; prévia, progresso e relatório por obra; erro isolado não perde o restante; idempotência; não substituir biblioteca existente silenciosamente.
 C. capa imediata ao abrir ficha ou prévia: reutilizar a capa/thumb que já está no item da Biblioteca/resultado. Não criar outro sistema de cache.
 
@@ -162,6 +162,23 @@ Após cada avanço significativo, atualizar:
 - lista mestra/especificação, se o requisito mudou.
 
 Não declarar recurso pronto apenas por existir código, componente, commit, build ou CI. Aceite manual do usuário é um gate separado.
+
+## Versionamento obrigatório de releases Moku Next
+
+Antes de qualquer Setup, ler `docs/BUILD_VERSIONING_POLICY.md` e `BUILD-RELEASE.json`. Toda entrega usa um ID humano produto+lote+SemVer (ex.: `Moku Next — Lote 1 — v1.0.1`, ID `L1-v1.0.1`). Cada lote começa em v1.0.0; correções incrementam PATCH, melhorias compatíveis MINOR e mudanças incompatíveis MAJOR. A versão técnica do app é global e monotônica entre os lotes.
+
+Todos os Setups devem atualizar a mesma instalação: productName `Moku Next Test`, bundle ID `io.github.MokuProject.Moku.Next.Test`, installMode `currentUser` e perfil de dados app-specific estável. Nunca criar outro ID ou perfil por lote/build. O manifesto registra versão humana/técnica, changelog, release anterior, SHAs de Moku/Tsunagu, workflow/run/artifact IDs e SHA-256. Setup workflow é manual, requer release ID e metadata `ready`; commit comum não deve gerar instalador.
+
+Histórico: `L1-v1.0.0`/`0.17.0` foi retirado por usar `%APPDATA%\\Tsunagu`. Não reutilizar nem pedir ao usuário para testar. Candidato atual `L1-v1.0.1`/`0.17.1` está PLANNED. Primeiro Setup do futuro Lote 2 será `L2-v1.0.0`, somente depois de abrir esse lote após aceite.
+
+## Estado atual de continuidade — 02/01/2027
+
+- Ativo: Lote 1.5 — correções e revalidação do Lote 1. Lote 1 ainda não aceito e Lote 2 bloqueado.
+- Backup pessoal Suwayomi: não importar durante Lote 1.5. Importação real será no início do Lote 2 depois do aceite do Lote 1. Fixtures/DBs descartáveis são permitidos.
+- Moku commit `af193b49a4bfad332a26427f6d50cb4a1f758624` corrigiu o diretório do Tsunagu para o app-specific data dir. Desktop CI `53280665944` e Windows Rust CI `53280665943` passaram; validar o caminho real no Windows. Nunca apagar/mover `%APPDATA%\\Tsunagu`.
+- Revalidar separadamente variante ALL/EN/PT-BR publicada, opções nativas de conteúdo em extensão ALL e língua individual por scan. Não presumir ALL como agregador/fallback.
+- Variantes de scan continuam locais à Source selecionada, no agrupamento nativo Moku 0.17; não agregar outras Sources nem inferir idioma.
+- Feedback novo da Home pertence ao Lote 7: 125% como referência, Hero/faixa superior mais compactos, descrição separada da ambiência, Recent Activity melhor distribuída, labels de mês do heatmap sem corte e alinhados; preservar interações do histórico. Não antecipar ao Lote 1.5.
 
 ## Segurança e distribuição
 

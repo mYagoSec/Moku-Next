@@ -1251,3 +1251,39 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - docs/MASTER_CONTINUITY_PROMPT_MOKU_TSUNAGU.md
 - DOCUMENTATION_INDEX.md
 
+
+
+### DOC-2027-01-02-024 — Isolamento Tsunagu, identidade de releases e refinamentos da Home
+
+**Data:** 02/01/2027 (America/Sao_Paulo).  
+**Estado:** Lote 1.5 — CORREÇÕES NECESSÁRIAS; Lote 1 não aceito; Lote 2 bloqueado.
+
+**Correção técnica de isolamento**
+- Causa comprovada em Moku `src-tauri/src/backend.rs`: a função de resolução do data dir usava `dirs::config_dir()/Tsunagu` em Windows, ignorando o bundle identifier do produto de teste. Logs do Moku Next Test confirmaram `C:\\Users\\Yago\\AppData\\Roaming\\Tsunagu`, logo backend e perfil estavam compartilhados com a instalação normal.
+- Moku commit `af193b49a4bfad332a26427f6d50cb4a1f758624`: resolver pelo `app.path().app_data_dir()`, fallback `app_config_dir()`, subpasta estável `Tsunagu`; falha de forma fechada se não resolver/criar; remove fallback global `%APPDATA%\\Tsunagu`; loga nome/identifier/versão/data_dir/config; adiciona dois testes unitários para garantir separação.
+- Moku Desktop Validation run `53280665944`: success. Windows Rust Validation run `53280665943`: success.
+- Windows Test Installer run `53280665954` foi desencadeado pelo trigger automático de push ainda presente no workflow naquele evento. No último check, o job Linux/Nix executava Go tests. Essa execução não tinha release ID e não é release/artefato elegível para entrega. O runtime Windows do novo caminho ainda precisa ser validado.
+- Não apagar, mover, limpar ou migrar automaticamente `%APPDATA%\\Tsunagu`; não reutilizar o Setup retirado.
+
+**Release e atualização**
+- Moku commit `1af9e632bb883a551650adf8395379177a01c8af` adicionou política de versão por lote, reserva `BUILD-RELEASE.json`, About com rótulo humano e workflow manual de Setup. Workflow escaping foi corrigido em Moku commit `75ad5fee64f224d77e9bfcaedd4c87321fab9c37`.
+- `L1-v1.0.0`/app `0.17.0` está WITHDRAWN e consumida por compartilhamento indevido de perfil. Próximo candidato `L1-v1.0.1`/app `0.17.1` está PLANNED; ainda não atualizar package/Tauri/Cargo nem gerar Setup até os gates L1.5.
+- O identificador fixo para todos os lotes é `io.github.MokuProject.Moku.Next.Test`; productName `Moku Next Test`; installMode `currentUser`; Setup seguinte deve atualizar a mesma instalação e perfil, sem AppData por lote/build.
+- Release inicial do futuro Lote 2: `L2-v1.0.0`, com versão técnica global crescente, apenas quando o Lote 2 realmente começar após aceite.
+- Todo Setup deve ter versão humana e técnica, changelog, hashes Moku/Tsunagu, workflow/CI run IDs, artifact ID, manifesto e SHA-256; não gerar build por cada commit. O workflow foi passado para dispatch manual exigindo release ID e estado `ready`.
+
+**Idioma e variantes**
+- Documentação passa a separar variante publicada de extensão/Sources (ALL/EN/PT-BR), opções nativas de idioma de conteúdo dentro de uma extensão ALL e idioma individual por scan.
+- O relato do usuário sobre variantes visíveis/enabled será reproduzido contra a cadeia UI → estado → adapter → backend/catalog antes de alterar o comportamento; `Extensions.svelte` inicia com `langFilter=null` e precisa ser auditado.
+- Não tratar ALL como agregador/fallback universal; não inferir idioma de scan; manter mecanismo nativo Moku de variantes limitado à Source selecionada.
+
+**Importação**
+- Importador técnico pode continuar com fixtures e bancos descartáveis. A importação real do backup pessoal Suwayomi foi adiada para o início do Lote 2 depois do aceite do Lote 1. Não importar nessa fase.
+
+**Home — demanda alocada ao Lote 7**
+- Preferência de zoom 125% como cenário principal; comparar 100%/tamanhos de janela.
+- Hero/área superior mais compacta para reduzir scroll e aproveitar espaços vazios, sem descaracterizar.
+- Descrição da obra visível separada da ambiência.
+- Recent Activity aproveitando melhor espaço livre.
+- Nomes de meses do heatmap sem corte, com fonte/alinhamento/distribuição corretos.
+- Preservar clique por dia, tooltip/detalhe diário, seletor/navegação mês/ano, histórico e estatísticas. Nenhuma mudança de Home foi implementada no Lote 1.5.

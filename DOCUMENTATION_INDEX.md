@@ -18,6 +18,7 @@ O trabalho será executado em lotes grandes. O Lote 1 reúne identidade/filtros 
 - [docs/USER_APPROVED_FUNCTIONAL_SPECIFICATION.md](docs/USER_APPROVED_FUNCTIONAL_SPECIFICATION.md) — descrição funcional detalhada, contratos e limites.
 - [docs/MOKU_017_BASELINE_RECONCILIATION.md](docs/MOKU_017_BASELINE_RECONCILIATION.md) — o que a base 0.17 já oferece, o que preservar e lacunas confirmadas.
 - [docs/MOKU_TSUNAGU_BATCH_ROADMAP.md](docs/MOKU_TSUNAGU_BATCH_ROADMAP.md) — roadmap atual com 11 lotes, prioridades, dependências, escopos e critérios de teste.
+- [docs/BUILD_VERSIONING_POLICY.md](docs/BUILD_VERSIONING_POLICY.md) e [BUILD-RELEASE.json](BUILD-RELEASE.json) — política obrigatória e reserva/status da release antes de qualquer Setup.
 - [docs/UPSTREAM_017_USER_ACCEPTANCE_2026-12-30.md](docs/UPSTREAM_017_USER_ACCEPTANCE_2026-12-30.md) — avaliação manual do 0.17 feita pelo usuário.
 
 ## Leitura obrigatória para continuar
@@ -38,6 +39,7 @@ O trabalho será executado em lotes grandes. O Lote 1 reúne identidade/filtros 
 14. [docs/FUTURE_FEATURES_BACKLOG.md](docs/FUTURE_FEATURES_BACKLOG.md) — referência histórica, somente após conferir o histórico.
 15. [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) e [USER_FEEDBACK_AND_REMEDIATION_PLAN.md](USER_FEEDBACK_AND_REMEDIATION_PLAN.md) — contexto técnico e decisões.
 16. [docs/EXECUTION_LOG.md](docs/EXECUTION_LOG.md) — histórico cronológico de decisões, SHAs, testes e artefatos.
+17. [docs/BUILD_VERSIONING_POLICY.md](docs/BUILD_VERSIONING_POLICY.md) e [BUILD-RELEASE.json](BUILD-RELEASE.json) — obrigatórios antes de versionar, construir ou identificar Setup.
 
 ## Responsabilidade dos documentos
 
@@ -53,6 +55,7 @@ O trabalho será executado em lotes grandes. O Lote 1 reúne identidade/filtros 
 | docs/MASTER_CONTINUITY_PROMPT_MOKU_TSUNAGU.md | Instruções autossuficientes de continuidade e registro. |
 | docs/CLEAN_BASE_ACCEPTANCE_MATRIX.md | Testes de base e critérios de aceite dos lotes. |
 | docs/EXECUTION_LOG.md | Registro append-only da execução. |
+| docs/BUILD_VERSIONING_POLICY.md + BUILD-RELEASE.json | Versionamento humano/técnico, gates e histórico de releases. |
 
 ## Referências históricas
 
@@ -84,7 +87,8 @@ Estes documentos também fazem parte da documentação do projeto. Não substitu
 - [Diagnósticos do Moku Test](docs/MOKU_TEST_DIAGNOSTICS_2026-12-30.md) — medições, falhas e observações dos testes antigos.
 - [Regressões de navegação do leitor](docs/READER_NAVIGATION_REGRESSION_2026-12-30.md) — cenários de regressão e investigação.
 - [Continuidade de confiabilidade do leitor](docs/READER_RELIABILITY_CONTINUITY_2026-12-29.md) — histórico e requisitos de confiabilidade.
-- [Política de versionamento/build](docs/BUILD_VERSIONING_POLICY.md) — identificação/versionamento de builds.
+- [Política de versionamento/build](docs/BUILD_VERSIONING_POLICY.md) — releases por lote, atualização da mesma instalação, manifesto e checksum.
+- [Reserva/status de release atual](BUILD-RELEASE.json) — o workflow consulta o estado `ready` antes de criar Setup.
 - [Revisão do histórico de conversas](docs/CHAT_HISTORY_REVIEW_2026-12-30.md) — contexto e decisões extraídas das conversas.
 - [Documento de tradução](docs/TRANSLATING.md) — orientação técnica existente.
 - [Prompts antigos de continuidade](docs/CONTINUITY_PROMPTS_MOKU_TSUNAGU.md) — somente referência; este índice e o prompt global atual prevalecem.
