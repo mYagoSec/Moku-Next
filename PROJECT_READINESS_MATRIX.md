@@ -12,7 +12,7 @@
 - Ambiência da Home: equivalência com os modos aprovados ainda não verificada; comparar no Lote 7.
 - Discord Rich Presence está no código, porém runtime/ciclo de reconexão ainda precisa ser testado.
 - O importador .tachibk do baseline 0.10 pulava obras cuja Source não estava instalada. A branch ativa agora preserva essas entradas como MediaSource com Source ID legado; Source IDs ambíguos não são associados automaticamente.
-- Moku: ALL não deduplica variantes por nome; PT-BR/EN filtram códigos normalizados; navegação explícita respeita a Source alvo. O seletor global de Source language foi removido; preferredExtensionLang permanece apenas como campo legado inerte. A capa da Biblioteca é reaproveitada na ficha por identidade exata, sem cache/preload novo.
+- Moku: ALL não deduplica variantes por nome; PT-BR/EN filtram códigos normalizados; navegação explícita respeita a Source alvo. O antigo seletor global de Source language foi removido; preferredExtensionLang permanece inerte como campo legado. A nova seleção central na aba Extensions (item 6 da lista mestra), para propagar idiomas a configurações nativas multilíngues compatíveis, está planejada para o Lote 3 e não existe no Setup atual. A capa da Biblioteca é reaproveitada na ficha por identidade exata, sem cache/preload novo.
 - Exportador .tachibk agora preserva Source ID legado e DateFetch; LastPageRead e BackupHistory já eram exportados. Teste de round-trip fixture incluído. Comparação com um backup Suwayomi real ainda pendente.
 - Setup Lote 1 produzido/validado e aguarda teste do usuário; nenhum banco real, AppData normal, instalação Moku preexistente ou backup original foi alterado.
 
@@ -118,3 +118,10 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 - Artifact `18430680923`, Setup `Moku-Next-Test_0.17.0_x64-setup.exe`, 127,961,267 bytes. SHA-256 verificado localmente: `3e2c344e49de80f240b03f19efd8e596fc0467ded9e627a84e4bae9ee0aa5bff`. O ZIP do artifact tem digest `def79ab62df9f4377367ea4550af621650d1274b7a870dce899c215bcd44fde5`.
 - NSIS produziu warnings não fatais 6040 sobre `choowHowToInstall` ausente; o build e a verificação do payload passaram.
 - **Estado Lote 1: AGUARDANDO TESTE DO USUÁRIO.** Instalação/execução no computador, fluxo de Source/reader, preview/cancel/confirm e round-trip de backup apenas em cópia descartável seguem pendentes. Não alterar backup original/perfil normal; não avançar ao Lote 2.
+
+
+## Requisito confirmado — seleção central de idiomas nas extensões (02/01/2027)
+
+- O usuário confirmou que deseja uma opção na aba Extensions em que possa selecionar múltiplos idiomas (por exemplo, PT-BR e EN) e aplicar automaticamente essa seleção às configurações de idioma de todas as extensões/Sources que ofereçam controles nativos compatíveis com múltiplos valores.
+- A configuração não pode ser confundida com fallback/filtro global: não restringe Language=ALL, não oculta variantes e não troca a Source escolhida. Controles single-select, ausentes ou incompatíveis não recebem parâmetros inventados nem são sobrescritos.
+- Requisito registrado na lista mestra como item 6 e alocado ao Lote 3 junto do item 9. Não está no Setup entregue; o Lote 1 permanece aguardando teste/aceite do usuário.
