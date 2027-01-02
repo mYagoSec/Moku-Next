@@ -20,7 +20,7 @@
     historySearch:        string
     stats:                Stats
     thumbFor:             (mangaId: string, fallback: string) => string
-    onOpenChapter:        (mangaId: string, chapterId: string) => void
+    onOpenChapter:        (mangaId: string, chapterId: string, page?: number) => void
     onDeleteMangaHistory: (mangaId: string) => void
   }
 
@@ -131,8 +131,8 @@
                   class="session-row"
                   role="button"
                   tabindex="0"
-                  onclick={() => onOpenChapter(item.mangaId, item.latestChapterId)}
-                  onkeydown={(e) => e.key === 'Enter' && onOpenChapter(item.mangaId, item.latestChapterId)}
+                  onclick={() => onOpenChapter(item.mangaId, item.latestChapterId, item.contentType === 'MANGA' ? item.chapters[0]?.endPage : undefined)}
+                  onkeydown={(e) => e.key === 'Enter' && onOpenChapter(item.mangaId, item.latestChapterId, item.contentType === 'MANGA' ? item.chapters[0]?.endPage : undefined)}
                 >
                   <button
                     class="expand-btn"
@@ -186,8 +186,8 @@
                         class="sub-chapter-row"
                         role="button"
                         tabindex="0"
-                        onclick={(e) => { e.stopPropagation(); onOpenChapter(item.mangaId, ch.chapterId) }}
-                        onkeydown={(e) => e.key === 'Enter' && (e.stopPropagation(), onOpenChapter(item.mangaId, ch.chapterId))}
+                        onclick={(e) => { e.stopPropagation(); onOpenChapter(item.mangaId, ch.chapterId, item.contentType === 'MANGA' ? ch.endPage : undefined) }}
+                        onkeydown={(e) => e.key === 'Enter' && (e.stopPropagation(), onOpenChapter(item.mangaId, ch.chapterId, item.contentType === 'MANGA' ? ch.endPage : undefined))}
                       >
                         <div class="sub-chapter-info">
                           <span class="sub-chapter-name">

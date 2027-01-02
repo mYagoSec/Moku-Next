@@ -1,0 +1,95 @@
+name: Tsunagu Next Backend Validation
+
+on:
+  push:
+    branches: [work/windows-desktop]
+    paths:
+      - ".github/workflows/tsunagu-next-backend-validation.yml"
+      - "src/lib/state/series.svelte.ts"
+      - "src/lib/server-adapters/tsunagu/chapters.ts"
+      - "src/routes/media/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tsunagu-next-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate exact Tsunagu-Next branch HEAD
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Pin exact Tsunagu work branch SHA
+        id: pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="$(git ls-remote https://github.com/mYagoSec/Tsunagu-Next.git refs/heads/work/windows-desktop | awk '{print $1}')"
+          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Could not resolve a valid Tsunagu work/windows-desktop SHA." >&2
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Pinned Tsunagu SHA: $sha"
+
+      - name: Checkout the exact Tsunagu SHA
+        uses: actions/checkout@v4
+        with:
+          repository: mYagoSec/Tsunagu-Next
+          ref: ${{ steps.pin.outputs.sha }}
+          path: tsunagu-src
+          persist-credentials: false
+
+      - name: Verify checkout SHA
+        shell: bash
+        env:
+          EXPECTED_SHA: ${{ steps.pin.outputs.sha }}
+        run: |
+          set -euo pipefail
+          actual="$(git -C tsunagu-src rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_SHA"
+          echo "Validated Tsunagu source SHA: $actual" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: DeterminateSystems/nix-installer-action@main
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+
+      - name: Go build, vet, tests and cross-compilation
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tsunagu-src
+          nix develop -c bash -c '
+            set -euo pipefail
+            cd backend
+            go build ./...
+            go vet ./...
+            go test ./...
+            for target in windows/amd64 windows/arm64 darwin/amd64 darwin/arm64 linux/amd64 linux/arm64; do
+              GOOS=${target%/*} GOARCH=${target#*/} CGO_ENABLED=0 go build -trimpath -o /dev/null ./cmd/server
+              echo "Cross-compiled $target."
+            done
+          '
+
+      - name: Sandbox Gradle tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd tsunagu-src
+          nix develop -c bash -c 'cd sandbox && gradle test --no-daemon -Dorg.gradle.internal.repository.max.tentatives=6 -Dorg.gradle.internal.repository.initial.backoff=2000'
+
+      - name: Record exact tested revision
+        if: always()
+        shell: bash
+        env:
+          TSUNAGU_SHA: ${{ steps.pin.outputs.sha }}
+        run: |
+          {
+            echo "### Tsunagu-Next exact-source validation"
+            echo "- Repository: mYagoSec/Tsunagu-Next"
+            echo "- Branch: work/windows-desktop"
+            echo "- Pinned SHA: $TSUNAGU_SHA"
+            echo "- Tests: Go build/vet/test, six cross-compiles, sandbox Gradle tests"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -9,6 +9,7 @@
   import { libraryState, loadLibrary, runLibraryUpdate, followLibraryUpdate } from '#lib/state/library.svelte.ts'
   import { settingsState }             from '#lib/state/settings.svelte.ts'
   import { seriesState, loadSeries } from '#lib/state/series.svelte.ts'
+import { readerState } from '#lib/state/mangaReader.svelte.ts'
   import { addToast }           from '#lib/state/notifications.svelte.ts'
   import { downloadStore }      from '#lib/state/downloads.svelte.ts'
   import { collapseAndGroupByDay }                     from './lib/recentHistory'
@@ -128,10 +129,15 @@
     if (openingId !== null) return
     openingId = item.id
     try {
-      const manga  = await loadSeries({ id: item.mangaId })
+      const manga = await loadSeries({ id: item.mangaId })
       const target = seriesState.chaptersFor(manga.id).find(ch => ch.id === item.id)
       if (target) seriesState.openReaderForChapter(target, manga)
-      else seriesState.previewManga = manga
+      else {
+        // This recent chapter may belong to another Source of the same title.
+        // Let the reader resolve the chapter's persisted Source before opening it.
+        seriesState.activeManga = manga
+        goto(`/media/${encodeURIComponent(manga.id)}/${encodeURIComponent(item.id)}`)
+      }
     } catch {
       seriesState.previewManga = mangaStub(item)
       addToast({ kind: 'error', title: t('recent.toast.openChapterFailed'), body: t('recent.toast.openedSeriesInstead') })
@@ -217,7 +223,10 @@
         {historySearch}
         stats={historyState.stats}
         {thumbFor}
-        onOpenChapter={(mangaId, chapterId) => goto(`/media/${encodeURIComponent(mangaId)}/${encodeURIComponent(chapterId)}`)}
+        onOpenChapter={(mangaId, chapterId, page) => {
+          readerState.jumpTo = page && page > 0 ? { chapterId, page } : null
+          goto(`/media/${encodeURIComponent(mangaId)}/${encodeURIComponent(chapterId)}`)
+        }}
         onDeleteMangaHistory={(mangaId) => historyState.clearMangaHistory(mangaId)}
       />
     {/if}

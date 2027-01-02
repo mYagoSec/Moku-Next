@@ -4,6 +4,7 @@
   import { libraryState, loadLibrary } from '#lib/state/library.svelte.ts'
   import { homeState, setHeroSlot } from '#lib/state/home.svelte.ts'
   import { seriesState, seriesHref, scanlatorPrefs } from '#lib/state/series.svelte.ts'
+  import { readerState } from '#lib/state/mangaReader.svelte.ts'
   import { buildChapterList, pickResume, type ResumeTarget } from '#lib/core/chapterList.ts'
   import { historyState } from '#lib/state/history.svelte.ts'
   import type { ReadSession } from '#lib/types/history.ts'
@@ -128,11 +129,14 @@
   }
 
   async function resumeActive() {
-    if (heroResume) { openChapter(heroResume.chapter); return }
     if (heroEntry) {
+      readerState.jumpTo = heroEntry.contentType === 'MANGA' && heroEntry.endPage > 0
+        ? { chapterId: heroEntry.endChapterId, page: heroEntry.endPage }
+        : null
       goto(`/media/${encodeURIComponent(heroEntry.mangaId)}/${encodeURIComponent(heroEntry.endChapterId)}`)
       return
     }
+    if (heroResume) { openChapter(heroResume.chapter); return }
     viewSeries()
   }
 
@@ -154,6 +158,9 @@
   function unpinSlot(i: 1 | 2 | 3) { setHeroSlot(i, null) }
 
   function resumeEntry(entry: ReadSession) {
+    readerState.jumpTo = entry.contentType === 'MANGA' && entry.endPage > 0
+      ? { chapterId: entry.endChapterId, page: entry.endPage }
+      : null
     goto(`/media/${encodeURIComponent(entry.mangaId)}/${encodeURIComponent(entry.endChapterId)}`)
   }
 </script>
