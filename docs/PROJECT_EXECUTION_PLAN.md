@@ -2,7 +2,7 @@
 
 **Revisão:** 02/01/2027  
 **Base escolhida:** Moku 0.17.0 + Tsunagu 0.10.0, SHAs fixados abaixo.  
-**Estado geral:** Lote 1.5 — CORREÇÕES NECESSÁRIAS. O Setup anterior `L1-v1.0.0` foi retirado porque Tsunagu compartilhava `%APPDATA%\Tsunagu`; correção de perfil no Moku `af193b49a4bfad332a26427f6d50cb4a1f758624` passou Desktop/Rust CI; o fix de agrupamento/filtro das variantes está em `9e1b7fbaa8db6fbd6fc38f2ecbd3352620275288`, com fixture corrigido em `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc`; Desktop `53288414256` e Windows Rust `53288414224` passaram no SHA documental `7cccd9df1b1691e3eacfe35670cb86a7a55da1f4`. Runtime Windows do perfil isolado e reprodução da semântica de idioma ainda precisam ser validados. Lote 2 bloqueado até aceite explícito do Lote 1.
+**Estado geral:** Lote 1.5 — CORREÇÕES NECESSÁRIAS. Moku HEAD `0ab22a1184d84fff5e310f4a4cf839530534ea29` passou Desktop `53298831844` e Windows Rust `53298831827`; Tsunagu SHA exato `0160c7cbbfb08f74e044182415ed58e7b41c0aad` passou Go build/vet/test, seis cross-compilações e Gradle Sandbox no run `53297662062`. A retomada por Source agora cobre o registro de capítulo no page loader e ações de página/bookmark. Permanecem apenas validação de runtime Windows e aceite manual abrangente; Lote 2 bloqueado.
 
 ## 1. Fonte de verdade
 
@@ -108,7 +108,7 @@ Quando o usuário trouxer ideia, correção ou nova funcionalidade:
 
 ## 9. Próxima ação
 
-Lote 1.5: validar no Windows o diretório Tsunagu corrigido em Moku `af193b49a4bfad332a26427f6d50cb4a1f758624`; auditar separadamente lang de catálogo; Sources adicionais package#sourceId (initially disabled, toggle browse language); preferências nativas de conteúdo por Source (ex. ALL com PT-BR/EN); e idioma individual por scan; percorrer identidade da Source ponta a ponta; revalidar capa imediata. Não solicitar novo teste do Setup retirado `L1-v1.0.0`. Não importar backup pessoal Suwayomi nesta fase: a importação real ocorre no início do Lote 2, após o aceite do Lote 1; fixtures descartáveis são permitidas. Próximo candidato `L1-v1.0.1`/app `0.17.1` segue PLANNED. A release humana do futuro Lote 2 começa em `L2-v1.0.0`, com versão técnica global crescente.
+Lote 1.5: preparar a validação integrada no Moku Next Test com o mesmo identificador/perfil app-specific; conferir o caminho real de Tsunagu e executar o checklist de Sources ALL/EN/PT-BR, abertura exata pela Biblioteca, Home/Recentes/Histórico, page resume, navegação, imagens, progress/bookmark, source failure e leitura offline/local. Testar Single/Double/Long Strip, página 1/intermediária/final, scroll/jump/cancelamento, capa imediata, G1 refresh e o controle de idioma exato. A CI Moku Desktop/Rust e Go/Sandbox está verde nos SHAs registrados em DOC-036, mas não substitui teste real. Não tocar em `%APPDATA%\\Tsunagu` ou no backup pessoal; round-trip .tachibk somente em DB/cópia descartável. O Setup `L1-v1.0.1`/app `0.17.1` continua PLANNED até os critérios de preparação serem fechados; não avançar ao Lote 2 sem aceite explícito.
 
 
 ## Política obrigatória — provedores de metadados herdados (01/01/2027)
@@ -218,3 +218,27 @@ Tsunagu adiciona `Serving.Own` e usa a Source gravada no próprio capítulo em G
 ## DOC-2027-01-02-035 — Estado da retomada source-scoped e CI (02/01/2027)
 
 Moku agora recupera um capítulo histórico por ID e resolve a Source persistida, sem agregar inventários; Home/Recentes preservam a página e o leitor exibe o idioma da variante exata. Snapshot temporário de capítulos permanece separado da lista ativa e recebe apenas patches com a mesma obra. CI Moku Desktop `53294216428` + Windows Rust `53294216405` passou no SHA `6ea7718c4445f9775263111ce2ddbeab363686e2`. CI integrada Tsunagu via Moku run `53292870981` passou build/vet/test, seis cross-compilações e Gradle no SHA pinado `099a273344e4d2dd8c5bb333dd8b35abd372571a`. G2 tem implementação automatizada, mas ainda requer validação manual Home/Recentes/History, progress/bookmark e navegação com duas Sources reais. Não gerar Setup nem iniciar Lote 2 até fechar todos os gates manuais e obter aceite.
+
+
+## DOC-2027-01-02-036 — Carregamento e ações pelo registro da Source do leitor (02/01/2027)
+
+### Último fechamento técnico
+- Moku HEAD de código: `0ab22a1184d84fff5e310f4a4cf839530534ea29`. Além do fluxo Home/Recentes/Histórico já descrito em DOC-035, a busca do capítulo usada pelo carregador de páginas agora prefere o snapshot da Source atualmente aberta e só recorre ao inventário ativo quando o capítulo não está no snapshot.
+- `getPagesForChapter()` e o cálculo de `opening/lastPageRead` em `chapterLoader.ts` consultam `readerChapterRecord(mediaId, chapterId)`. Isso mantém no mesmo contexto a decisão sobre páginas locais, PDF, page count e retomada de capítulos de Sources alternativas; não basta apenas obter o capítulo certo na rota.
+- `MangaReader.chapterById()` também resolve ações de página/bookmark pelo registro source-scoped, em vez de procurar primeiro a lista do reader filtrada e depois o cache ativo. O helper `findReaderChapterRecord()` prefere o snapshot da Source exata e usa a lista ativa somente como fallback.
+- `readerPageFromProgress()` mapeia a fração de progresso e o page count para `lastPageRead` 1-based, como no inventário normal. O `jumpTo` explícito vindo da Home/Recentes/Histórico continua tendo prioridade sobre esse fallback. Testes cobrem inventário alternativo vs ativo, progresso válido, progresso ausente/concluído e limite inferior.
+- Nenhuma lista da Biblioteca é unida à lista alternativa; não há alteração de Source ativa, contagens globais, migration ou schema GraphQL.
+
+### Validação automatizada — SHAs exatos
+- Moku Desktop Validation run `53298831844`: **success** no SHA `0ab22a1184d84fff5e310f4a4cf839530534ea29`; passaram Svelte/TypeScript, traduções, testes unitários e build frontend de produção.
+- Windows Rust Validation run `53298831827`: **success** no mesmo SHA; `cargo test --lib` passou.
+- Tsunagu branch `work/windows-desktop` HEAD documental: `0160c7cbbfb08f74e044182415ed58e7b41c0aad`. O commit é documental; o código backend testado é o mesmo do ancestral funcional `7fa4ab884e339a93de466ef2245fcf4f21e01854`.
+- Moku workflow backend run `53297662062` fixou o SHA Tsunagu exato `0160c7cbbfb08f74e044182415ed58e7b41c0aad` e concluiu **success** em Go build/vet/test, seis cross-compilações (Windows/Darwin/Linux amd64/arm64) e Gradle Sandbox. Logs confirmam o SHA pinado, as seis plataformas e `BUILD SUCCESSFUL`.
+- Avisos do cache Nix/limite de API foram não fatais; a conclusão do workflow e todos os passos de build/test/cross-compile/Gradle foram success.
+
+### Estado do lote e validação que falta
+- Implementação e CI automatizada de código estão verdes; isso **não** comprova leitura end-to-end com uma extensão real nem aceite do Lote 1.
+- No Windows, testar capítulo de Source alternativa por Home/Recentes/Histórico, retomada na página correta, navegação seguinte/anterior, páginas e imagens, ações de bookmark/mark-read e progress saver. Confirmar também o cabeçalho com a variante correta e que a Biblioteca/contagem da Source ativa não absorve o snapshot.
+- Exercitar source original indisponível ou falhando, Source alternativa disponível, capítulo já baixado com extensão ausente e PDF/local; verificar que o leitor permanece na identidade do próprio capítulo e que os capítulos vizinhos só vêm do inventário dessa Source.
+- Continuam abertos: isolamento real do diretório Tsunagu sob o Moku Next Test (nunca `%APPDATA%\\Tsunagu`), filtro/toggle ALL/EN/PT-BR na tela exata, Single/Double/Long Strip, seleção de página 1/intermediária/final, scroll/jump, late decode/reflow/cancelamento, G1 refresh, G3 abertura pela linha exata da Biblioteca, G4 offline/local, reuso visual imediato de capa, .tachibk em DB descartável e Discord Rich Presence.
+- Nenhuma instalação, AppData, DB real, backup pessoal, migration ou integração AniList/MAL/MangaBaka foi alterada. O Lote 1 não foi aceito; Lote 2 permanece bloqueado; nenhum Setup foi gerado e `L1-v1.0.1`/app `0.17.1` continua `planned`.
