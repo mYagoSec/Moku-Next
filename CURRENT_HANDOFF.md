@@ -255,3 +255,14 @@ Nenhuma instalação normal, AppData, DB ou backup real foi aberta/alterada. Ani
 - Round-trip .tachibk real deve usar cópia descartável e o perfil Moku Next Test, nunca o backup original/perfil normal.
 - Corrigir no mesmo lote e produzir outro Setup consolidado se necessário. Não iniciar Lote 2 até review e aceite.
 - Nenhuma instalação, AppData, banco ou backup real foi alterado durante esta sessão.
+
+
+## Decisão corretiva — variantes de scan de capítulo (02/01/2027)
+
+- Decisão oficial: [ADR-0002 — Variantes de scan de capítulo são locais à Source selecionada](docs/adr/0002-chapter-scan-variant-scope.md).
+- Uma variante é um scan/edição oferecido pelo mesmo site, dentro da mesma extensão e Source selecionadas. Não juntar alternativas de outra extensão, repositório ou Source associada à mesma obra.
+- O expansor mantém um capítulo lógico, mostra idioma e scanlator/grupo/edição quando disponíveis, não repete nome da Source/extensão/repositório e agrupa as alternativas por idioma, sem intercalar línguas. PT-BR/EN filtram as variantes daquele idioma; ALL permanece no escopo da Source atual e dos idiomas configurados para ela.
+- A associação de várias Sources à mesma obra no Lote 2 é independente: cada Source mantém seu próprio inventário/expansor.
+- Código Moku: src/lib/components/series/ChapterList.svelte e src/lib/components/series/SeriesDetail.svelte receberam uma correção pontual para remover o nome da Source das linhas de variantes. Commits: 8bf186dd487f327fdac80698b6c8527f6ddd2ac5 e 9eb9564f3607e1496faacdd562dd6778ef0b040c. O agrupamento não foi reescrito nesta correção.
+- Lacuna técnica confirmada para o Lote 2: CHAPTER_FIELDS e o tipo Chapter atuais do adapter Moku solicitam/carregam scanlator, mas não um idioma individual por capítulo. Investigar se a extensão expõe idioma em cada scan e propagar somente metadado real. Não copiar Source.lang de uma Source ALL/Multi para todos os scans e não inferir idioma pelo nome do scanlator.
+- Ainda não há Setup de teste nem aceite visual desta alteração. Não considerar a ordenação por idioma implementada até a lacuna de metadados ser resolvida e o comportamento validado no lote apropriado.
