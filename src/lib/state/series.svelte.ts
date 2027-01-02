@@ -18,7 +18,7 @@ import { t }                                          from '#lib/i18n/index.svel
 import { addToast }                                   from '#lib/state/notifications.svelte.ts'
 import { evictable }                                  from '#lib/core/evict.ts'
 import type { ReaderSourceChapter }                   from '#lib/server-adapters/tsunagu/chapters.ts'
-import { patchReaderSourceSnapshot, readerPageFromProgress, readerSourceLabelFromSnapshot, validateReaderSourceChapters, type ReaderSourceSnapshot } from '#lib/core/readerSource.ts'
+import { findReaderChapterRecord, patchReaderSourceSnapshot, readerPageFromProgress, readerSourceLabelFromSnapshot, validateReaderSourceChapters, type ReaderSourceSnapshot } from '#lib/core/readerSource.ts'
 
 const CHAPTER_TTL_MS = 2 * 60 * 1000
 const SERIES_TTL_MS  = 5 * 60 * 1000
@@ -116,6 +116,10 @@ class SeriesStore {
       return this.#readerSource.chapters.find(chapter => chapter.id === chapterId)
     }
     return undefined
+  }
+
+  readerChapterRecord(mediaId: string, chapterId: string): Chapter | undefined {
+    return findReaderChapterRecord(this.#readerSource, mediaId, chapterId, this.chaptersFor(mediaId))
   }
 
   readerSourceLabelFor(mediaId: string, sourceId: string): string | null {

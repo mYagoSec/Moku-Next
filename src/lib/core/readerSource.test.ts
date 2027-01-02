@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { patchReaderSourceSnapshot, readerPageFromProgress, readerSourceLabelFromSnapshot, validateReaderSourceChapters, type ReaderChapterIdentity } from "#lib/core/readerSource.ts";
+import { findReaderChapterRecord, patchReaderSourceSnapshot, readerPageFromProgress, readerSourceLabelFromSnapshot, validateReaderSourceChapters, type ReaderChapterIdentity } from "#lib/core/readerSource.ts";
 
 const chapter = (id: string, mediaId = "media-1", sourceId = "source-a"): ReaderChapterIdentity => ({
   id, mediaId, sourceId,
@@ -81,4 +81,17 @@ test("does not create a resume page for missing, completed or invalid progress",
   assert.equal(readerPageFromProgress({ progress: 0.9, completed: true }, 12), undefined);
   assert.equal(readerPageFromProgress({ progress: 0, completed: false }, 12), undefined);
   assert.equal(readerPageFromProgress({ progress: 0.9, completed: false }, 0), undefined);
+});
+
+test("reader page loading uses its alternate Source record before the active inventory", () => {
+  const alternate = chapter("chapter-b", "media-1", "source-b");
+  const active = chapter("chapter-a", "media-1", "source-a");
+  const snapshot = {
+    mediaId: "media-1",
+    sourceId: "source-b",
+    chapters: [alternate],
+  };
+  assert.equal(findReaderChapterRecord(snapshot, "media-1", "chapter-b", [active]), alternate);
+  assert.equal(findReaderChapterRecord(snapshot, "media-1", "chapter-a", [active]), active);
+  assert.equal(findReaderChapterRecord(snapshot, "media-2", "chapter-b", [active]), undefined);
 });

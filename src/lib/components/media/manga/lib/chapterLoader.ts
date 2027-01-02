@@ -30,7 +30,7 @@ export async function getPagesForChapter(
   signal: AbortSignal,
   priorityPage = 0,
 ): Promise<string[]> {
-  const chapter = seriesState.chaptersFor(mangaId).find(c => c.id === chapterId);
+  const chapter = seriesState.readerChapterRecord(mangaId, chapterId);
   const contentPages = (count: number) => {
     const segment = chapter?.pdfSource ? "pdfpage" : "pages";
     return Array.from({ length: count }, (_, i) =>
@@ -114,7 +114,7 @@ export async function loadChapter(
   const jump = readerState.jumpTo?.chapterId === id ? readerState.jumpTo.page : 0;
   readerState.jumpTo = null;
   const rp = jump ? undefined : seriesState.resumeFor(mangaId);
-  const opening = seriesState.chaptersFor(mangaId).find(c => c.id === id);
+  const opening = seriesState.readerChapterRecord(mangaId, id);
   const resumeTo = jump || (rp?.chapterId === id ? rp.pageNumber : (opening && !opening.read ? opening.lastPageRead ?? 0 : 0));
   readerState.resumePage      = pos === "first" && resumeTo > 1 ? resumeTo : 0;
   readerState.resumeOffset    = pos === "first" && rp?.chapterId === id ? rp.offset : 0;

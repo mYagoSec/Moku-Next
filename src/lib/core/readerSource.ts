@@ -55,3 +55,17 @@ export function readerPageFromProgress(
   if (!progress || progress.completed || progress.progress <= 0 || !pageCount || pageCount <= 0) return undefined
   return Math.max(1, Math.round(progress.progress * pageCount))
 }
+
+/** Prefer the current reader Source snapshot, then the title's active inventory. */
+export function findReaderChapterRecord<T extends { id: string }>(
+  snapshot: ReaderSourceSnapshot<T> | null,
+  mediaId: string,
+  chapterId: string,
+  activeChapters: T[],
+): T | undefined {
+  if (snapshot?.mediaId === mediaId) {
+    const scoped = snapshot.chapters.find(chapter => chapter.id === chapterId)
+    if (scoped) return scoped
+  }
+  return activeChapters.find(chapter => chapter.id === chapterId)
+}
