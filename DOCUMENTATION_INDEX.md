@@ -6,7 +6,7 @@
 
 A base da nova linhagem está escolhida e fixada: Moku v0.17.0 (6f758488e7a35f3d4c73833fbff3936e0e3f180b) + Tsunagu v0.10.0 (d96c6b3d7870b5c2ce3eb73903a866d5794f537c).
 
-O trabalho será executado em lotes grandes. O Lote 1 reúne idioma/variantes e importação Suwayomi integral, mais o reuso imediato da capa na ficha/prévia. Não reconstruir recursos nativos equivalentes ou melhores. Comparar sempre qualidade e completude com as implementações aprovadas dos forks antigos: Popular Right Now e Pesquisa Global do upstream são inferiores; ambiência da Home requer verificação; Discord requer teste runtime. Os forks antigos são fonte ativa de funcionalidades superiores, código e testes.
+O trabalho será executado em lotes grandes. O Lote 1 reúne identidade/filtros de idioma por Source e importação Suwayomi integral, mais o reuso imediato da capa na ficha/prévia. A seleção central de idiomas da aba Extensions, que propaga vários idiomas para configurações nativas compatíveis, está planejada para o Lote 3 e não altera ALL nem faz fallback global.
 
 ## Prompt para iniciar uma nova conversa
 
