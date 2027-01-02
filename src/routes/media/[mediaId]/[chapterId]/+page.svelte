@@ -60,15 +60,17 @@
           if (source?.kind === 'extension' && source.extensionId && source.available) {
             const records = await tsunagu.chaptersForSource(realId, source.extensionId, source.externalId);
             if (cancelled) return;
-            chapter = seriesState.setReaderSourceChapters(realId, source.id, cId, records);
-            if (!chapter) {
+            const sourceChapter = seriesState.setReaderSourceChapters(realId, source.id, cId, records);
+            if (!sourceChapter) {
               throw new Error(`The chapter inventory returned by Source ${source.id} failed the exact media/Source identity check`);
             }
+            chapter = sourceChapter;
           } else if (exact.downloaded) {
             // An unavailable or local Source may still have an intact downloaded
             // chapter. Keep only this exact chapter; never invent adjacent entries.
-            chapter = seriesState.setReaderSourceChapters(realId, exact.sourceId, cId, [exact]);
-            if (!chapter) throw new Error(`Downloaded chapter ${cId} failed the exact Source identity check`);
+            const downloadedChapter = seriesState.setReaderSourceChapters(realId, exact.sourceId, cId, [exact]);
+            if (!downloadedChapter) throw new Error(`Downloaded chapter ${cId} failed the exact Source identity check`);
+            chapter = downloadedChapter;
           } else {
             throw new Error(`The chapter belongs to an unavailable Source and has no local download: ${cId}`);
           }
