@@ -1,7 +1,7 @@
 # Moku + Tsunagu — handoff atual
 
 **Atualizado:** 02/01/2027
-**Estado atual:** **Lote 1.5 — CORREÇÕES NECESSÁRIAS**. Lote 1 não aceito; Lote 2 bloqueado; `L1-v1.0.0` segue withdrawn por compartilhar `%APPDATA%\\Tsunagu` (não instalar). Moku code HEAD `5428e2e37f2cba10fd9fb67841adf25eac30e025`; Desktop/Rust aprovados apenas no SHA funcional anterior `040b8d7c0d33abc3a16ef09a9e48dc65d0484841` (runs `53299878453`/`53299878462`). Tsunagu code HEAD final atual `d80bb60ccfe2229867c0ab8b721cbe53be4d689e`. CI integrada run `53297662062`, attempt 3/job `165081898258`: etapa Go failure, Gradle skipped; pin/checkout passaram, mas SHA exato e detalhe da falha não ficaram acessíveis (logs 404); job segue `in_progress` em pós-etapas, bloqueando rerun. Essa execução precede `d80bb60` e não o valida. Chaves órfãs estáveis e contagem de prévia corrigidas; DOC-039/040 e log registram. Nenhum Setup. `L1-v1.0.1`/0.17.1 continua planned.
+**Estado atual:** **Lote 1.5 — CORREÇÕES NECESSÁRIAS**. Lote 1 não aceito; Lote 2 bloqueado; `L1-v1.0.0` segue withdrawn por compartilhar `%APPDATA%\\Tsunagu` (não instalar). Moku code HEAD `5428e2e37f2cba10fd9fb67841adf25eac30e025`; Desktop/Rust aprovados apenas no SHA funcional anterior `040b8d7c0d33abc3a16ef09a9e48dc65d0484841` (runs `53299878453`/`53299878462`). Tsunagu code HEAD atual `109c3ae5498a9016e1061f15fed5d0b5fa6dbe6d`. CI integrada run `53297662062`, attempt 3/job `165081898258`: etapa Go failure, Gradle skipped; pin/checkout passaram, mas SHA exato e detalhe da falha não ficaram acessíveis (logs 404); job segue `in_progress` em pós-etapas, bloqueando rerun. Essa execução precede `d80bb60` e não o valida. Chaves órfãs estáveis e contagem de prévia corrigidas; DOC-039/040 e log registram. Nenhum Setup. `L1-v1.0.1`/0.17.1 continua planned.
 
 ## Base fixa
 
@@ -573,3 +573,44 @@ Commits adicionais no Tsunagu, sempre em `work/windows-desktop`:
 ### Estado e próximo passo
 
 Lote 1.5 continua ativo; Lote 1 não aceito; Lote 2 bloqueado; nenhum Setup foi gerado. Próximo passo obrigatório: liberar/concluir a tentativa CI em andamento e executar CI para o Tsunagu exato `d80bb60ccfe2229867c0ab8b721cbe53be4d689e`; identificar a falha anterior nos logs quando disponíveis; corrigir no mesmo lote. Depois disso, rodar round-trip com fixture .tachibk descartável, confirmar catálogo total e estados (read/completed/bookmarks/pages/folders/metadata), reexportar/reimportar e executar os gates manuais de Windows. Só após validação consolidada e review/aceite poderá ser considerado o Setup `L1-v1.0.1` / app `0.17.1`.
+
+
+## DOC-2027-01-02-041 — Isolamento de Source IDs ambíguos (02/01/2027)
+
+### Decisão de segurança
+
+Um ID numérico Mihon não é identidade suficiente quando corresponde a mais de uma extensão/origem. Isto é especialmente importante para fontes/idiomas distintos. Nesses casos, preservar cada linha separadamente e sem Source vinculada é preferível a mesclar ou associar à extensão errada. A retomada por capítulo pode ficar indisponível enquanto não existir identidade externa segura; nenhuma obra ou conclusão deve desaparecer.
+
+### Estado e commits
+
+- Tsunagu-Next, branch `work/windows-desktop`, código atual: `109c3ae5498a9016e1061f15fed5d0b5fa6dbe6d`.
+- Moku-Next, branch `work/windows-desktop`, HEAD de documentação/workflow atual: `1cd01f9494c09f0d87e500b3b94d777bbaf05baf`; código funcional Moku continua no SHA previamente aprovado `5428e2e37f2cba10fd9fb67841adf25eac30e025` (nenhuma lógica funcional Moku alterada nesta rodada).
+- A execução integrada mais recente consultada: run `53308846704`, status `in_progress`, conclusão `pendente`, attempt `1`. Job(s): 165091192992:in_progress/pending. SHA Tsunagu pinado nos logs: `ainda não recuperado`. A validação só conta para o código atual se o SHA pinado for exatamente `109c3ae5498a9016e1061f15fed5d0b5fa6dbe6d` e Go/cross-compile/Gradle concluírem com sucesso.
+
+### Mudanças no Tsunagu
+
+- `lookups.ambiguousSourceIDs` marca IDs com mais de uma extensão instalada e IDs descritos por nomes conflitantes no cabeçalho Sources do backup.
+- A deduplicação `Source ID + URL` é desativada para esses IDs. As entradas são importadas em registros individuais com proveniência local `mihon-ambiguous-source:`, URL original e Source ID legado conservados, mas `extension_id=NULL` e `package_name=""`. Não se usa título ou semelhança textual para escolher a origem.
+- A chave de proveniência é estável para progresso/metadados mutáveis e inclui a ocorrência da entrada no backup. Na reimportação, o marcador persistido é consultado antes de resolver a Source; o registro continua sem vínculo mesmo depois da remoção de uma das extensões que causou a colisão.
+- Nova migration `0049_keep_ambiguous_mihon_source_ids_unlinked.sql` substitui os quatro gatilhos de reassociação numérica e impede que registros marcados como ambíguos sejam religados automaticamente, mesmo que o ID passe a ser único.
+- `preview.go` separa `SourceStatus=ambiguous`, mantém o estado individual `new/existing` e conta cada entrada como não associável. O motivo explica que várias identidades de extensão compartilham o Source ID.
+- Testes existentes foram atualizados para exigir que a remoção de uma extensão não religue uma entrada antes ambígua. Novo teste `TestImportKeepsAmbiguousSourceEntriesSeparateAndUnlinked` usa duas extensões com mesmo ID e duas obras com a mesma URL: espera duas obras, dois capítulos, dois progressos concluídos, duas Sources não vinculadas, preview com dois itens ambíguos, nenhuma mesclagem e nenhuma reassociação após remover uma extensão e reimportar.
+
+### Preservação já coberta neste lote
+
+- Obras sem URL e URLs locais inválidas continuam na Biblioteca sem associação inventada.
+- Duplicatas com identidade realmente exata são reconciliadas, unindo pastas, capítulos, gêneros, bookmarks e progresso. Linhas esparsas posteriores não removem dados melhores, conclusão já registrada ou página mais avançada.
+- IDs internos de capítulos sem URL nunca são exportados como URLs externas; estado conhecido é preservado mesmo sem retomada remota exata.
+- Enriquecimento AniList/MyAnimeList/MangaBaka e `titles.Resolve` permanecem intocados.
+
+### Validação e limites
+
+- A tentativa anterior (run `53297662062`, attempt 3/job `165081898258`) falhou no teste de pastas porque o fixture omitia `BackupCategory.Order`; o importador corretamente usa esse campo. O fixture foi corrigido para `Order: 0` e `Order: 1`.
+- A tentativa posterior do run 53297662062 (job `165086013432`) ainda precisa ser confirmada por logs/resultado; ela antecede a proteção de IDs ambíguos.
+- CI para o HEAD atual permanece obrigatória. Não houve build local porque o ambiente não resolveu github.com; não declarar os testes aprovados sem resultado da CI exata.
+- Migration 0049 não foi executada em banco real. Nenhuma instalação, AppData, banco pessoal ou backup real foi aberto/alterado.
+- O workflow integrado Moku ganhou acionamento manual `workflow_dispatch` e passou a incluir seu próprio YAML no filtro de paths, para permitir uma nova validação sem commit funcional artificial. Isso é alteração de automação apenas; não altera comportamento Moku.
+
+### Estado do lote
+
+Lote 1.5 ativo; Lote 1 não aceito; Lote 2 bloqueado; nenhum Setup gerado. Próximo passo: aguardar/confirmar CI que pinte exatamente `109c3ae5498a9016e1061f15fed5d0b5fa6dbe6d`, corrigir qualquer falha no mesmo lote; depois validar com fixture .tachibk descartável, conferir total de obras/obras concluídas, pastas, capítulos, bookmarks e progresso, exportar/reimportar e executar os gates de Windows/runtime. Setup `L1-v1.0.1` só após validação integral e aceite.
