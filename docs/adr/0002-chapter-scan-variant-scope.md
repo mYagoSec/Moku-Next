@@ -29,7 +29,7 @@ Cada alternativa deve mostrar, quando disponível:
 
 A linha de variante **não deve repetir o nome da Source, extensão, package ou repositório**. O usuário já está dentro da Source que fornece aquela lista; repetir a origem em cada alternativa é desnecessário e sugere incorretamente que opções de outras Sources participam do grupo.
 
-Não inventar idiomas, scanlators ou nomes de edição. Quando o idioma não puder ser identificado, usar um estado explícito como “Idioma não identificado”, sem inferência baseada no nome do capítulo ou da extensão.
+Não inventar idiomas, scanlators ou nomes de edição. Quando o idioma não puder ser identificado, usar um estado explícito como “Idioma não identificado”, sem inferência baseada no nome do capítulo, scanlator ou extensão. Em particular, quando a Source selecionada for ALL/Multi, não copiar o idioma da Source para todas as variantes: o idioma precisa vir de metadado individual confiável de cada scan. O modelo `Chapter` atual do Moku ainda não possui campo explícito de idioma por capítulo, portanto essa parte exige auditoria/expansão do contrato de dados no Lote 2.
 
 ## Ordenação por idioma
 
