@@ -36,7 +36,8 @@
     "Carregar páginas, page count e retomada por chapterId/sourceId do snapshot source-scoped do leitor, sem consultar o inventário ativo para capítulos de outra Source.",
     "Resolver ações de página/bookmark pelo registro source-scoped do capítulo e preservar a página de retomada em Home/Recentes/Histórico.",
     "Abrir bookmarks do leitor e da ficha pelo chapterId/page persistidos, permitindo resolver a Source exata sem depender do inventário ativo.",
-    "Quando pageCount não está disponível até a consulta das páginas, restaurar a página por fração de progresso e contagem real de URLs; preservar prioridade de jumpTo e resumePoint exato."
+    "Quando pageCount não está disponível até a consulta das páginas, restaurar a página por fração de progresso e contagem real de URLs; preservar prioridade de jumpTo e resumePoint exato.",
+    "Preservar a página exata LastPageRead também para capítulos concluídos em importação/exportação .tachibk; round-trip de fixture atualizado e CI integrada em validação."
   ],
   "blockingConditions": [
     "Concluir auditoria da semântica de idioma ALL/EN/PT-BR com o comportamento real das extensões.",
