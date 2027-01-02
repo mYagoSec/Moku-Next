@@ -12,17 +12,17 @@
 - Ambiência da Home: equivalência com os modos aprovados ainda não verificada; comparar no Lote 7.
 - Discord Rich Presence está no código, porém runtime/ciclo de reconexão ainda precisa ser testado.
 - O importador .tachibk do baseline 0.10 pulava obras cuja Source não estava instalada. A branch ativa agora preserva essas entradas como MediaSource com Source ID legado; Source IDs ambíguos não são associados automaticamente.
-- Moku: ALL não deduplica variantes por nome; PT-BR/EN filtram códigos normalizados; navegação explícita respeita a Source alvo. A seleção central de idiomas na aba Extensions está planejada para o Lote 3 e não existe no Setup atual. A capa da Biblioteca é reaproveitada na ficha por identidade exata, sem cache/preload novo.
+- Moku: semântica das variantes de extensão ALL/EN/PT-BR está em revalidação; não confundir código da extensão, opções nativas de conteúdo dentro de uma extensão ALL e idioma individual do scan. A seleção central de configurações nativas continua no Lote 3. A capa é reaproveitada por identidade exata, sem cache/preload novo.
 - **Regra de variante de capítulo (ADR-0002, 02/01/2027):** as variantes são scans/edições oferecidos pela mesma extensão/Source selecionada; não agregam outras Sources/repositórios. As alternativas mostram idioma e scanlator/edição quando disponível, não repetem nome de Source/extensão e ficam agrupadas por idioma. A associação de várias Sources a uma obra no Lote 2 não altera esse escopo.
 - Exportador .tachibk agora preserva Source ID legado e DateFetch; LastPageRead e BackupHistory já eram exportados. Teste de round-trip fixture incluído. Comparação com um backup Suwayomi real ainda pendente.
-- Setup Lote 1 produzido/validado e aguarda teste do usuário; nenhum banco real, AppData normal, instalação Moku preexistente ou backup original foi alterado.
+- Setup `L1-v1.0.0` retirado: apesar do bundle ID próprio, Tsunagu usava `%APPDATA%\Tsunagu`. Fix Moku `af193b49a4bfad332a26427f6d50cb4a1f758624`; runtime Windows do novo diretório ainda pendente.
 
 ## Estado dos lotes
 
 | Ordem | Lote | Prioridade | Estado |
 |---|---|---|---|
-| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 | AGUARDANDO TESTE DO USUÁRIO |
-| 2 | Ficha, Sources associadas, capítulos e progresso | P1 | PLANEJADO |
+| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 | CORREÇÕES NECESSÁRIAS — ciclo 1.5 |
+| 2 | Ficha, Sources associadas, capítulos e progresso | P1 | BLOQUEADO até aceite do Lote 1; release inicial L2-v1.0.0 |
 | 3 | Extensões, Sources, repositórios, credenciais e saúde | P1 | PLANEJADO |
 | 4 | Biblioteca e gerenciamento de coleção | P1 | PLANEJADO |
 | 5 | Descoberta: Global Search, Source browse, Tags e Popular | P1 | PLANEJADO |
@@ -140,3 +140,13 @@ A definição oficial está em [ADR-0002](docs/adr/0002-chapter-scan-variant-sco
 - O adapter atual solicita/carrega scanlator, mas não idioma individual por capítulo (CHAPTER_FIELDS não contém lang e o tipo frontend Chapter não o declara). O Lote 2 deve investigar a disponibilidade desse metadado no contrato da extensão/backend, sem inferência a partir de Source.lang quando a Source é ALL/Multi.
 - A ordenação por grupos de idioma e a filtragem das variantes dentro da Source atual continuam requisitos pendentes de implementação e teste no Lote 2.
 - Também é obrigatório comprovar que a lista entregue ao groupVersions está restrita à Source selecionada: hoje a chave de agrupamento não inclui Source ID e o tipo Chapter não a expõe. Essa ausência não prova falha funcional; é uma verificação de escopo a concluir antes de qualquer refatoração.
+
+
+## DOC-2027-01-02-024 — Estado atual
+
+- Lote 1.5 — CORREÇÕES NECESSÁRIAS; Lote 1 não aceito; Lote 2 bloqueado.
+- Fix app-specific Tsunagu em Moku `af193b49a4bfad332a26427f6d50cb4a1f758624`; Desktop `53280665944` e Windows Rust `53280665943` success. Setup `53280665954` disparado pelo push antigo, sem release ID, não é entrega.
+- Testar no Windows caminho real fora de `%APPDATA%\\Tsunagu`; não limpar esse diretório.
+- Importação pessoal do backup Suwayomi adiada para início do Lote 2 depois do aceite; fixtures permitidas.
+- `L1-v1.0.0` withdrawn; `L1-v1.0.1`/`0.17.1` planned; futura release inicial do lote 2 `L2-v1.0.0`.
+- Feedback de Home 125%/Hero/descrição/ambiência/Recent Activity/labels de mês foi alocado ao Lote 7, sem antecipação.

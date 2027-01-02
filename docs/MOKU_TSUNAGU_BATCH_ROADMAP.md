@@ -92,17 +92,17 @@ O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autor
 
 #### Frente A — idioma como identidade de primeira classe
 
-- Inglês deve ser idioma explícito, visível e selecionável, não escondido dentro de ALL.
-- PT-BR e EN têm o mesmo estatuto funcional; qualquer outro idioma fornecido pelas Sources deve poder ser tratado pelo mesmo modelo.
-- Não existe fallback nem filtro global de idioma para escolher, priorizar ou ocultar variantes. A seleção central de idiomas que alimenta configurações nativas de extensões pertence ao Lote 3 e não pode restringir o Language=ALL nem alterar a identidade exata da Source.
-- O filtro Language da Source oferece ALL e idiomas específicos. ALL agrega todas as variantes realmente retornadas pela Source, sem deduplicar nomes visíveis; não é sinônimo de EN nem uma variante técnica que substitui EN.
-- Filtrar PT-BR retorna somente variantes cujo código normalizado é PT-BR; filtrar EN retorna somente EN. pt_BR e pt-BR são equivalentes para comparação.
-- Uma navegação explicitamente dirigida a uma Source pode alinhar o filtro à língua dessa Source para não esconder o destino selecionado; isso é contexto de navegação, não preferência global.
-- A identidade técnica real da Source/variante deve acompanhar o item: descoberta → ficha → adição à Biblioteca → lista de capítulos → versão alternativa → leitor → progresso/retomada → backup.
-- A mesma obra disponível em PT-BR e EN precisa permanecer em entradas/estados independentes quando essa é a semântica da base 0.17.
-- A ficha deve deixar claro o que está ativo, por exemplo “XComic · PT-BR” ou “Manga Ball · EN”. A linha de cada versão alternativa de capítulo também deve indicar idioma e origem.
-- Configurações nativas por Source continuam na engrenagem; o Moku só aplica opções que a extensão realmente oferece.
-- Não reescrever a tela de navegação por Source nem o agrupamento de capítulos que já existem no 0.17: corrigir os dados/identidades que chegam a esses componentes.
+- ALL, EN, PT-BR e outras linguagens são códigos de variantes de extensão/Sources publicados nos repositórios. Não confundir essa variante com idioma da interface, idioma do conteúdo retornado ou idioma individual de um scan.
+- Relato do usuário: selecionar as variantes habilitadas determina quais extensões aparecem/carregam; sem variante selecionada, extensões não aparecem; habilitar ALL mostra variantes publicadas como ALL; habilitar EN/PT-BR mostra as variantes correspondentes. Reproduzir no fluxo real durante Lote 1.5.
+- Uma extensão publicada como ALL pode ter opções nativas próprias que fazem a mesma Source retornar conteúdo PT-BR, EN ou vários idiomas. A Source continua sendo variante ALL; idiomas retornados são uma camada distinta.
+- Não tratar ALL como agregador universal, sinônimo de EN, fallback global ou união automática de todas as extensões. Respeitar o código da extensão e suas opções nativas.
+- Distinguir (1) seleção/visibilidade de variantes de extensão no catálogo; (2) idiomas de conteúdo configurados dentro de extensão ALL; (3) idioma individual de scan/capítulo.
+- Divergência a investigar: a tela Extensions inicia com langFilter=null, chama tsunagu.extensions() sem parâmetro lang e mostra “All”; groupExtensions() também usa preferredExtensionLang legado para escolher variante primária. Isso não prova sozinho o fluxo completo. Rastrear UI → estado → adapter → backend/catalog e reproduzir as opções antes de alterar.
+- A seleção central que propaga idiomas para configurações nativas compatíveis continua no Lote 3; não confundir com seleção das variantes de catálogo.
+- Preservar identidade composta (repositório + package + Source ID/runtime ID); não substituir silenciosamente a Source selecionada.
+- A mesma obra em entradas independentes PT-BR e EN mantém estados independentes quando essa for a semântica da origem.
+- A ficha/leitor devem identificar a variante real da Source, sem repetir Source em cada linha do expansor de scans.
+- Não reescrever navegação por Source nem agrupamento nativo Moku 0.17. Corrigir somente dados/identidades que a auditoria provar errados.
 
 **Testes essenciais:**
 - uma extensão que ofereça All, EN e PT-BR;
@@ -131,6 +131,7 @@ O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autor
 - A importação deve ser idempotente: importar o mesmo arquivo novamente não duplica obras, capítulos ou pastas.
 - Nenhuma obra pode ser removida/substituída silenciosamente. Resolver conflitos com regra explícita e prévia.
 - No final, reconciliar contagens do arquivo de origem com o resultado importado: toda entrada precisa ter um resultado explicado; nenhuma pode simplesmente sumir.
+- Durante o Lote 1.5, validar com fixtures e cópias descartáveis. A importação do backup pessoal Suwayomi será feita somente no início do Lote 2, após o aceite do Lote 1; não importar esse backup agora.
 
 **Testes essenciais:**
 - backup com todas as Sources instaladas;
@@ -276,13 +277,13 @@ O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autor
 - Deduplicar sem ocultar edições/obras diferentes.
 - Cache/TTL e refresh em background sem bloquear a Home.
 - Rotação Off/5/8/10/15/30 segundos, padrão 8, setas manuais, indicador de posição e pausa no hover/foco/modal.
-- Preservar sinopse Markdown; buscar apenas a descrição do item ativo quando necessário.
+- Preservar sinopse Markdown; buscar apenas a descrição do item ativo quando necessário. A descrição permanece visível separada da ambiência, que é somente fundo visual.
 - Antes de implementar, comparar a ambiência do fork aprovado com os modos/efeitos realmente presentes no 0.17. Só preservar como concluído se houver equivalência observável; caso contrário, completar Off/Home/Home+Preview/All title pages, backdrop baseado na capa, blur/scrim, cor dominante cacheada e fallback.
-- Recent Activity até cinco obras, layout atual + opção compacta/horizontal.
-- Heatmap estilo GitHub, clique em dia, detalhes diário, visão mensal/anual, histórico e estatísticas internas do Moku.
+- Recent Activity até cinco obras, layout atual + opção compacta/horizontal; aproveitar melhor espaços livres sem perder metadados ou ações.
+- Heatmap estilo GitHub, clique em dia, detalhes diário, visão mensal/anual, histórico e estatísticas internas do Moku; rótulos dos meses legíveis, sem corte, com fonte/baseline/espaçamento/alinhamento consistentes.
 - Não desenvolver recursos novos de AniList/MAL; preservar os enriquecimentos upstream já existentes, sem remover ou modificar. A atividade/estatística própria do Moku continua baseada em registros locais.
 
-**Teste do lote:** feeds isolados e combinados, 1/10 itens, 5 pins, pasta exata, Popular com Select all/none, dedupe, rotação e pausas, sinopse presente/ausente, quatro modos de ambiência, histórico/heatmap/estatísticas, zoom/tamanhos de janela.
+**Teste do lote:** feeds isolados e combinados, 1/10 itens, 5 pins, pasta exata, Popular com Select all/none, dedupe, rotação e pausas, sinopse presente/ausente sem ser substituída pela ambiência, quatro modos de ambiência, histórico/heatmap/estatísticas, zoom 125% como referência e 100% como comparação, tamanhos de janela, nomes dos meses legíveis/alinhados, Hero mais compacto e Recent Activity melhor distribuída. Preservar clique, tooltip/detalhe diário, navegação mês/ano, histórico e estatísticas.
 
 ### Lote 8 — Leitor de manga/comics e novels: estabilidade e controles
 **Prioridade P2.**
@@ -502,3 +503,14 @@ A rodada Moku Setup `53204317968` foi acionada após as correções de portabili
 - Setup `Moku-Next-Test_0.17.0_x64-setup.exe`, 127,961,267 bytes, identifier `io.github.MokuProject.Moku.Next.Test`. SHA-256 `3e2c344e49de80f240b03f19efd8e596fc0467ded9e627a84e4bae9ee0aa5bff`.
 - NSIS mostrou três warnings 6040 sobre LangString `choowHowToInstall`; não houve erro de build/payload. Registrar para revisão de acabamento, sem reconfigurar dependências após a CI aprovada.
 - Estado: **AGUARDANDO TESTE DO USUÁRIO**; não iniciar Lote 2 até review/aceite e eventual correção no mesmo lote.
+
+
+#### Refinamentos da Home confirmados em 02/01/2027 — Lote 7, não implementar agora
+
+- Usar 125% como zoom de referência preferido; comparar 100% e tamanhos de janela relevantes, sem alterar à força a escala do Windows.
+- Compactar cuidadosamente a área superior/Hero com obra, capítulos, metadados e descrição, melhorando a densidade e reduzindo scroll excessivo sem descaracterizar o design.
+- Exibir a descrição/sinopse quando disponível, separada da ambiência; o fundo nunca substitui o texto.
+- Aproveitar melhor o espaço livre de Recent Activity sem retirar dados ou ações.
+- Corrigir fonte/cortes/baseline/alinhamento/distribuição/espaçamento dos nomes dos meses do heatmap.
+- Preservar clique no dia, tooltip/detalhes, histórico, seletor e navegação mês/ano e estatísticas.
+- Refinamento de itens de Home existentes; não entra no Lote 1.5.

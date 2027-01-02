@@ -1,20 +1,20 @@
 # Moku + Tsunagu — handoff atual
 
 **Atualizado:** 02/01/2027  
-**Estado:** Lote 1 — AGUARDANDO TESTE DO USUÁRIO. A CI integrada aprovou os SHAs de código Moku `4e95e591a107602e042feaace5aa8b1287bcf5df` + Tsunagu `f332219eaee5ce0632db0f123bd339a5884b52b1`; Setup Windows x64 isolado produzido, extraído e SHA-256 verificado localmente. Falta instalar/testar o Moku Next Test, validar Source/reader e executar round-trip apenas com cópia descartável de backup. Não avançar ao Lote 2 antes do review/aceite.
+**Estado atual:** **Lote 1.5 — CORREÇÕES NECESSÁRIAS**. O Lote 1 não foi aceito e o Lote 2 continua bloqueado. O Setup `L1-v1.0.0` foi retirado: o Tauri tinha bundle ID próprio, mas o backend ainda usava `%APPDATA%\Tsunagu`, compartilhando o perfil normal. A correção foi commitada em Moku `af193b49a4bfad332a26427f6d50cb4a1f758624`; Moku Desktop Validation e Windows Rust Validation passaram nesse SHA. A execução Setup `53280665954` pertence ao gatilho automático antigo, não tem release ID e não é entrega. Próximo candidato: `L1-v1.0.1` (versão técnica pretendida `0.17.1`), status PLANNED e bloqueado até concluir o ciclo.
 
 ## Base fixa
 
 - Moku upstream 0.17.0: 6f758488e7a35f3d4c73833fbff3936e0e3f180b.
 - Tsunagu upstream 0.10.0: d96c6b3d7870b5c2ce3eb73903a866d5794f537c.
 - Branch ativa: `work/windows-desktop` nos dois novos repositórios.
-- O Lote 1 recebeu as correções funcionais e o Setup integrado foi validado no CI. Artefato local: `Moku-Next-Test_0.17.0_x64-setup.exe`; SHA-256 `3e2c344e49de80f240b03f19efd8e596fc0467ded9e627a84e4bae9ee0aa5bff`. Reuso da capa foi coberto por auditoria estática/testes de chave, mas falta confirmação visual do usuário.
+- O Setup `Moku-Next-Test_0.17.0_x64-setup.exe` (`L1-v1.0.0`) está **WITHDRAWN**: o log do Moku Next Test confirmou `C:\Users\Yago\AppData\Roaming\Tsunagu`, compartilhado com o perfil normal. Não solicitar novo teste dessa build. A correção de resolução do diretório está em Moku `af193b49a4bfad332a26427f6d50cb4a1f758624`; runtime Windows ainda precisa ser revalidado.
 
 Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsunagu. São referências de leitura apenas; nunca fazer push/commit/workflow neles. Suas implementações continuam sendo referência obrigatória e podem ser superiores ao upstream.
 
 ## Decisões recentes do usuário
 
-1. PT-BR, EN e demais variantes são idiomas de primeira classe. Em navegação por Source, ALL mostra todas as variantes retornadas; PT-BR/EN filtram códigos normalizados. A seleção central de idiomas na aba Extensions é um recurso separado, confirmado para o Lote 3: ela só preenche configurações nativas multilíngues compatíveis e não filtra nem prioriza Sources.
+1. Distinguir três camadas: variante publicada da extensão/Source (ALL, EN, PT-BR etc.); opções nativas de conteúdo configuradas dentro de uma extensão ALL (que podem retornar PT-BR, EN ou ambos); idioma individual de cada scan, somente se houver metadado confiável. O usuário relatou que a seleção das variantes habilitadas controla quais extensões aparecem/carregam; reproduzir esse fluxo no Lote 1.5. Não tratar ALL como agregador universal/fallback. A seleção central que preenche configurações nativas compatíveis é outra funcionalidade do Lote 3.
 2. Primeira prioridade: importação Suwayomi completa, sem descartar obras porque a Source não está instalada e preservando metadados, pastas, capítulos, lido/não lido, bookmarks, página e histórico disponíveis.
 3. Esses dois fundamentos compõem juntos o Lote 1.
 4. Sobre capas: não criar cache persistente, CoverWarmup, workers ou pré-carga adicional. A única melhoria desejada é reutilizar imediatamente a capa já disponível ao abrir página da obra ou prévia flutuante.
@@ -45,7 +45,7 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 
 | Ordem | Lote | Estado |
 |---|---|---|
-| 1 | Idiomas/variantes + importação Suwayomi + capa imediata | AGUARDANDO TESTE DO USUÁRIO |
+| 1 | Idiomas/variantes + importação Suwayomi + capa imediata | CORREÇÕES NECESSÁRIAS — ciclo 1.5 |
 | 2–6 | Ficha/capítulos; extensões/repositórios/credenciais; Biblioteca; descoberta (inclui recuperação de Popular e Pesquisa Global próprios); migração | PLANEJADOS |
 | 7–11 | Home; leitor/novels; Preparação/upscale; tradução; diagnósticos/portabilidade | PLANEJADOS |
 
@@ -77,7 +77,7 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 
 ## Próxima ação
 
-Aguardar o teste integrado do usuário com `Moku-Next-Test_0.17.0_x64-setup.exe`: validar instalação isolada, boot/backend/sandbox, Sources PT-BR/EN/ALL, ficha/capítulos/leitores/retomada e prévia/cancelamento/confirmação .tachibk. Qualquer import real deve usar somente uma cópia do backup e o perfil isolado Moku Next Test; não tocar no backup Suwayomi original nem no perfil Moku normal. Corrigir qualquer defeito no próprio Lote 1 e gerar novo Setup consolidado somente após a correção. Não avançar ao Lote 2 antes do review/aceite explícito.
+Continuar o Lote 1.5: validar no Windows que Tsunagu usa o diretório abaixo do AppData específico de `io.github.MokuProject.Moku.Next.Test`, nunca `%APPDATA%\Tsunagu`; auditar e reproduzir a semântica de variantes ALL/EN/PT-BR, configurações internas de extensão ALL e identidade de Source até Biblioteca/leitor/progresso; revalidar o reuso imediato da capa e os gates técnicos. A importação real do backup pessoal Suwayomi fica adiada para o início do Lote 2, após aceite do Lote 1; fixtures/DB descartáveis seguem permitidos. Não apagar, mover ou limpar `%APPDATA%\Tsunagu`, não tocar no backup original nem no perfil normal. Não produzir Setup até gates completos; próximo release candidato `L1-v1.0.1` permanece PLANNED. Não avançar ao Lote 2 sem aceite explícito.
 
 ## Restrições
 
@@ -267,3 +267,13 @@ Nenhuma instalação normal, AppData, DB ou backup real foi aberta/alterada. Ani
 - Lacuna técnica confirmada para o Lote 2: CHAPTER_FIELDS e o tipo Chapter atuais do adapter Moku solicitam/carregam scanlator, mas não um idioma individual por capítulo. Investigar se a extensão expõe idioma em cada scan e propagar somente metadado real. Não copiar Source.lang de uma Source ALL/Multi para todos os scans e não inferir idioma pelo nome do scanlator.
 - Verificação de escopo obrigatória no Lote 2: groupVersions() usa chapterNumber (ou id quando sem número) como chave, sem Source ID explícito no modelo Chapter. Isso não comprova mistura, pois a lista pode já estar restrita à Source selecionada. Rastrear SeriesDetail → loadSeries → libraryEntry/Tsunagu → activeChapterList e provar esse escopo antes de modificar o agrupador. Se os capítulos não estiverem limitados a uma Source, resolver a proveniência na camada de dados antes de agrupar.
 - Ainda não há Setup de teste nem aceite visual desta alteração. Não considerar a ordenação por idioma implementada até a lacuna de metadados ser resolvida e o comportamento validado no lote apropriado.
+
+
+## DOC-2027-01-02-024 — Continuidade atualizada (02/01/2027)
+
+- Tsunagu usava `dirs::config_dir()/Tsunagu` e compartilhava `%APPDATA%\\Tsunagu`, apesar do bundle ID separado. Moku commit `af193b49a4bfad332a26427f6d50cb4a1f758624` corrigiu para `app_data_dir()` do produto, fallback `app_config_dir()`, subpasta Tsunagu estável, falha segura sem fallback compartilhado, log completo de caminhos e testes unitários. Desktop CI `53280665944` e Windows Rust CI `53280665943` passaram; runtime Windows ainda precisa ser validado. Setup run `53280665954` foi disparado pelo antigo push e não é release distribuível.
+- Não limpar/mover/migrar `%APPDATA%\\Tsunagu`. Não repetir o Setup retirado `L1-v1.0.0`.
+- Importador continua no escopo Lote 1 com fixtures e DB descartável. Backup pessoal Suwayomi só será importado no início do Lote 2, após o aceite do Lote 1.
+- Revalidar três camadas: variante da extensão ALL/EN/PT-BR; opções nativas de conteúdo dentro da extensão ALL; idioma individual do scan. Não presumir ALL como agregador ou fallback. O código atual `Extensions.svelte` parte de `langFilter=null` e precisa ser rastreado contra o relato do usuário.
+- Home feedback fica no Lote 7: zoom 125% como referência; faixa superior/Hero mais compactos; descrição visível separada da ambiência; Recent Activity usando melhor o espaço; nomes dos meses no heatmap sem corte e com alinhamento/espaçamento; preservar clique/detalhe por dia, mês/ano, histórico e estatísticas.
+- Política de releases: `L1-v1.0.0` retirada/consumida; `L1-v1.0.1`/`0.17.1` PLANNED; Setup seguinte deve atualizar a mesma instalação Moku Next Test.

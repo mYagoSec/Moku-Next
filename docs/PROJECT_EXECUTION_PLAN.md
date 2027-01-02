@@ -2,7 +2,7 @@
 
 **Revisão:** 02/01/2027  
 **Base escolhida:** Moku 0.17.0 + Tsunagu 0.10.0, SHAs fixados abaixo.  
-**Estado geral:** Lote 1 com CI integrada aprovada e Setup Windows x64 produzido/verificado; AGUARDANDO TESTE DO USUÁRIO. Aceite e comparação round-trip com cópia de backup real permanecem pendentes.
+**Estado geral:** Lote 1.5 — CORREÇÕES NECESSÁRIAS. O Setup anterior `L1-v1.0.0` foi retirado porque Tsunagu compartilhava `%APPDATA%\Tsunagu`; correção no Moku `af193b49a4bfad332a26427f6d50cb4a1f758624` passou Desktop/Rust CI, mas o runtime Windows do perfil isolado precisa ser validado. Lote 2 bloqueado até aceite explícito do Lote 1.
 
 ## 1. Fonte de verdade
 
@@ -52,8 +52,8 @@ A lista de 217 funcionalidades é o escopo do produto, não uma ordem automátic
 
 | Ordem | Lote | Prioridade | Estado inicial |
 |---|---|---|---|
-| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 — essencial para usar | AGUARDANDO TESTE DO USUÁRIO |
-| 2 | Ficha, Sources associadas, capítulos e progresso | P1 | PLANEJADO |
+| 1 | Idiomas/variantes + importação integral Suwayomi + capa imediata | P0 — essencial para usar | CORREÇÕES NECESSÁRIAS — ciclo 1.5 |
+| 2 | Ficha, Sources associadas, capítulos e progresso | P1 | BLOQUEADO até aceite do Lote 1; release inicial L2-v1.0.0 |
 | 3 | Extensões, Sources, repositórios, credenciais e saúde | P1 | PLANEJADO |
 | 4 | Biblioteca e gerenciamento de coleção | P1 | PLANEJADO |
 | 5 | Descoberta: Pesquisa Global, Source browse, Tags e Popular | P1 | PLANEJADO |
@@ -108,7 +108,7 @@ Quando o usuário trouxer ideia, correção ou nova funcionalidade:
 
 ## 9. Próxima ação
 
-Aguardar o teste integrado do usuário com o Setup `Moku-Next-Test_0.17.0_x64-setup.exe`, produzido no run `53209540262` e com SHA-256 `3e2c344e49de80f240b03f19efd8e596fc0467ded9e627a84e4bae9ee0aa5bff`. Validar instalação isolada, boot/backend/sandbox, Sources PT-BR/EN/ALL, ficha/capítulos/leitores/progresso/retomada e preview/cancel/confirm de .tachibk. Fazer round-trip real somente em cópia descartável no perfil Moku Next Test. Corrigir qualquer defeito no mesmo Lote 1 e aguardar aceite explícito antes de avançar.
+Lote 1.5: validar no Windows o diretório Tsunagu corrigido em Moku `af193b49a4bfad332a26427f6d50cb4a1f758624`; auditar separadamente variante de extensão ALL/EN/PT-BR, opções nativas de conteúdo dentro de extensão ALL e idioma individual por scan; percorrer identidade da Source ponta a ponta; revalidar capa imediata. Não solicitar novo teste do Setup retirado `L1-v1.0.0`. Não importar backup pessoal Suwayomi nesta fase: a importação real ocorre no início do Lote 2, após o aceite do Lote 1; fixtures descartáveis são permitidas. Próximo candidato `L1-v1.0.1`/app `0.17.1` segue PLANNED. A release humana do futuro Lote 2 começa em `L2-v1.0.0`, com versão técnica global crescente.
 
 
 ## Política obrigatória — provedores de metadados herdados (01/01/2027)
@@ -165,3 +165,10 @@ A opção solicitada para a aba Extensions está na lista mestra (item 6) e ser�
 ## Decisão de produto — variantes de scan do capítulo (02/01/2027)
 
 Consultar [ADR-0002 — Variantes de scan de capítulo são locais à Source selecionada](adr/0002-chapter-scan-variant-scope.md) antes de alterar ficha ou lista de capítulos. Uma variante é um scan/edição do mesmo capítulo oferecido pela mesma extensão/Source que o usuário abriu. Não combinar alternativas de outras Sources, extensões ou repositórios. Mostrar idioma e scanlator/edição quando disponíveis, sem repetir nome de Source/extensão/repositório nas linhas de variantes; agrupar alternativas por idioma para não intercalar línguas. A associação de várias Sources à mesma obra é um recurso separado e não muda esse limite.
+
+
+## DOC-2027-01-02-024 — Correção de estado
+
+O Setup L1-v1.0.0 foi retirado: logs mostraram que Tsunagu usava `%APPDATA%\\Tsunagu`, apesar do bundle ID próprio. Fix Moku `af193b49a4bfad332a26427f6d50cb4a1f758624`; Desktop `53280665944` e Windows Rust `53280665943` success. Setup run `53280665954` foi disparado pelo trigger antigo, sem release ID, não é release nem entrega.
+
+O candidato `L1-v1.0.1`/`0.17.1` segue PLANNED; o futuro primeiro Setup do Lote 2 usará `L2-v1.0.0`, mas Lote 2 permanece bloqueado. Backup pessoal Suwayomi só será importado no início do Lote 2 após aceite do Lote 1. A nova demanda Home está alocada ao Lote 7.
