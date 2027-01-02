@@ -1390,3 +1390,11 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Lote 1.5 permanece ativo; Lote 1 não aceito e Lote 2 bloqueado. `L1-v1.0.1`/app `0.17.1` continua PLANNED; nenhum Setup foi produzido ou distribuído.
 - Pendências que ainda exigem Windows real/teste manual: confirmar que o backend resolve e grava apenas no diretório app-specific do Moku Next Test e nunca em `%APPDATA%\\Tsunagu`; reproduzir a reclamação “sem selecionar idioma as extensões não aparecem” na tela/controle exatos; testar a ficha/capa a partir de uma entrada da Biblioteca com a mesma identidade; executar fixtures .tachibk em DB temporário e completar a matriz de aceite do Lote 1.
 - Nenhuma instalação, AppData, banco real ou backup pessoal foi aberta, alterada ou apagada. Não iniciar Lote 2 nem criar Setup até fechar os gates e receber o aceite explícito.
+
+
+## DOC-2027-01-02-031 — Reexecução da CI no HEAD documental (02/01/2027)
+
+- Após o registro DOC-030, Moku Desktop Validation `53288750186` e Windows Rust Validation `53288750221` também concluíram **success** no HEAD `fa476e9d7d50bc0545e15e0de34815e0c2783c16`.
+- A validação frontend passou diagnósticos, traduções, testes unitários e build estático; a validação Rust passou os testes da biblioteca Tauri no Windows.
+- O HEAD `fa476e9` acrescentou somente documentação ao tree funcional testado em `7cccd9d`; os commits documentais seguintes `ea4e4fb4ceb7b99691c7839419c4d72f0c33936b` e `e3395a4bb0d84e2713950d74066af73d8770a4c2` também alteraram somente handoff/roadmap. Não houve alteração de código executável após os testes verdes.
+- O estado do release permanece PLANNED e Lote 1.5 aberto pelos gates de runtime Windows e reprodução funcional/manual; nenhum Setup foi criado.
