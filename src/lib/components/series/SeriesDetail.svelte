@@ -12,7 +12,6 @@
   import type { MenuEntry } from '#lib/components/shared/ui/ContextMenu.svelte'
   import { chapterMenu, selectionMenu, type ChapterMenuActions } from '#lib/components/series/chapterMenu.ts'
   import { findCachedMangaForSeriesRoute } from '#lib/core/seriesRouteCache.ts'
-  import { formatSourceLabel } from '#lib/core/sourceIdentity.ts'
 
   import { tsunagu } from '#lib/server-adapters/tsunagu/index.ts'
   import { downloadStore }             from '#lib/state/downloads.svelte.ts'
@@ -77,7 +76,6 @@
   const loadingChapters = $derived(mediaId ? seriesState.isLoadingChapters(mediaId) : false)
 
   const sortedChapters  = $derived(seriesState.activeChapterList)
-  const sourceLabel     = $derived(formatSourceLabel(manga?.sourceName, manga?.source))
   // Show filters affect the list only; counts and continue use every chapter.
   const chapterShow     = $derived(get('chapterShow') ?? {})
   const shownChapters   = $derived(filterChapters(sortedChapters, chapterShow))
@@ -494,7 +492,6 @@
           {enqueueing}
           {isLocal}
           contentType={manga?.contentType}
-          {sourceLabel}
           {preferScanlators}
           onOpen={(ch) => { if (manga) seriesState.openReaderForChapter(ch, manga) }}
           onToggleSelect={toggleSelect}
