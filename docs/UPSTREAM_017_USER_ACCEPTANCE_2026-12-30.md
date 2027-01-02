@@ -18,7 +18,7 @@ O usuário pediu integração seletiva: estudar e adaptar os pontos abaixo, não
 - Em uma busca pela própria Source, a seleção/filtro **Language** permite navegar por idioma. O teste exibiu entradas distintas, como XComic ALL e XComic PT-BR.
 - O usuário gostou de poder abrir o menu de contexto da extensão/variante com o botão direito e quer esse tipo de ação disponível no nosso aplicativo de forma geral.
 - O teste mais importante confirmou que a mesma obra, adicionada por outra variante de idioma da mesma extensão, aparece como outra entrada separada na Biblioteca. O usuário considerou esse comportamento uma solução para o problema anterior de PT-BR e EN compartilharem o estado de salvo.
-- Ao abrir uma obra que possui mais de uma variante/versão de capítulo, o upstream pode agrupar o capítulo lógico e mostrar um indicador/seta com a quantidade de versões; ao expandir, o usuário consegue escolher a versão desejada.
+- Ao abrir uma obra em uma extensão/Source, o upstream pode agrupar os scans/edições que essa mesma Source oferece para cada capítulo lógico e mostrar um indicador/seta com a quantidade de versões; ao expandir, o usuário consegue escolher o scan desejado. Esse agrupamento não inclui outras extensões/Sources.
 
 **Requisito de integração:** preservar a identidade exata da variante do início ao fim — resultado de busca, ficha, adição, registro da Biblioteca, capítulos, versão de capítulo escolhida, leitor, progresso e retomada. Não basta mudar rótulos ou desenhar um indicador de idioma. A semântica de Biblioteca independente por variante precisa ser comprovada com testes.
 
