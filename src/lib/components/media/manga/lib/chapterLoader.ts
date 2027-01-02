@@ -129,11 +129,19 @@ export async function loadChapter(
     const urls = cached || !doublePage ? fetched : await stripDegenerateEdges(fetched, useBlob, ctrl.signal);
     if (ctrl.signal.aborted) return;
     if (urls.length === 0) throw new Error(t("reader.noPages"));
+    // Online Sources may not expose pageCount until the page URL list is fetched.
+    // In that case, use the persisted per-chapter fraction with the actual count.
+    // An explicit history jump or exact server resume point always takes priority.
+    const progressResumeTo = pos === "first" && !jump && resumeTo === 0 && opening?.saved?.fraction
+      ? Math.max(1, Math.round(opening.saved.fraction * urls.length))
+      : 0;
+    const finalResumeTo = resumeTo || progressResumeTo;
+    readerState.resumePage = pos === "first" && finalResumeTo > 1 ? finalResumeTo : 0;
     readerState.pageUrls = urls;
     current = { chapterId: id, urls };
-    if (useBlob && resumeTo > 1) {
-      const lo = Math.max(0, resumeTo - 2);
-      const hi = Math.min(urls.length, resumeTo + 4);
+    if (useBlob && finalResumeTo > 1) {
+      const lo = Math.max(0, finalResumeTo - 2);
+      const hi = Math.min(urls.length, finalResumeTo + 4);
       preloadBlobUrls(urls.slice(lo, hi), 900);
     }
     let target: number | null = null;
@@ -152,13 +160,13 @@ export async function loadChapter(
       } else {
         target = urls.length;
       }
-    } else if (resumeTo > 1) {
-      target = Math.min(resumeTo, urls.length || resumeTo);
+    } else if (finalResumeTo > 1) {
+      target = Math.min(finalResumeTo, urls.length || finalResumeTo);
     }
     if (target != null) readerState.pageNumber = target;
     readerState.pageReady = true;
     readerState.loading   = false;
-    if (pos === "first" && resumeTo > 1 && !jump) readerState.resumeVisible = true;
+    if (pos === "first" && finalResumeTo > 1 && !jump) readerState.resumeVisible = true;
 
     prevPrefetch = adjacent.prev
       ? (outgoing && outgoing.chapterId === adjacent.prev.id ? outgoing : { chapterId: adjacent.prev.id, urls: [] })
