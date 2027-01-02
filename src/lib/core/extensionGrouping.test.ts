@@ -4,15 +4,25 @@ import type { Extension } from "#lib/server-adapters/types.ts";
 import { groupExtensions } from "#lib/core/extensionGrouping.ts";
 
 function extension(overrides: Partial<Extension> & Pick<Extension, "id" | "repositoryId" | "packageName" | "name" | "lang">): Extension {
+  const {
+    id,
+    repositoryId,
+    packageName,
+    name,
+    lang,
+    contentType,
+    ...rest
+  } = overrides;
+
   return {
-    id: overrides.id,
-    repositoryId: overrides.repositoryId,
-    packageName: overrides.packageName,
-    name: overrides.name,
-    displayName: overrides.name,
+    id,
+    repositoryId,
+    packageName,
+    name,
+    displayName: name,
     version: "1.0.0",
-    contentType: overrides.contentType ?? "MANGA",
-    lang: overrides.lang,
+    contentType: contentType ?? "MANGA",
+    lang,
     iconUrl: null,
     isNsfw: false,
     supportsLatest: false,
@@ -25,7 +35,7 @@ function extension(overrides: Partial<Extension> & Pick<Extension, "id" | "repos
     installedAt: null,
     installedVersion: null,
     needsUpdate: null,
-    ...overrides,
+    ...rest,
   };
 }
 
