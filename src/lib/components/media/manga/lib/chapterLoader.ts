@@ -8,6 +8,7 @@ import { cancelQueuedFetches, revokeBlobUrl, preloadBlobUrls } from "#lib/core/c
 import { clearResolvedUrlCache, clearPageCache, measureAspect, isDegenerateAspect, cancelMeasureQueue } from "#lib/core/cache/pageCache.ts";
 import { clearPdfChapterCache }                                from "#lib/core/cache/pdfPageUrl.ts";
 import { t }                                                   from "#lib/i18n/index.svelte.ts";
+import { readerPageFromProgress } from "#lib/core/readerSource.ts";
 
 interface Prefetch {
   chapterId: string;
@@ -132,8 +133,8 @@ export async function loadChapter(
     // Online Sources may not expose pageCount until the page URL list is fetched.
     // In that case, use the persisted per-chapter fraction with the actual count.
     // An explicit history jump or exact server resume point always takes priority.
-    const progressResumeTo = pos === "first" && !jump && resumeTo === 0 && opening?.saved?.fraction
-      ? Math.max(1, Math.round(opening.saved.fraction * urls.length))
+    const progressResumeTo = pos === "first" && !jump && resumeTo === 0 && opening?.saved
+      ? readerPageFromProgress({ progress: opening.saved.fraction, completed: false }, urls.length) ?? 0
       : 0;
     const finalResumeTo = resumeTo || progressResumeTo;
     readerState.resumePage = pos === "first" && finalResumeTo > 1 ? finalResumeTo : 0;
