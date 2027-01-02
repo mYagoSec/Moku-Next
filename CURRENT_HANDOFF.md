@@ -274,6 +274,18 @@ Nenhuma instalação normal, AppData, DB ou backup real foi aberta/alterada. Ani
 - Tsunagu usava `dirs::config_dir()/Tsunagu` e compartilhava `%APPDATA%\\Tsunagu`, apesar do bundle ID separado. Moku commit `af193b49a4bfad332a26427f6d50cb4a1f758624` corrigiu para `app_data_dir()` do produto, fallback `app_config_dir()`, subpasta Tsunagu estável, falha segura sem fallback compartilhado, log completo de caminhos e testes unitários. Desktop CI `53280665944` e Windows Rust CI `53280665943` passaram; runtime Windows ainda precisa ser validado. Setup run `53280665954` foi disparado pelo antigo push e não é release distribuível.
 - Não limpar/mover/migrar `%APPDATA%\\Tsunagu`. Não repetir o Setup retirado `L1-v1.0.0`.
 - Importador continua no escopo Lote 1 com fixtures e DB descartável. Backup pessoal Suwayomi só será importado no início do Lote 2, após o aceite do Lote 1.
-- Revalidar três camadas: variante da extensão ALL/EN/PT-BR; opções nativas de conteúdo dentro da extensão ALL; idioma individual do scan. Não presumir ALL como agregador ou fallback. O código atual `Extensions.svelte` parte de `langFilter=null` e precisa ser rastreado contra o relato do usuário.
+- Revalidar quatro camadas: (1) `lang` da entrada base no catálogo; (2) Sources adicionais `package#sourceId` reportadas por uma extensão, que começam disabled e são ativadas no switch “browse language”; (3) preferências nativas de conteúdo dentro da Source, inclusive ALL configurada para PT-BR/EN; (4) idioma individual do scan somente com metadado. O filtro do catálogo em `Extensions.svelte` começa com `langFilter=null` (All), enquanto os filhos adicionais começam disabled; descobrir qual desses fluxos corresponde ao relato “sem seleção não aparece”. Não presumir ALL como agregador/fallback.
 - Home feedback fica no Lote 7: zoom 125% como referência; faixa superior/Hero mais compactos; descrição visível separada da ambiência; Recent Activity usando melhor o espaço; nomes dos meses no heatmap sem corte e com alinhamento/espaçamento; preservar clique/detalhe por dia, mês/ano, histórico e estatísticas.
 - Política de releases: `L1-v1.0.0` retirada/consumida; `L1-v1.0.1`/`0.17.1` PLANNED; Setup seguinte deve atualizar a mesma instalação Moku Next Test.
+
+
+## DOC-2027-01-02-025 — Auditoria de variantes adicionais de idioma (02/01/2027)
+
+A investigação do frontend Moku e backend Tsunagu comprovou uma camada que não estava separada nos textos anteriores:
+
+1. **Idioma do catálogo:** `Extensions.svelte` inicia com `langFilter=null`; a query sem `lang` mostra “All”. `QueryExtensions` e `ListExtensionLanguages` consultam registros base, excluindo package names contendo `#`.
+2. **Sources adicionais dentro da mesma extensão:** `ExtensionSources` retorna a Source própria e entradas por idioma com package `base#sourceId`. `UpsertExtensionLanguage` cria as adicionais com `enabled=false`; `ListInstalledExtensions` lista somente installed AND enabled; `ExtensionSettingsPanel` oferece toggle “browse language” para elas. O teste Tsunagu `TestEveryLanguageOfAnExtensionBecomesASourceOfItsOwn` confirma que a navegação inicialmente lista só a Source própria e que habilitar uma adicional passa a incluí-la.
+3. **Preferências nativas de conteúdo da Source:** as configurações consultadas por Source podem oferecer LIST/MULTI_SELECT/SWITCH; os valores reais determinam o conteúdo que a Source retorna. Uma Source ALL pode oferecer PT-BR/EN conforme relatado.
+4. **Idioma individual de scan:** não está presente no tipo `Chapter`/campos atuais; só exibir se metadado de scan for fornecido.
+
+O relato do usuário de que “sem selecionar idioma, extensões não aparecem/carregam” não coincide com o estado inicial do filtro do catálogo (null = All), mas pode estar se referindo ao toggle das Sources adicionais. Não mudar sem reproduzir o caminho exato. Preservar as quatro camadas e não tratar ALL como agregador/fallback.

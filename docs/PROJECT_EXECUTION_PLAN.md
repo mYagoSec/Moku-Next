@@ -108,7 +108,7 @@ Quando o usuário trouxer ideia, correção ou nova funcionalidade:
 
 ## 9. Próxima ação
 
-Lote 1.5: validar no Windows o diretório Tsunagu corrigido em Moku `af193b49a4bfad332a26427f6d50cb4a1f758624`; auditar separadamente variante de extensão ALL/EN/PT-BR, opções nativas de conteúdo dentro de extensão ALL e idioma individual por scan; percorrer identidade da Source ponta a ponta; revalidar capa imediata. Não solicitar novo teste do Setup retirado `L1-v1.0.0`. Não importar backup pessoal Suwayomi nesta fase: a importação real ocorre no início do Lote 2, após o aceite do Lote 1; fixtures descartáveis são permitidas. Próximo candidato `L1-v1.0.1`/app `0.17.1` segue PLANNED. A release humana do futuro Lote 2 começa em `L2-v1.0.0`, com versão técnica global crescente.
+Lote 1.5: validar no Windows o diretório Tsunagu corrigido em Moku `af193b49a4bfad332a26427f6d50cb4a1f758624`; auditar separadamente lang de catálogo; Sources adicionais package#sourceId (initially disabled, toggle browse language); preferências nativas de conteúdo por Source (ex. ALL com PT-BR/EN); e idioma individual por scan; percorrer identidade da Source ponta a ponta; revalidar capa imediata. Não solicitar novo teste do Setup retirado `L1-v1.0.0`. Não importar backup pessoal Suwayomi nesta fase: a importação real ocorre no início do Lote 2, após o aceite do Lote 1; fixtures descartáveis são permitidas. Próximo candidato `L1-v1.0.1`/app `0.17.1` segue PLANNED. A release humana do futuro Lote 2 começa em `L2-v1.0.0`, com versão técnica global crescente.
 
 
 ## Política obrigatória — provedores de metadados herdados (01/01/2027)
@@ -172,3 +172,12 @@ Consultar [ADR-0002 — Variantes de scan de capítulo são locais à Source sel
 O Setup L1-v1.0.0 foi retirado: logs mostraram que Tsunagu usava `%APPDATA%\\Tsunagu`, apesar do bundle ID próprio. Fix Moku `af193b49a4bfad332a26427f6d50cb4a1f758624`; Desktop `53280665944` e Windows Rust `53280665943` success. Setup run `53280665954` foi disparado pelo trigger antigo, sem release ID, não é release nem entrega.
 
 O candidato `L1-v1.0.1`/`0.17.1` segue PLANNED; o futuro primeiro Setup do Lote 2 usará `L2-v1.0.0`, mas Lote 2 permanece bloqueado. Backup pessoal Suwayomi só será importado no início do Lote 2 após aceite do Lote 1. A nova demanda Home está alocada ao Lote 7.
+
+
+## DOC-2027-01-02-025 — Evidência do fluxo de Sources multilíngues
+
+O código atual diferencia:
+- Consulta do catálogo: `langFilter=null` é “All” e consulta sem `lang`; SQL exclui package names com `#`.
+- Sources adicionais reportadas dentro de uma extensão: `package#sourceId`, armazenadas separadamente, criadas `enabled=false`, habilitadas por switch “browse language”. A navegação só lista registros installed+enabled. Teste Tsunagu `TestEveryLanguageOfAnExtensionBecomesASourceOfItsOwn` cobre o comportamento.
+- Preferências nativas do Source, que podem configurar os idiomas de conteúdo retornados, e idioma individual de scan são camadas independentes.
+O relato do usuário “sem seleção não aparecem extensões” ainda precisa ser localizado na tela exata; o filtro de catálogo atual começa em All. Não alterar até reproduzir.

@@ -96,9 +96,11 @@ O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autor
 - Relato do usuário: selecionar as variantes habilitadas determina quais extensões aparecem/carregam; sem variante selecionada, extensões não aparecem; habilitar ALL mostra variantes publicadas como ALL; habilitar EN/PT-BR mostra as variantes correspondentes. Reproduzir no fluxo real durante Lote 1.5.
 - Uma extensão publicada como ALL pode ter opções nativas próprias que fazem a mesma Source retornar conteúdo PT-BR, EN ou vários idiomas. A Source continua sendo variante ALL; idiomas retornados são uma camada distinta.
 - Não tratar ALL como agregador universal, sinônimo de EN, fallback global ou união automática de todas as extensões. Respeitar o código da extensão e suas opções nativas.
-- Distinguir (1) seleção/visibilidade de variantes de extensão no catálogo; (2) idiomas de conteúdo configurados dentro de extensão ALL; (3) idioma individual de scan/capítulo.
-- Divergência a investigar: a tela Extensions inicia com langFilter=null, chama tsunagu.extensions() sem parâmetro lang e mostra “All”; groupExtensions() também usa preferredExtensionLang legado para escolher variante primária. Isso não prova sozinho o fluxo completo. Rastrear UI → estado → adapter → backend/catalog e reproduzir as opções antes de alterar.
-- A seleção central que propaga idiomas para configurações nativas compatíveis continua no Lote 3; não confundir com seleção das variantes de catálogo.
+- Distinguir quatro camadas: (1) metadado lang da entrada de extensão no catálogo; (2) Sources adicionais que a extensão reporta como package#sourceId, criadas disabled e habilitáveis individualmente na tela de Source settings; (3) preferências nativas de idioma de conteúdo dentro de uma Source, inclusive ALL; (4) idioma individual de cada scan/capítulo, se houver metadado real.
+- Evidência atual: Extensions.svelte inicia langFilter=null e consulta catálogo sem lang (All); SQL QueryExtensions filtra o lang da entrada base e exclui package_name contendo '#'. ExtensionSources retorna a linha principal mais Sources adicionais; UpsertExtensionLanguage cria as adicionais enabled=false; a UI ExtensionSettingsPanel tem switch para mostrar/ocultar Sources adicionais; ListInstalledExtensions consulta installed=true AND enabled=true. O teste extension_languages_test.go verifica que inicialmente só a Source principal aparece para navegação e que habilitar uma adicional a expõe.
+- Portanto, a frase do usuário “sem selecionar idioma, extensões não aparecem” ainda precisa ser associada à tela/caminho exato: não corresponde ao estado inicial do filtro de catálogo (null = All), mas pode se referir ao toggle de Sources adicionais. Reproduzir antes de alterar.
+- groupExtensions() também usa preferredExtensionLang legado para escolher a variante primária; investigar se isso só ordena agrupamentos ou altera visibilidade, sem assumir que é defeito.
+- A seleção central que propaga idiomas para configurações nativas compatíveis continua no Lote 3; não confundir com seleção das variantes de catálogo nem com o toggle individual de Sources adicionais.
 - Preservar identidade composta (repositório + package + Source ID/runtime ID); não substituir silenciosamente a Source selecionada.
 - A mesma obra em entradas independentes PT-BR e EN mantém estados independentes quando essa for a semântica da origem.
 - A ficha/leitor devem identificar a variante real da Source, sem repetir Source em cada linha do expansor de scans.
@@ -514,3 +516,13 @@ A rodada Moku Setup `53204317968` foi acionada após as correções de portabili
 - Corrigir fonte/cortes/baseline/alinhamento/distribuição/espaçamento dos nomes dos meses do heatmap.
 - Preservar clique no dia, tooltip/detalhes, histórico, seletor e navegação mês/ano e estatísticas.
 - Refinamento de itens de Home existentes; não entra no Lote 1.5.
+
+
+#### Evidência técnica adicional de idioma/Sources — DOC-025 (02/01/2027)
+
+- Tsunagu `extensions.sql`: `QueryExtensions`/ `ListExtensionLanguages` excluem `package_name` contendo `#`; o campo `lang` do filtro se aplica às entradas base do catálogo.
+- Tsunagu `ListExtensionSources` retorna a Source da extensão primeiro e depois entradas com package `base#sourceId`.
+- Tsunagu `UpsertExtensionLanguage` cria Sources adicionais com `enabled=false`; `ListInstalledExtensions` retorna somente `installed=true AND enabled=true`.
+- Teste `backend/internal/sync/extension_languages_test.go::TestEveryLanguageOfAnExtensionBecomesASourceOfItsOwn` comprova: antes de habilitar uma língua adicional, a navegação só lista a Source principal; depois de habilitar a Source adicional, ela também aparece; desinstalar o package base desinstala seus filhos.
+- Moku `ExtensionSettingsPanel.svelte` exibe switch “browse language” para linhas com package `#` e atualiza o estado ao alternar. O filtro de idioma da tela `Extensions.svelte` é separado (null = All).
+- Não confundir o toggle de Source adicional com as preferências nativas de conteúdo na mesma Source ou com o idioma por capítulo. O fluxo visto pelo usuário precisa ser reproduzido antes de mudar implementação.

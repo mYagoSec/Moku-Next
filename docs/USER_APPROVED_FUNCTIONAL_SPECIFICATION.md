@@ -74,29 +74,38 @@ São conceitos diferentes:
 - A seleção central não oculta, prioriza ou troca Sources/variantes; não restringe o filtro Language=ALL e não muda a identidade/progresso de uma obra.
 - Não confundir idioma de conteúdo com o idioma da interface do Moku.
 
-### 2.3 Variantes de extensão/Sources: ALL, EN, PT-BR e outros idiomas
+### 2.3 Idioma/variante do catálogo de extensões
 
-**O que é:** identificação e habilitação das variantes de extensão/Sources publicadas pelos repositórios. O código ALL/EN/PT-BR pertence à variante da extensão no catálogo. Não é o idioma da interface, o idioma de conteúdo retornado pela extensão ou o idioma individual de um scan.
+**O que é:** o idioma declarado para cada entrada de extensão no catálogo do repositório (por exemplo ALL, EN, PT-BR). É o metadado da extensão publicada, não o idioma da interface nem, necessariamente, o idioma de todo conteúdo que ela pode retornar.
 
-**Relato do usuário que deve ser reproduzido no fluxo real no Lote 1.5:**
-- A seleção das variantes habilitadas determina quais extensões aparecem/carregam. Sem uma variante selecionada, as extensões não aparecem; habilitar ALL mostra extensões publicadas como ALL; habilitar EN ou PT-BR mostra as variantes correspondentes.
-- Uma extensão publicada como ALL pode expor opções nativas próprias que fazem a mesma Source retornar conteúdo em PT-BR, EN ou ambos. A Source continua sendo a variante ALL; os idiomas internos do conteúdo são uma camada separada.
-- Não tratar ALL como agregador universal de todas as extensões/idiomas, sinônimo de EN ou fallback automático.
+**O que o código atual comprova:**
+- A tela `Extensions.svelte` inicia com `langFilter=null`, consulta o catálogo sem parâmetro `lang` e apresenta o estado “All”. Nesse filtro, ausência de idioma significa consulta sem restrição de idioma, não uma seleção vazia.
+- O SQL `QueryExtensions` filtra pelo campo `extensions.lang` quando recebe um valor e exclui registros cujo `package_name` contém `#`; o catálogo mostra as entradas base de extensão, não as Sources adicionais descobertas dentro delas.
+- Logo, o filtro de idioma do catálogo e os toggles de Sources adicionais descritos abaixo são mecanismos diferentes.
 
-**Contrato funcional e itens a verificar:**
-- Preservar os códigos reais publicados (ALL, EN, PT-BR e outros efetivamente oferecidos). Normalizar representações equivalentes como `pt_BR` e `pt-BR` para comparação, sem reclassificar ALL como idioma específico.
-- Reproduzir os estados sem seleção, ALL, EN e PT-BR e verificar quais extensões aparecem, quais são consultadas e quais resultados retornam. Não ocultar uma variante habilitada nem mostrar uma desabilitada por preferência/fallback implícito.
-- Ao pesquisar/abrir uma obra, preservar a identidade exata do repositório, extensão/package, Source ID/runtime ID e obra através da ficha, Biblioteca, capítulos, leitor, progresso e retomada.
-- As configurações nativas dentro de uma extensão ALL são independentes. Só usar campos/opções que o schema real da extensão oferece; não inventar parâmetros.
-- A seleção central que aplica vários idiomas aos controles nativos compatíveis continua alocada ao Lote 3. Ela não substitui a seleção de variantes do catálogo.
+**Relato do usuário a reproduzir no fluxo real no Lote 1.5:** a escolha de variante ALL/EN/PT-BR influencia quais entradas de extensão/Sources aparecem ou carregam para pesquisa/navegação. O usuário também relatou que, sem escolher uma variante, não vê/carrega as extensões esperadas. Esse relato ainda precisa ser reproduzido na tela/caminho exato antes de mudar a semântica do filtro do catálogo, pois o caminho atual acima usa `null = All`.
 
-**Divergência de implementação a investigar antes de codificar:** `src/lib/components/extensions/Extensions.svelte` inicia com `langFilter=null`, consulta `tsunagu.extensions()` sem parâmetro de idioma e apresenta “All”. `groupExtensions()` também usa `preferredExtensionLang` legado para selecionar uma variante primária. Isso não prova isoladamente o comportamento de todo o fluxo; rastrear UI → estado → adapter → backend/catalog e reproduzir o relato antes de alterar.
+**Contrato:** preservar os códigos reais publicados e normalizar apenas equivalentes (`pt_BR`/ `pt-BR`); não tratar ALL como agregador universal, sinônimo de EN ou fallback automático. Ao pesquisar/abrir uma obra, preservar repositório, package, Source ID/runtime ID e identidade até Biblioteca, ficha, capítulos, leitor, progresso e retomada.
 
-### 2.4 Idioma individual de variante/scan de capítulo
+#### Sources adicionais por idioma oferecidas por uma extensão
 
-Este é um terceiro dado, independente da variante da extensão e das configurações internas de conteúdo. Exibir/ordenar idioma por scan somente quando a extensão/backend fornecer metadado individual confiável. O contrato atual `CHAPTER_FIELDS` e o tipo frontend `Chapter` não expõem `lang`; não copiar `Source.lang=ALL` para todos os scans nem inferir pelo scanlator ou título. O expansor mantém o mecanismo nativo Moku 0.17 e permanece restrito à extensão/Source selecionada, sem agregar variantes de outras Sources.
+Uma extensão instalada pode expor várias entradas nativas em `ExtensionSources`: a Source principal e Sources adicionais identificadas por package names como `package#sourceId`. O backend mantém essas linhas separadas por Source ID e idioma. As Sources adicionais são criadas com `enabled=false` e começam ocultas da navegação; a tela `ExtensionSettingsPanel.svelte` apresenta um switch “browse language” para habilitar/desabilitar cada Source adicional. O resolver `ListInstalledExtensions` lista somente linhas `installed=true AND enabled=true`. A desativação oculta aquela Source de novas navegações; não deve apagar nem invalidar títulos já salvos nela.
 
-### 2.4 Catálogo de extensões e Sources
+Isso é um controle de disponibilidade de Sources individuais dentro da extensão. Não é o filtro do catálogo, não é uma preferência de idioma de conteúdo e não é a seleção central do Lote 3. Manter o package e Source ID de cada linha, sem colapsar as Sources por idioma ou nome.
+
+### 2.4 Configurações nativas de idioma do conteúdo
+
+Uma extensão/Sources pode expor, por meio de suas configurações nativas, opções como lista, multi-seleção ou toggles para definir quais idiomas de conteúdo retornar. O usuário confirmou o caso de uma extensão cuja variante publicada é ALL poder ser configurada para entregar conteúdo PT-BR, EN ou ambos. A variante da extensão permanece ALL; os valores selecionados são opções internas de conteúdo. Só mostrar/aplicar valores realmente declarados pelo schema nativo.
+
+A seleção central que aplica uma lista múltipla de idiomas aos controles nativos compatíveis continua alocada ao Lote 3. Ela não substitui o filtro do catálogo, não habilita automaticamente Sources adicionais e não troca a identidade da Source.
+
+### 2.5 Idioma individual de variante/scan de capítulo
+
+Este é um quarto dado, independente da variante da extensão, da Source adicional habilitada e das configurações de conteúdo. Exibir/ordenar idioma por scan somente quando a extensão/backend fornecer metadado individual confiável. O contrato atual `CHAPTER_FIELDS` e o tipo frontend `Chapter` não expõem `lang`; não copiar `Source.lang=ALL` para todos os scans nem inferir pelo scanlator ou título. O expansor mantém o mecanismo nativo Moku 0.17 e permanece restrito à extensão/Source selecionada, sem agregar variantes de outras Sources.
+
+### 2.5 Catálogo de extensões e Sources
+
+### 2.6 Catálogo de extensões e Sources
 **O que é:** a área para descobrir quais fontes de conteúdo existem e quais estão instaladas.
 
 **Comportamento esperado:**
@@ -106,7 +115,7 @@ Este é um terceiro dado, independente da variante da extensão e das configura�
 - Exibir rapidamente as extensões instaladas, sem aguardar a contagem de obras salvas de todas elas.
 - Quando a tela tiver contagens de obras por Source, carregar essas contagens em segundo plano e sem travar a listagem.
 
-### 2.5 Gerenciamento de extensões e repositórios
+### 2.7 Gerenciamento de extensões e repositórios
 **O que é:** instalar e manter as extensões que conectam o Moku a sites e catálogos de leitura.
 
 **Comportamento esperado:**
@@ -119,7 +128,7 @@ Este é um terceiro dado, independente da variante da extensão e das configura�
 - Isolar binário, configuração, cookies, cache, Sources e estado de instalação por identidade de repositório. Não assumir que nomes iguais significam a mesma extensão.
 - Não remover uma extensão automaticamente por falha de saúde; avisar sobre obras salvas e deixar a decisão para o usuário.
 
-### 2.6 Configurações individuais e credenciais
+### 2.8 Configurações individuais e credenciais
 **O que é:** painel que apresenta as opções nativas de cada extensão ou Source.
 
 **Comportamento esperado:**
@@ -130,7 +139,7 @@ Este é um terceiro dado, independente da variante da extensão e das configura�
 - Mascarar segredos, não revelar o valor salvo ao reabrir o campo e nunca incluir credenciais em logs ou diagnósticos.
 - Se uma extensão possuir várias Sources, identificar a Source antes de apresentar as configurações correspondentes.
 
-### 2.7 Saúde das extensões
+### 2.9 Saúde das extensões
 **O que é:** um diagnóstico que testa se as Sources estão respondendo, sem confundir uma falha de teste com prova de que a extensão inteira está quebrada.
 
 **Comportamento esperado:**
@@ -141,7 +150,7 @@ Este é um terceiro dado, independente da variante da extensão e das configura�
 - Não desinstalar, desabilitar nem apagar obras por causa do resultado do health check.
 - O teste não deve afirmar que a leitura de capítulos funciona só porque Popular ou Latest respondeu.
 
-### 2.8 FlareSolverr
+### 2.10 FlareSolverr
 **O que é:** serviço auxiliar para lidar com desafios anti-bot de algumas páginas, quando a Source realmente exige isso.
 
 **Comportamento esperado:**
