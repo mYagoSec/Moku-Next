@@ -1,6 +1,7 @@
 name: Tsunagu Next Backend Validation
 
 on:
+  workflow_dispatch:
   push:
     branches: [work/windows-desktop]
     paths:
