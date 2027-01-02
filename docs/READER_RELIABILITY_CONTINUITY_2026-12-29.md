@@ -199,3 +199,8 @@ Continuam pendentes: Single/Double/Long Strip, páginas 1/7/última, late decode
 - A correção garante a regra de Source no caminho manga/novel, mas não prova ainda que ela seja a única causa do relato original “This chapter has no pages”. Ainda precisam ser exercitados Source real, chapter ID, URLs e resposta de imagem end-to-end.
 - Moku Desktop Validation `53289010041` e Windows Rust Validation `53289009774` passaram no HEAD documental `571621471c9b3bd8f2aee353148ac3bf62e8c638`. Moku code grouping fix `9e1b7fbaa8db6fbd6fc38f2ecbd3352620275288` e fixture `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc` permanecem validados.
 - Lote 1.5 segue ativo; nenhum Setup foi criado. Antes de fechar o Lote 1: CI Go/Sandbox no SHA Tsunagu exato, leitura real com duas Sources e falha simulada na primeira, leitura local baixada, runtime Windows isolado, semântica ALL/EN/PT-BR, capa imediata e checklist manual. Importação do backup pessoal permanece adiada até o Lote 2 após aceite.
+
+
+## DOC-2027-01-02-033 — Validação cruzada da Source do leitor (02/01/2027)
+
+O teste Tsunagu foi reforçado em `7fa4ab884e339a93de466ef2245fcf4f21e01854`: agora a Source alternativa é explicitamente PT-BR e a Source original EN; o fallback genérico é forçado para PT-BR e `Serving.Own` deve continuar retornando EN do chapter row. Continuidade Tsunagu atualizada em `099a273344e4d2dd8c5bb333dd8b35abd372571a`. CI/Go não executados: não há run/status de Actions para o SHA e o clone local falhou por DNS. Moku Desktop `53289833389` e Windows Rust `53289833385` passaram no HEAD `6fb50927f9250c3cd692a2ffa2b446c67569af12`. Correção Tsunagu cobre páginas/imagens, prefetch e texto novel; fallback genérico e vídeo ficam fora deste ajuste. Lote 1.5 aberto; sem Setup.
