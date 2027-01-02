@@ -1,7 +1,7 @@
 # Moku + Tsunagu — handoff atual
 
 **Atualizado:** 02/01/2027
-**Estado atual:** **Lote 1.5 — CORREÇÕES NECESSÁRIAS**. O Lote 1 ainda não foi aceito e o Lote 2 continua bloqueado. Setup `L1-v1.0.0` segue retirado por compartilhar `%APPDATA%\\Tsunagu`; não instalar. Moku code HEAD permanece `5428e2e37f2cba10fd9fb67841adf25eac30e025`, com Desktop `53299878453` e Windows Rust `53299878462` aprovados no SHA funcional anterior `040b8d7c0d33abc3a16ef09a9e48dc65d0484841`. Tsunagu HEAD funcional atual `1d3e6f4361eda8ef662f90b6e28cf00e980cd3c0`; a CI integrada Moku `53297662062`, job `165081898258`, estava em execução, ainda sem SHA pinado/resultado final confirmado. Importação agora preserva obras sem URL e reconcilia duplicatas exatas sem perder estado; detalhes em DOC-039 e no log. Lote 1 permanece não aceito; runtime Windows/fixtures/aceite continuam pendentes. `L1-v1.0.1`/app `0.17.1` permanece `planned`.
+**Estado atual:** **Lote 1.5 — CORREÇÕES NECESSÁRIAS**. Lote 1 não aceito; Lote 2 bloqueado; `L1-v1.0.0` segue withdrawn por compartilhar `%APPDATA%\\Tsunagu` (não instalar). Moku code HEAD `5428e2e37f2cba10fd9fb67841adf25eac30e025`; Desktop/Rust aprovados apenas no SHA funcional anterior `040b8d7c0d33abc3a16ef09a9e48dc65d0484841` (runs `53299878453`/`53299878462`). Tsunagu code HEAD final atual `d80bb60ccfe2229867c0ab8b721cbe53be4d689e`. CI integrada run `53297662062`, attempt 3/job `165081898258`: etapa Go failure, Gradle skipped; pin/checkout passaram, mas SHA exato e detalhe da falha não ficaram acessíveis (logs 404); job segue `in_progress` em pós-etapas, bloqueando rerun. Essa execução precede `d80bb60` e não o valida. Chaves órfãs estáveis e contagem de prévia corrigidas; DOC-039/040 e log registram. Nenhum Setup. `L1-v1.0.1`/0.17.1 continua planned.
 
 ## Base fixa
 
@@ -528,4 +528,48 @@ Arquivos funcionais:
 
 ### Estado do lote e próximo passo
 
-Lote 1.5 continua ativo; Lote 1 não foi aceito e Lote 2 continua bloqueado. Nenhum Setup foi gerado. Próximo passo: confirmar nos logs a pinagem e o resultado CI do Tsunagu HEAD `1d3e6f4361eda8ef662f90b6e28cf00e980cd3c0`; corrigir quaisquer falhas no mesmo lote; depois executar round-trip com fixture .tachibk descartável e gates manuais Windows. Só após a validação consolidada e os gates já definidos poderá ser considerada a entrega `L1-v1.0.1` / app `0.17.1`.
+Lote 1.5 continua ativo; Lote 1 não foi aceito e Lote 2 continua bloqueado. Nenhum Setup foi gerado. Próximo passo: encerrar a execução CI que está em pós-etapas, examinar a falha Go quando os logs estiverem acessíveis, validar exatamente `d80bb60ccfe2229867c0ab8b721cbe53be4d689e` e corrigir no mesmo lote. Em seguida: fixture .tachibk descartável, runtime Windows, gates integrados e review/aceite. Somente depois considerar `L1-v1.0.1` / app `0.17.1`.
+
+
+## DOC-2027-01-02-040 — Chaves estáveis, prévia de preservação e CI pendente (02/01/2027)
+
+### Escopo e decisão
+
+Continuação do DOC-039 dentro do Lote 1.5. Nenhuma obra do backup pode ser descartada por falta de URL/Source; status de leitura/conclusão deve permanecer. Retomada exata é opcional quando o capítulo não possui uma identidade externa confiável. Nunca associar por título aproximado.
+
+### Estado exato antes desta revisão
+
+- Moku-Next `work/windows-desktop` code HEAD: `5428e2e37f2cba10fd9fb67841adf25eac30e025`; neste ciclo só documentação canônica Moku foi atualizada, sem alteração funcional no Moku.
+- Tsunagu-Next `work/windows-desktop` code HEAD atual: `d80bb60ccfe2229867c0ab8b721cbe53be4d689e`.
+- Moku docs commit anterior: `c284f4397e74e2b16032722836879c19aa1d5eaf`.
+- Tsunagu docs espelho anterior: `67e5ed54b40c17bfb73c8f0069095795143b8e6d`.
+- Os repositórios FujiKrieg antigos foram somente leitura. Nenhum branch `main`, upstream, instalação, AppData, banco ou backup pessoal foi modificado.
+
+### Alterações de backend após DOC-039
+
+Commits adicionais no Tsunagu, sempre em `work/windows-desktop`:
+- `46217199728f4fe7f63ca775a0b845842d694980` — torna as chaves locais de entradas/capítulos sem URL independentes de progresso, leitura, bookmark, fetch, categorias e outras propriedades mutáveis. A identidade local usa posição da obra/capítulo e campos estáveis (Source numérico legado, título, autor/artista; nome/número do capítulo). Isso evita que progresso atualizado reimporte como outra obra/capítulo. Sem URL, mudanças de posição/título/autor/artista ainda podem exigir um novo item: a implementação prefere uma possível duplicata visível a uma associação falsa.
+- `d80bb60ccfe2229867c0ab8b721cbe53be4d689e` — a prévia volta a contabilizar uma obra cujo Source não é associável em `unassociableEntries`, sem mudar o status individual da obra (`new`/`existing`) nem somá-la como inválida. A UI Moku já apresenta `invalidEntries + unassociableEntries` e mantém a linha individual, portanto o contador agregado volta a refletir corretamente as entradas sem Source vinculável. Testes foram atualizados para o total 2 em fixtures com duas entradas órfãs.
+- A proteção anterior de duplicatas exatas continua ativa: une capítulos/pastas/gêneros/progresso e não permite que uma linha esparsa posterior apague metadados melhores, conclusão anterior ou a página mais avançada.
+- A migration `0048_keep_unaddressable_mihon_entries_unlinked.sql` continua limitando os quatro gatilhos de reassociação a registros com URL externa não vazia.
+- Export não expõe as URIs internas sintéticas como URLs de Source/capítulo; histórico sem URL confiável não é exportado como se tivesse vínculo válido.
+- AniList/MAL/MangaBaka e demais enriquecimentos herdados ficaram intocados.
+
+### Testes adicionados/ajustados
+
+- `TestImportDBMergesDuplicateIdentityAndPreservesUnaddressableEntry`: duas linhas do mesmo Source ID + URL devem unir duas pastas/capítulos, metadados e estado lido; uma linha posterior esparsa não pode apagar título/descrição, conclusão/progresso 1 ou página salva 16.
+- `TestImportExportPreservesUnaddressableSourceAndChapterURLs`: mantém Source ID legado, URL vazia, capítulo concluído, página e bookmark no round-trip; prévia reconhece itens existentes e os conta como não associáveis.
+- `TestPreviewImportReconcilesEntriesWithoutMutatingDatabase`: itens com Source indisponível, ID ambíguo e URL Local inválida continuam diferenciados; entradas preservadas sem URL aumentam a contagem de não associáveis, mas mantêm status individual novo/existente. Prévia não muta o banco.
+- Reimportação com progresso alterado em entrada sem URL deve manter o mesmo item e capítulo (sem duplicar), atualizar a página e não rebaixar uma conclusão já registrada.
+
+### Validação CI e limitação atual
+
+- Tsunagu SHA `41c315e6d9789fe5e911754c1e7a99f0eafd0292` continua tendo validação anterior aprovada: Moku run `53297662062`, job anterior `165068054123`, com Go build/vet/test, seis cross-compilações e Gradle Sandbox.
+- A tentativa posterior desse mesmo run, attempt 3/job `165081898258`, iniciou em `2027-01-02T13:46:30Z`. Pin/checkout/verificação de SHA concluíram, porém **Go build/vet/test/cross-compilation terminou em failure** e Gradle foi skipped. O job ficou em `in_progress` nas etapas pós-execução de Nix/cache; tentativa de rerun foi recusada porque o workflow ainda estava running. Download do log retornou `404 BlobNotFound`, portanto não foi possível inspecionar a mensagem específica nem extrair o SHA pinado. Essa execução necessariamente precede o Tsunagu HEAD final `d80bb60` e **não valida** esse SHA.
+- A execução local foi tentada via `git clone --single-branch --branch work/windows-desktop` de Tsunagu-Next, mas o container não resolveu `github.com` (DNS), logo não houve build/test local. Não declarar aprovação do novo código.
+- O SHA final `d80bb60` ainda precisa de validação Go build/vet/test, seis cross-compilações e Gradle Sandbox no SHA exato. Corrigir falhas no mesmo Lote 1.5.
+- Nenhuma migration executada em banco real; nenhum fixture derivado do backup pessoal foi utilizado.
+
+### Estado e próximo passo
+
+Lote 1.5 continua ativo; Lote 1 não aceito; Lote 2 bloqueado; nenhum Setup foi gerado. Próximo passo obrigatório: liberar/concluir a tentativa CI em andamento e executar CI para o Tsunagu exato `d80bb60ccfe2229867c0ab8b721cbe53be4d689e`; identificar a falha anterior nos logs quando disponíveis; corrigir no mesmo lote. Depois disso, rodar round-trip com fixture .tachibk descartável, confirmar catálogo total e estados (read/completed/bookmarks/pages/folders/metadata), reexportar/reimportar e executar os gates manuais de Windows. Só após validação consolidada e review/aceite poderá ser considerado o Setup `L1-v1.0.1` / app `0.17.1`.
