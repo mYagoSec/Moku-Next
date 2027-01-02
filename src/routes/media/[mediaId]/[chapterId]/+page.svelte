@@ -70,7 +70,7 @@
             if (cancelled) return;
             const exactVariant = variants.find(variant => variant.id === source.extensionId);
             sourceLabel = exactVariant
-              ? formatSourceLabel(exactVariant.name, exactVariant)
+              ? (formatSourceLabel(exactVariant.name, exactVariant) ?? source.extensionName)
               : `${source.extensionName} · ${source.externalId}`;
           }
 
