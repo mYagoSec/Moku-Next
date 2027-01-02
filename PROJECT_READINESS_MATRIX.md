@@ -189,3 +189,10 @@ Auditoria da capa: cache da rota reutiliza somente o mesmo media ID e, para Sour
 Auditoria estática do importador atual Tsunagu: 12 testes já existem; código preserva Source indisponível/ambígua, capítulos, DateFetch, bookmarks, progresso, histórico, categorias e tracking. O teste de enriquecimento verifica preservação de metadados do provider, separando-os da descrição da Source. Nenhum provedor foi alterado. Não foi executado novo Go suite nesta sessão e nenhum workflow Actions foi retornado para o HEAD Tsunagu `42247c388b6f1007a274da41b9c86417cf6cf86d`.
 
 Lote 1.5 continua ativo; Setup `L1-v1.0.1` permanece PLANNED. Gates manuais: isolamento real do diretório Tsunagu no Windows, reprodução precisa do filtro/idioma relatado, teste visual da capa e fixtures .tachibk em DB temporário. Sem ações em instalações/AppData/banco/backups reais; sem avanço para Lote 2 e sem Setup nesta etapa.
+
+
+## DOC-2027-01-02-032 — Reader com Source exata
+
+Foi confirmado que o backend novo usava `titles.Try` em `Chapter.Pages`, `servePage` e prefetch. `Try` podia preferir uma Source alternativa lembrada por 30 min; `ListChapterAlternates` do SQL atual não filtrava idioma. O fork antigo limitava fallback a idioma conhecido/igual, mas ainda cruzava Sources — incompatível com a regra mais recente de Source independente registrada em `PROJECT_CONTINUITY.md`.
+
+Tsunagu adiciona `Serving.Own` e usa a Source gravada no próprio capítulo em Graph Pages, REST imagem, prefetch e texto de novels. Downloads locais seguem primeiro. Teste novo força uma fallback genérica para Source B e comprova que Own ainda retorna Source A. Código `0cef187`, HEAD final `becef41`. O workflow Go/Sandbox deveria rodar build/vet/test/cross-compile/Gradle, mas não há runs nem commit checks expostos para este SHA; o teste novo segue sem execução. Sem Setup: reader end-to-end, CI Tsunagu, isolamento Windows, idioma/capa e aceite continuam bloqueadores do Lote 1.5.

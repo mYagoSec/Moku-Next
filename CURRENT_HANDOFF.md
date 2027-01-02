@@ -352,3 +352,26 @@ O locale inglês do painel traz o hint “Switch on the languages you want to br
 - Lote 1.5 permanece ativo; Lote 1 não aceito e Lote 2 bloqueado. `L1-v1.0.1`/app `0.17.1` continua PLANNED; nenhum Setup foi produzido ou distribuído.
 - Pendências que ainda exigem Windows real/teste manual: confirmar que o backend resolve e grava apenas no diretório app-specific do Moku Next Test e nunca em `%APPDATA%\\Tsunagu`; reproduzir a reclamação “sem selecionar idioma as extensões não aparecem” na tela/controle exatos; testar a ficha/capa a partir de uma entrada da Biblioteca com a mesma identidade; executar fixtures .tachibk em DB temporário e completar a matriz de aceite do Lote 1.
 - Nenhuma instalação, AppData, banco real ou backup pessoal foi aberta, alterada ou apagada. Não iniciar Lote 2 nem criar Setup até fechar os gates e receber o aceite explícito.
+
+
+## DOC-2027-01-02-032 — Reader: manter o conteúdo ligado à Source do capítulo (02/01/2027)
+
+### Diagnóstico confirmado no backend 0.17
+- A navegação Moku solicita `Chapter.pages` e depois abre `/content/{mediaId}/{chapterId}/pages/{n}`. O caminho antigo resolvia páginas no Graph resolver e no REST `servePage` através de `titles.Try`.
+- No Tsunagu atual, `titles.Try` consultava uma Source alternativa lembrada antes da Source do próprio capítulo. O fallback fica registrado por 30 minutos. Se a Source selecionada falhasse anteriormente, uma leitura futura podia continuar indo diretamente para outra Source.
+- `ListChapterAlternates` no SQL novo selecionava capítulos de qualquer outro `source_id` da mesma obra e mesmo número, sem comparar idioma. O fork antigo tinha um CTE `source_languages` que restringia o fallback a idiomas conhecidos e iguais e rejeitava `all/unknown/und`; isso era mais seguro, mas ainda permitia outra Source. O requisito vigente em `PROJECT_CONTINUITY.md` é mais estrito: não misturar Sources associadas à obra durante a leitura.
+- Consequência comprovável: a lista de páginas podia ser contada a partir de uma Source e a resposta real da imagem podia vir de outra; cache de fallback podia manter essa escolha por 30 minutos. Isso viola a identidade do capítulo mesmo quando ambas as Sources têm o mesmo número de capítulo.
+
+### Correção Tsunagu-Next
+- Novo método `titles.Serving.Own(ctx, chapterID)` obtém apenas o contexto persistido do capítulo via `GetChapterDownloadContext`; ignora a cache de fallback e nunca consulta `ListChapterAlternates`.
+- Graph `chapterResolver.Pages`, REST `ContentHandler.servePage` e `warmChapter` agora usam essa Source exata para obter lista, servir imagens e fazer prefetch. `serveText` aplica a mesma regra ao conteúdo de novels.
+- A leitura local de capítulos baixados continua prioritária e intacta: os handlers servem as páginas/texto do disco antes de pedir uma Source online. Não foi alterado o mecanismo genérico `titles.Try` nem suas rotas que não fazem parte deste caminho de leitura; não declarar todo tipo de stream corrigido.
+- Teste novo `TestOwnKeepsChapterSourceAfterFallbackWasRemembered`: cria a mesma obra com duas Sources, força o fallback genérico para a Source B e comprova que o caminho `Own` continua retornando a Source A vinculada ao capítulo.
+- Tsunagu código principal: `0cef187bdeafa13b0087feb9a608a623ca1d0488`; remoção de import Go não usado: `d08404026996b201d060ec2be80b83fb0ffcf7b0`; comentário final: `becef41af4e0b43fb4ba528c0ca427522823f1ce` (HEAD). Nenhum dado, migration, backup ou metadado de provedor foi alterado.
+
+### Validação e limites
+- O repositório tem `.github/workflows/ci.yml` com `go build ./...`, `go vet ./...`, `go test ./...`, cross-compile e Gradle sandbox tests. Porém, para o SHA atual `becef41`, GitHub Actions não retornou runs de push e o combined commit status está vazio. Não afirmar que o Go suite passou.
+- A execução local não foi possível porque o ambiente desta sessão não consegue resolver `github.com` para clonar o repo. O teste de regressão foi adicionado, mas segue pendente de execução por CI/runtime.
+- A correção garante a regra de Source no caminho manga/novel, mas não prova ainda que ela seja a única causa do relato original “This chapter has no pages”. Ainda precisam ser exercitados Source real, chapter ID, URLs e resposta de imagem end-to-end.
+- Moku Desktop Validation `53289010041` e Windows Rust Validation `53289009774` passaram no HEAD documental `571621471c9b3bd8f2aee353148ac3bf62e8c638`. Moku code grouping fix `9e1b7fbaa8db6fbd6fc38f2ecbd3352620275288` e fixture `3b46b7be8b8cb873463d6f1cd94ca8b929ae12bc` permanecem validados.
+- Lote 1.5 segue ativo; nenhum Setup foi criado. Antes de fechar o Lote 1: CI Go/Sandbox no SHA Tsunagu exato, leitura real com duas Sources e falha simulada na primeira, leitura local baixada, runtime Windows isolado, semântica ALL/EN/PT-BR, capa imediata e checklist manual. Importação do backup pessoal permanece adiada até o Lote 2 após aceite.
