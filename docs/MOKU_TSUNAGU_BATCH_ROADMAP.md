@@ -1,7 +1,7 @@
 # Roteiro de desenvolvimento por lotes — Moku + Tsunagu
 
 **Base escolhida pelo usuário:** Moku 0.17.0 + Tsunagu 0.10.0.  
-**Estado:** Lote 1 — Setup Windows x64 produzido após CI integral aprovada; AGUARDANDO TESTE DO USUÁRIO. Round-trip real em cópia descartável e aceite permanecem pendentes.  
+**Estado:** Lote 1 não aceito; ciclo Lote 1.5 — CORREÇÕES NECESSÁRIAS. Setup `L1-v1.0.0` retirado por perfil Tsunagu compartilhado. Fix `af193b49a4bfad332a26427f6d50cb4a1f758624` passou Desktop/Rust CI; runtime Windows ainda precisa confirmar o diretório app-specific. Próximo candidato `L1-v1.0.1`/app `0.17.1` permanece PLANNED.  
 **Objetivo:** desenvolver grupos grandes e coerentes, com uma entrega integrada por lote e uma rodada completa de testes do usuário, evitando instalar uma build para cada ajuste pequeno.
 
 ## 1. Direção principal
@@ -99,11 +99,11 @@ O documento MOKU_017_BASELINE_RECONCILIATION.md é a triagem inicial, não autor
 - Distinguir quatro camadas: (1) metadado lang da entrada de extensão no catálogo; (2) Sources adicionais que a extensão reporta como package#sourceId, criadas disabled e habilitáveis individualmente na tela de Source settings; (3) preferências nativas de idioma de conteúdo dentro de uma Source, inclusive ALL; (4) idioma individual de cada scan/capítulo, se houver metadado real.
 - Evidência atual: Extensions.svelte inicia langFilter=null e consulta catálogo sem lang (All); SQL QueryExtensions filtra o lang da entrada base e exclui package_name contendo '#'. ExtensionSources retorna a linha principal mais Sources adicionais; UpsertExtensionLanguage cria as adicionais enabled=false; a UI ExtensionSettingsPanel tem switch para mostrar/ocultar Sources adicionais; ListInstalledExtensions consulta installed=true AND enabled=true. O teste extension_languages_test.go verifica que inicialmente só a Source principal aparece para navegação e que habilitar uma adicional a expõe.
 - Portanto, a frase do usuário “sem selecionar idioma, extensões não aparecem” ainda precisa ser associada à tela/caminho exato: não corresponde ao estado inicial do filtro de catálogo (null = All), mas pode se referir ao toggle de Sources adicionais. Reproduzir antes de alterar.
-- groupExtensions() também usa preferredExtensionLang legado para escolher a variante primária; investigar se isso só ordena agrupamentos ou altera visibilidade, sem assumir que é defeito.
+- groupExtensions() escolhia a variante primary apenas pela preferência legada preferredExtensionLang, mesmo quando o usuário filtrava uma língua específica. Como o card usa o package de primary para abrir Biblioteca/Configurações e instalar/remover, a variante principal precisa obedecer ao filtro selecionado; fix Moku a1acfe06fdedbddf6e16eeab324603204ea139ca adicionou essa prioridade e testes.
 - A seleção central que propaga idiomas para configurações nativas compatíveis continua no Lote 3; não confundir com seleção das variantes de catálogo nem com o toggle individual de Sources adicionais.
 - Preservar identidade composta (repositório + package + Source ID/runtime ID); não substituir silenciosamente a Source selecionada.
 - A mesma obra em entradas independentes PT-BR e EN mantém estados independentes quando essa for a semântica da origem.
-- A ficha/leitor devem identificar a variante real da Source, sem repetir Source em cada linha do expansor de scans.
+- A ficha/leitor devem identificar a variante real da Source, sem repetir Source em cada linha do expansor de scans. Na tela Extensions, filtro explícito seleciona o package/Source primário do card; a preferência legada só escolhe o padrão no estado All.
 - Não reescrever navegação por Source nem agrupamento nativo Moku 0.17. Corrigir somente dados/identidades que a auditoria provar errados.
 
 **Testes essenciais:**

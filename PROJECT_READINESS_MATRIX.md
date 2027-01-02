@@ -159,3 +159,10 @@ A definição oficial está em [ADR-0002](docs/adr/0002-chapter-scan-variant-sco
 - Teste de backend `TestEveryLanguageOfAnExtensionBecomesASourceOfItsOwn` comprova que inicialmente somente a Source principal é listada e que habilitar uma adicional faz ela aparecer.
 - Preferências nativas de conteúdo por Source (incluindo extensões ALL), e idioma individual por scan, são outros conceitos. O campo de capítulo ainda não possui idioma.
 - Relato do usuário “sem selecionar idioma as extensões não aparecem” ainda precisa ser localizado no fluxo exato: não corresponde ao estado inicial do filtro do catálogo, mas pode se referir ao toggle de Sources adicionais. Não alterar até reproduzir.
+
+## DOC-2027-01-02-027 — Seleção da variante principal
+
+- Filtro específico podia manter um grupo por conter PT-BR, mas `primary` continuava ALL/EN pela preferência legada; o card usa o package primário para abrir Biblioteca/Settings e executar mutações.
+- Moku `a1acfe06fdedbddf6e16eeab324603204ea139ca`: filtro explícito escolhe `primary`, comparação usa `sameLang`, preferência antiga só atua em All.
+- Testes novos em `extensionVariant.test.ts`. CI Desktop `53283148561` e Windows Rust `53283148585` ainda em execução na última checagem.
+- Lote 1 continua em correções/revalidação. Nenhuma alteração de leitor, Sources adicionais, preferências internas ou capítulo foi feita.

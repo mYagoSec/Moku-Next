@@ -181,3 +181,7 @@ O código atual diferencia:
 - Sources adicionais reportadas dentro de uma extensão: `package#sourceId`, armazenadas separadamente, criadas `enabled=false`, habilitadas por switch “browse language”. A navegação só lista registros installed+enabled. Teste Tsunagu `TestEveryLanguageOfAnExtensionBecomesASourceOfItsOwn` cobre o comportamento.
 - Preferências nativas do Source, que podem configurar os idiomas de conteúdo retornados, e idioma individual de scan são camadas independentes.
 O relato do usuário “sem seleção não aparecem extensões” ainda precisa ser localizado na tela exata; o filtro de catálogo atual começa em All. Não alterar até reproduzir.
+
+## DOC-2027-01-02-027 — Verificação de identidade da variante selecionada
+
+A seleção explícita no catálogo deve dirigir também o `primary` do grupo da UI: é esse package que o card usa para abrir biblioteca/configurações e instalar/remover. `preferredExtensionLang` só escolhe a variante padrão em All. Fix Moku `a1acfe06fdedbddf6e16eeab324603204ea139ca`; confirmar Desktop/Rust CI nos runs `53283148561` e `53283148585`. Testes cobrem selected PT-BR + preferred ALL, selected EN + preferred PT-BR e All preservando o default.

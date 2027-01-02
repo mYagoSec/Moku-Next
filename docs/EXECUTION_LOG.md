@@ -1323,3 +1323,21 @@ Não desenvolver novos recursos, telas, contas, login, tracking, sincronização
 - Corrigida duplicação do heading de catálogo na especificação (§2.6 único).
 - Roadmap §10 e estado inicial atualizados; removida instrução obsoleta de aguardar review do Setup `L1-v1.0.0`.
 - Workflow run antigo `53280665954`: Linux/Nix validou com success; build Windows ainda em andamento e sem artifacts na última checagem. Por ter sido disparado automaticamente sem release ID, não pode ser distribuído. O workflow de release atual é manual e verifica status `ready`.
+
+### DOC-2027-01-02-027 — Primary variant obedecendo o filtro de idioma (02/01/2027)
+
+**Causa comprovada**
+- `Extensions.svelte` mantinha um grupo se qualquer variante correspondia ao filtro.
+- `groupExtensions()` escolhia `primary` apenas por `preferredExtensionLang` legado e fallback ALL/EN/primeira variante, sem receber o filtro atual.
+- `ExtensionCard.svelte` usa `primary.packageName` para abrir Biblioteca, Configurações e executar instalar/remover. Um grupo visível em PT-BR podia operar sobre o package ALL/EN; não era apenas um rótulo errado.
+
+**Correção**
+- Moku commit `a1acfe06fdedbddf6e16eeab324603204ea139ca`.
+- Novo helper `src/lib/core/extensionVariant.ts::choosePrimaryExtensionVariant()`; `groupExtensions()` recebe `selectedLang`; `Extensions.svelte` passa `langFilter` e compara variantes com `sameLang()`.
+- Filtro explícito tem prioridade. Preferência antiga só é usada em All. All sem preferência preserva ALL, depois EN e fallback nativo.
+- Testes em `src/lib/core/extensionVariant.test.ts`: PT-BR com preferência ALL, EN com preferência PT-BR, All com preferência, All sem preferência e aliases `pt_BR`/`pt-BR`.
+- Desktop Validation `53283148561` e Windows Rust Validation `53283148585` foram iniciados no SHA exato; ainda não haviam concluído na hora do registro.
+
+**Escopo preservado**
+- Não altera Sources adicionais `package#sourceId`, opções nativas de idioma, expansor/variantes de capítulo ou leitor.
+- Não altera dados pessoais nem importa o backup Suwayomi.

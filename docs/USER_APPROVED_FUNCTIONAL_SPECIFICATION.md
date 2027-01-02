@@ -85,7 +85,7 @@ São conceitos diferentes:
 
 **Relato do usuário a reproduzir no fluxo real no Lote 1.5:** a escolha de variante ALL/EN/PT-BR influencia quais entradas de extensão/Sources aparecem ou carregam para pesquisa/navegação. O usuário também relatou que, sem escolher uma variante, não vê/carrega as extensões esperadas. Esse relato ainda precisa ser reproduzido na tela/caminho exato antes de mudar a semântica do filtro do catálogo, pois o caminho atual acima usa `null = All`.
 
-**Contrato:** preservar os códigos reais publicados e normalizar apenas equivalentes (`pt_BR`/ `pt-BR`); não tratar ALL como agregador universal, sinônimo de EN ou fallback automático. Ao pesquisar/abrir uma obra, preservar repositório, package, Source ID/runtime ID e identidade até Biblioteca, ficha, capítulos, leitor, progresso e retomada.
+**Contrato:** preservar os códigos reais publicados e normalizar apenas equivalentes (`pt_BR`/ `pt-BR`); não tratar ALL como agregador universal, sinônimo de EN ou fallback automático. Ao pesquisar/abrir uma obra, preservar repositório, package, Source ID/runtime ID e identidade até Biblioteca, ficha, capítulos, leitor, progresso e retomada. Quando o usuário escolhe um filtro específico, a variante correspondente deve ser a variante principal do grupo de extensão (inclusive package usado pelo card para abrir biblioteca/configurações e instalar/remover); a preferência legada `preferredExtensionLang` só é fallback quando o filtro está em All. Comparações de códigos equivalentes devem ser normalizadas.
 
 #### Sources adicionais por idioma oferecidas por uma extensão
 

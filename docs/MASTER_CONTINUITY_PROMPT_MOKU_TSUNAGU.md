@@ -226,3 +226,7 @@ Este prompt serve para qualquer momento do projeto, do Lote 1 ao último lote. E
 - Tsunagu `ExtensionSources` devolve a Source principal e Sources adicionais `package#sourceId`. `UpsertExtensionLanguage` cria adicionais com `enabled=false`; `ListInstalledExtensions` só lista `installed=true AND enabled=true`. Moku `ExtensionSettingsPanel` exibe o toggle “browse language” nas adicionais.
 - Teste Tsunagu `TestEveryLanguageOfAnExtensionBecomesASourceOfItsOwn` comprova ocultação inicial e inclusão após habilitar.
 - Não presumir que o relato “sem selecionar idioma, extensões não aparecem” se refira ao filtro de catálogo: localizar a tela/caminho e reproduzir antes de alterar.
+
+## Correção de idioma da tela Extensions — DOC-027
+
+Em `Extensions.svelte`, o filtro de idioma deve controlar o variant/package primário usado pelo card, não apenas decidir se o grupo aparece. O card usa o package primário para abrir Biblioteca/Settings e para install/remove. `preferredExtensionLang` só tem efeito quando o filtro está em All. Moku fix `a1acfe06fdedbddf6e16eeab324603204ea139ca`; confirmar CI Desktop/Rust nos runs `53283148561`/`53283148585`. O patch não altera Sources adicionais, preferências nativas ou scans de capítulo.

@@ -296,3 +296,12 @@ O locale inglês do painel traz o hint “Switch on the languages you want to br
 - Ainda não há prova de que esse seja exatamente o controle referido pelo usuário. Não alterar filtro ou toggle sem reproduzir a tela/caminho.
 - Run Setup antigo `53280665954`: Linux/Nix job concluído com success; build Windows ainda em andamento e sem artifact na última checagem. O run nasceu do gatilho automático antigo e continua sem release ID, portanto nunca distribuir.
 - Roadmap corrigida para não apresentar mais o Setup retirado como aguardando review: estado Lote 1.5 e próxima ação atualizados.
+
+## DOC-2027-01-02-027 — Correção da variante principal em Extensions (02/01/2027)
+
+- Causa confirmada em `Extensions.svelte` + `extensionHelpers.ts`: o grupo era mantido se qualquer variante correspondesse ao `langFilter`, mas `groupExtensions()` escolhia `primary` somente pela preferência antiga `preferredExtensionLang`, depois ALL/EN/fallback. Ao filtrar PT-BR, o grupo podia continuar mostrando/acionando o pacote ALL ou EN.
+- `ExtensionCard.svelte` usa `primary.packageName` para abrir biblioteca/configurações e instalar/remover; não era só um selo incorreto, podia apontar a operação para outra variante.
+- Moku commit `a1acfe06fdedbddf6e16eeab324603204ea139ca`: helper puro `choosePrimaryExtensionVariant()`, `langFilter` passado para `groupExtensions()`, prioridade ao filtro explícito e preferência legada somente em All. A comparação de idioma usa `sameLang()` para equivalentes `pt_BR`/`pt-BR`.
+- Testes em `src/lib/core/extensionVariant.test.ts`: PT-BR sobre preferência ALL; EN sobre preferência PT-BR; All respeita preferência salva; All sem preferência mantém ALL; equivalência de aliases.
+- Desktop Validation `53283148561` e Windows Rust Validation `53283148585` iniciados no SHA exato; ainda em andamento na última checagem.
+- Não altera Sources adicionais `package#sourceId`, configurações nativas, agrupamento de scans nem leitor.
