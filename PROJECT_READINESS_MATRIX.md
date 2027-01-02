@@ -131,3 +131,11 @@ Não desenvolver recursos novos de AniList/MyAnimeList, mas preservar integralme
 ## Decisão de produto — variantes de scan do capítulo (02/01/2027)
 
 A definição oficial está em [ADR-0002](docs/adr/0002-chapter-scan-variant-scope.md). Não usar documentos históricos ambíguos para propor agregação entre Sources. A lista de variantes de um capítulo pertence exclusivamente à extensão/Source que o usuário abriu. Nenhuma implementação deve buscar scans em outras extensões.
+
+
+## Decisão/ajuste de variantes de scan — 02/01/2027
+
+- Escopo oficial: [ADR-0002](docs/adr/0002-chapter-scan-variant-scope.md). Variantes são exclusivamente scans/edições dentro da mesma extensão/Source aberta; não agregar outras extensões ou Sources.
+- A linha de variante não deve repetir Source/extensão/repositório. A exibição redundante foi removida pontualmente em Moku commits 8bf186d e 9eb9564; isso não altera o algoritmo de agrupamento nem completa a ordenação por idioma.
+- O adapter atual solicita/carrega scanlator, mas não idioma individual por capítulo (CHAPTER_FIELDS não contém lang e o tipo frontend Chapter não o declara). O Lote 2 deve investigar a disponibilidade desse metadado no contrato da extensão/backend, sem inferência a partir de Source.lang quando a Source é ALL/Multi.
+- A ordenação por grupos de idioma e a filtragem das variantes dentro da Source atual continuam requisitos pendentes de implementação e teste no Lote 2.
