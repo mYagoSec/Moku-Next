@@ -1,4 +1,5 @@
 import { canonicalLang, langBadge } from "#lib/core/lang.ts";
+import { baseName } from "#lib/core/extensionGrouping.ts";
 
 export interface SourceIdentityFields {
   name?: string | null;
@@ -19,9 +20,7 @@ export function formatSourceLabel(
   const lang = source?.lang?.trim() ?? "";
   // Published extension manifests sometimes include the language suffix in
   // the name itself. When lang is authoritative, show it once in normalized form.
-  const normalizedName = lang
-    ? name.replace(/\\s*\\([A-Z0-9-]{2,10}\\)\\s*$/, "").trim()
-    : name;
+  const normalizedName = lang ? baseName(name) : name;
 
   if (normalizedName && lang) return `${normalizedName} · ${langBadge(canonicalLang(lang))}`;
   if (displayName) return displayName;
