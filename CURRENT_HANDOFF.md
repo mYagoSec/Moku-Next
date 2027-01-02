@@ -14,7 +14,7 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 
 ## Decisões recentes do usuário
 
-1. PT-BR, EN e demais variantes são idiomas de primeira classe. A clarificação mais recente elimina preferência global/fallback: ALL mostra todas as variantes retornadas; PT-BR/EN filtram apenas o código de idioma normalizado.
+1. PT-BR, EN e demais variantes são idiomas de primeira classe. Em navegação por Source, ALL mostra todas as variantes retornadas; PT-BR/EN filtram códigos normalizados. A seleção central de idiomas na aba Extensions é um recurso separado, confirmado para o Lote 3: ela só preenche configurações nativas multilíngues compatíveis e não filtra nem prioriza Sources.
 2. Primeira prioridade: importação Suwayomi completa, sem descartar obras porque a Source não está instalada e preservando metadados, pastas, capítulos, lido/não lido, bookmarks, página e histórico disponíveis.
 3. Esses dois fundamentos compõem juntos o Lote 1.
 4. Sobre capas: não criar cache persistente, CoverWarmup, workers ou pré-carga adicional. A única melhoria desejada é reutilizar imediatamente a capa já disponível ao abrir página da obra ou prévia flutuante.
@@ -24,6 +24,7 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 8. Hero, descrição e atividade da Home nativos devem ser aproveitados; a ambiência precisa ser comparada explicitamente aos modos aprovados, sem presumir que o 0.17 já os tenha.
 9. O Lote 2 foi delimitado como gestão/apresentação de ficha, múltiplas Sources, inventário de capítulos, gaps, filtros/ordenação e progresso operacional; não reimplementa o fundamento de identidade de idioma/Source do Lote 1. Associar Sources não pode fundir as entradas PT-BR/EN independentes da Biblioteca nem compartilhar progresso quando a variante exige estado separado.
 10. No Lote 3, configurações são opções da extensão; credenciais são dados de autenticação por Source; coexistência é manter vários repositórios/extensões simultaneamente sem colisões de pacote/Source ID ou sobrescrita de configurações/associações.
+11. A seleção central de idiomas da aba Extensions (lista múltipla PT-BR/EN e demais idiomas suportados, aplicada a configurações nativas compatíveis de todas as extensões) está confirmada como requisito e será implementada no Lote 3. Ela não integra o Setup atual nem altera Language=ALL, filtros de Source ou fallback.
 
 ## Documentos principais
 
@@ -43,7 +44,7 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 
 | Ordem | Lote | Estado |
 |---|---|---|
-| 1 | Idiomas/variantes + importação Suwayomi + capa imediata | EM IMPLEMENTAÇÃO / VALIDAÇÃO TÉCNICA |
+| 1 | Idiomas/variantes + importação Suwayomi + capa imediata | AGUARDANDO TESTE DO USUÁRIO |
 | 2–6 | Ficha/capítulos; extensões/repositórios/credenciais; Biblioteca; descoberta (inclui recuperação de Popular e Pesquisa Global próprios); migração | PLANEJADOS |
 | 7–11 | Home; leitor/novels; Preparação/upscale; tradução; diagnósticos/portabilidade | PLANEJADOS |
 
@@ -66,7 +67,7 @@ Os repositórios antigos foram transferidos para FujiKrieg/Moku e FujiKrieg/Tsun
 ### Última rodada concluída antes da consolidação final
 - No HEAD documental 80f917ac8d1a2a80bbceafd43ae07d312a56ab82, Moku Desktop Validation run 53140286571 e Windows Rust Validation run 53140286585 concluíram success. Esse SHA incluía as correções de idioma e reuso de capa; a alteração desta rodada remove o seletor global residual da tela Geral e mantém o campo serializado antigo inerte.
 - O Setup antigo 53140151222 foi iniciado no SHA 9a7c8dbfa1bacfcf9c4262564a9421c610f5385d, antes da correção de capa e da remoção do seletor global; não é artefato apto para entrega. A nova consolidação dispara outro build sobre o SHA final.
-- O selector global de Source language foi removido de General Settings. preferredExtensionLang permanece apenas como campo legado inerte no tipo/default, para preservar perfis existentes sem migração ou exclusão de dados.
+- O antigo seletor global de Source language foi removido de General Settings e preferredExtensionLang permanece inerte como campo legado. Isso não implementa a nova seleção central da aba Extensions: essa funcionalidade foi confirmada agora para o Lote 3, com semântica separada e sem filtro/fallback global.
 
 ### Gates ainda abertos
 - Setup Windows x64 `.exe` foi gerado/baixado e verificado (CI + hash local); falta instalação e teste manual pelo usuário.
