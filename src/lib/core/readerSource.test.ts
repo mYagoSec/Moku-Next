@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateReaderSourceChapters, type ReaderChapterIdentity } from "#lib/core/readerSource.ts";
+import { patchReaderSourceSnapshot, validateReaderSourceChapters, type ReaderChapterIdentity } from "#lib/core/readerSource.ts";
 
 const chapter = (id: string, mediaId = "media-1", sourceId = "source-a"): ReaderChapterIdentity => ({
   id, mediaId, sourceId,
@@ -29,4 +29,32 @@ test("rejects a response that does not contain the requested chapter", () => {
 test("rejects an empty inventory and incomplete identities", () => {
   assert.equal(validateReaderSourceChapters("media-1", "source-a", "chapter-1", []), null);
   assert.equal(validateReaderSourceChapters("", "source-a", "chapter-1", [chapter("chapter-1")]), null);
+});
+
+test("patches read/download state only inside the matching reader Source snapshot", () => {
+  const snapshot = {
+    mediaId: "media-1",
+    sourceId: "source-b",
+    chapters: [{ id: "chapter-1", read: false }, { id: "chapter-2", read: false }],
+  };
+  const updated = patchReaderSourceSnapshot(snapshot, "media-1", rows =>
+    rows.map(row => row.id === "chapter-2" ? { ...row, read: true } : row),
+  );
+  assert.equal(updated?.sourceId, "source-b");
+  assert.equal(updated?.chapters[0].read, false);
+  assert.equal(updated?.chapters[1].read, true);
+  assert.equal(snapshot.chapters[1].read, false);
+});
+
+test("does not apply a reader Source patch to another title", () => {
+  const snapshot = {
+    mediaId: "media-1",
+    sourceId: "source-b",
+    chapters: [{ id: "chapter-1", downloaded: false }],
+  };
+  const updated = patchReaderSourceSnapshot(snapshot, "media-2", rows =>
+    rows.map(row => ({ ...row, downloaded: true })),
+  );
+  assert.equal(updated, snapshot);
+  assert.equal(updated?.chapters[0].downloaded, false);
 });

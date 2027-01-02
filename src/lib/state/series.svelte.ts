@@ -18,7 +18,7 @@ import { t }                                          from '#lib/i18n/index.svel
 import { addToast }                                   from '#lib/state/notifications.svelte.ts'
 import { evictable }                                  from '#lib/core/evict.ts'
 import type { ReaderSourceChapter }                   from '#lib/server-adapters/tsunagu/chapters.ts'
-import { validateReaderSourceChapters }                from '#lib/core/readerSource.ts'
+import { patchReaderSourceSnapshot, validateReaderSourceChapters, type ReaderSourceSnapshot } from '#lib/core/readerSource.ts'
 
 const CHAPTER_TTL_MS = 2 * 60 * 1000
 const SERIES_TTL_MS  = 5 * 60 * 1000
@@ -86,7 +86,7 @@ class SeriesStore {
 
   #resume      = $state<Map<string, ResumePoint>>(new Map())
   #rawChapters = $state<Map<string, Chapter[]>>(new Map())
-  #readerSource = $state<{ mediaId: string; sourceId: string; chapters: Chapter[] } | null>(null)
+  #readerSource = $state<ReaderSourceSnapshot<Chapter> | null>(null)
   #fetchedAt   = new Map<string, number>()
   #abortCtrls  = new Map<string, AbortController>()
   #loading     = $state<Set<string>>(new Set())
@@ -260,8 +260,10 @@ class SeriesStore {
 
   patchChapters(mediaId: string, updater: (chapters: Chapter[]) => Chapter[]) {
     const current = this.#rawChapters.get(mediaId)
-    if (!current) return
-    this.#rawChapters = new Map(this.#rawChapters).set(mediaId, updater(current))
+    if (current) this.#rawChapters = new Map(this.#rawChapters).set(mediaId, updater(current))
+    // Reader actions may target a non-active Source. Keep that isolated snapshot
+    // current without merging it into the title's active chapter inventory.
+    this.#readerSource = patchReaderSourceSnapshot(this.#readerSource, mediaId, updater)
   }
 
   reconcileDownloadsCompleted(doneIds: Set<string>) {
@@ -279,6 +281,13 @@ class SeriesStore {
       this.#fetchedAt.delete(mediaId)
     }
     if (next) this.#rawChapters = next
+    const scoped = this.#readerSource
+    if (scoped && scoped.mediaId && scoped.chapters.some(c => doneIds.has(c.id) && !c.downloaded)) {
+      this.#readerSource = {
+        ...scoped,
+        chapters: scoped.chapters.map(c => doneIds.has(c.id) ? { ...c, downloaded: true } : c),
+      }
+    }
   }
 
   markChaptersDeleted(mediaId: string, chapterIds: string[]) {
