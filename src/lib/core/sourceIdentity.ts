@@ -17,8 +17,13 @@ export function formatSourceLabel(
   const name = source?.name?.trim() ?? "";
   const displayName = source?.displayName?.trim() ?? "";
   const lang = source?.lang?.trim() ?? "";
+  // Published extension manifests sometimes include the language suffix in
+  // the name itself. When lang is authoritative, show it once in normalized form.
+  const normalizedName = lang
+    ? name.replace(/\\s*\\([A-Z0-9-]{2,10}\\)\\s*$/, "").trim()
+    : name;
 
-  if (name && lang) return `${name} · ${langBadge(canonicalLang(lang))}`;
+  if (normalizedName && lang) return `${normalizedName} · ${langBadge(canonicalLang(lang))}`;
   if (displayName) return displayName;
-  return name || sourceName?.trim() || null;
+  return normalizedName || sourceName?.trim() || null;
 }

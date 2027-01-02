@@ -37,3 +37,14 @@ test("retains the legacy source name when the extension is unavailable", () => {
 test("does not invent a source label when both identities are absent", () => {
   assert.equal(formatSourceLabel(null, null), null);
 });
+
+test("does not repeat a language suffix already included in the extension name", () => {
+  assert.equal(
+    formatSourceLabel("Manga Ball (PT-BR)", {
+      name: "Manga Ball (PT-BR)",
+      displayName: "Manga Ball (PT-BR)",
+      lang: "pt_BR",
+    }),
+    "Manga Ball · PT-BR",
+  );
+});
