@@ -8,6 +8,7 @@
   import MediaViewer     from "#lib/components/media/MediaViewer.svelte";
   import { t }           from "#lib/i18n/index.svelte.ts";
   import { errorMessage } from "#lib/core/util.ts";
+   import { formatSourceLabel } from "#lib/core/sourceIdentity.ts";
 
   const mediaId   = $derived(page.params.mediaId);
   const chapterId = $derived(page.params.chapterId);
