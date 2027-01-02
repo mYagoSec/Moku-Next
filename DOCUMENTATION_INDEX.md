@@ -78,6 +78,7 @@ Estes documentos também fazem parte da documentação do projeto. Não substitu
 
 - [Plano de portabilidade de extensões e Sources multilíngues](docs/EXTENSION_PORTABILITY_AND_MULTILINGUAL_SOURCE_PLAN_2026-12-30.md) — identidade de Source, coexistência, idioma e compatibilidade de extensões.
 - [ADR: identidade de extensão por repositório](docs/adr/0001-repository-scoped-extension-identity.md) — decisão arquitetural de identidade composta para extensões/repositórios.
+- [ADR-0002: variantes de scan dentro da Source selecionada](docs/adr/0002-chapter-scan-variant-scope.md) — delimita as variantes de capítulo ao site/extensão/Source aberta; proíbe agregação entre Sources.
 - [Revisão da integração upstream 0.17](docs/UPSTREAM_017_INTEGRATION_REVIEW_2026-12-30.md) — pesquisa técnica da integração seletiva.
 - [Plano de portagem em etapas do upstream 0.17](docs/UPSTREAM_017_STAGED_PORT_PLAN.md) — histórico técnico; usar apenas onde não conflitar com a roadmap atual.
 - [Diagnósticos do Moku Test](docs/MOKU_TEST_DIAGNOSTICS_2026-12-30.md) — medições, falhas e observações dos testes antigos.
