@@ -42,6 +42,7 @@ Não inventar idiomas, scanlators ou nomes de edição. Quando o idioma não pud
 ## Identidade e limites
 
 - Cada variante mantém a identidade técnica necessária para abrir o scan exato dentro da Source selecionada.
+- **Nota de auditoria do código atual:** `groupVersions()` agrupa pela numeração do capítulo (ou pelo ID quando não há número), sem uma chave de Source explícita; o tipo `Chapter` do frontend também não expõe Source ID/package por capítulo. Isso não prova mistura entre Sources: a lista recebida pode já estar limitada à Source ativa. Antes de mudar a chave ou afirmar que há mistura, rastrear `SeriesDetail` → `loadSeries` → `libraryEntry`/Tsunagu → `activeChapterList` e demonstrar qual Source cada capítulo representa. Se a lista não estiver limitada a uma Source, corrigir o escopo/proveniência na camada de dados antes de agrupar. Nunca usar nome exibido ou número do capítulo como substituto de identidade de Source.
 - Esta decisão não muda nem presume a regra de progresso/lido/não lido entre scans do mesmo capítulo; esse comportamento deve seguir o contrato funcional já aprovado e não ser alterado por inferência durante esta correção documental.
 - Agrupar variantes exige evidência de que representam o mesmo capítulo lógico dentro da mesma Source. Número igual, sozinho, não basta para fundir especiais, extras ou entradas sem relação comprovada.
 - Esta decisão não especifica se a escolha de scanlator deve ser automaticamente repetida nos capítulos seguintes durante o autoavanço. Não inventar essa regra sem confirmação.
