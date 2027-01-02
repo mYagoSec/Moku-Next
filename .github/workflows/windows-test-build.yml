@@ -53,12 +53,12 @@ jobs:
               raise SystemExit(f"Release {meta.get('releaseId')} is {meta.get('status')!r}; status must be 'ready'.")
           if meta.get("releaseId") != os.environ["REQUESTED_RELEASE_ID"]:
               raise SystemExit("workflow_dispatch release_id does not match BUILD-RELEASE.json.")
-          if not re.fullmatch(r"L[1-9][0-9]*-v[0-9]+\\.[0-9]+\\.[0-9]+", meta.get("releaseId", "")):
+          if not re.fullmatch(r"L[1-9][0-9]*-v[0-9]+\.[0-9]+\.[0-9]+", meta.get("releaseId", "")):
               raise SystemExit("Invalid release ID format.")
           if meta.get("displayLabel") != f"{meta.get('product')} · {meta.get('lotName')} · v{meta.get('releaseVersion')}":
               raise SystemExit("Human release label does not match product/lot/version.")
           app_version = meta.get("applicationVersion", "")
-          if not re.fullmatch(r"[0-9]+\\.[0-9]+\\.[0-9]+", app_version):
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", app_version):
               raise SystemExit("Invalid applicationVersion.")
           package = json.loads(Path("package.json").read_text(encoding="utf-8"))
           tauri = json.loads(Path("src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
@@ -78,11 +78,11 @@ jobs:
           if not meta.get("previousReleaseId"):
               raise SystemExit("previousReleaseId is required for traceability.")
           with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as f:
-              f.write(f"release_id={meta['releaseId']}\\n")
-              f.write(f"display_label={meta['displayLabel']}\\n")
-              f.write(f"lot_number={meta['lotNumber']}\\n")
-              f.write(f"release_version={meta['releaseVersion']}\\n")
-              f.write(f"app_version={app_version}\\n")
+              f.write(f"release_id={meta['releaseId']}\n")
+              f.write(f"display_label={meta['displayLabel']}\n")
+              f.write(f"lot_number={meta['lotNumber']}\n")
+              f.write(f"release_version={meta['releaseVersion']}\n")
+              f.write(f"app_version={app_version}\n")
           print(f"Release metadata ready: {meta['displayLabel']} (app {app_version}).")
           PY
 
