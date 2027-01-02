@@ -39,15 +39,16 @@ A lista abaixo reúne o que está demonstrado pelo aceite manual do usuário e/o
 
 **Ainda pode exigir ajustes:** garantir que o filtro Language represente corretamente ALL/EN/PT-BR e que o idioma efetivamente selecionado permaneça correto na obra e nos capítulos.
 
-### 2.3 Agrupamento de versões alternativas de capítulos
+### 2.3 Agrupamento de variantes de scan dentro da Source selecionada
 
-- O 0.17 agrupa versões do mesmo capítulo lógico e mostra um expansor com a quantidade de alternativas.
+- O 0.17 agrupa versões/scans do mesmo capítulo lógico e mostra um expansor com a quantidade de alternativas.
+- Essas alternativas pertencem ao site/extensão e à Source que o usuário já selecionou para abrir a obra. Não são versões coletadas de outras extensões, repositórios ou Sources associadas à obra.
 - O usuário aprovou escolher uma versão específica dentro do grupo.
-- O componente ChapterList usa o agrupamento de versões.
+- O componente ChapterList usa o agrupamento nativo; preservar essa estrutura.
 
-**Não reconstruir:** o agrupamento/expansor básico.
+**Não reconstruir:** o agrupamento/expansor básico e não converter a lista de variantes em uma agregação entre Sources.
 
-**Ainda precisa de ajuste:** identificar idioma e origem em cada versão, garantir que abrir uma alternativa use o Source ID exato e preservar progresso sem cruzar variantes.
+**Ainda precisa de ajuste, quando aplicável:** identificar o idioma efetivo e o scanlator/grupo/edição de cada variante; agrupar visualmente por idioma para evitar intercalar línguas; abrir exatamente o scan selecionado. Não repetir o nome da Source, extensão ou repositório em cada variante. A identidade da Source continua sendo a do contexto já aberto, não uma opção de origem dentro do expansor.
 
 ### 2.4 Biblioteca e capas durante a navegação
 
