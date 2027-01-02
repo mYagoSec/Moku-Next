@@ -11,6 +11,8 @@ São duas frentes relacionadas, mas com contratos diferentes:
 
 Não assumir que todas as extensões estão afetadas. A primeira investigação deve priorizar extensões que publicam mais de uma variante/source ID, começando pelos casos observados pelo usuário e pelos registros PT-BR de Manga Ball e XCOMIC encontrados na sessão.
 
+**Delimitação importante:** este documento trata de variantes de idioma/Source ID da própria extensão e da identidade de obras ligadas a essas variantes. Isso não define o agrupamento de scans alternativos de capítulo. Variantes de scan são exclusivamente as versões fornecidas pela mesma extensão/Source que o usuário abriu; não agregar capítulos ou scans de outras Sources. Para o contrato de UI e agrupamento de scan, consultar [ADR-0002](adr/0002-chapter-scan-variant-scope.md).
+
 ## 1. Estado já implementado e limites conhecidos
 
 ### 1.1 Pacote independente .mokuext
